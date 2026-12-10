@@ -1,0 +1,19 @@
+# Godot 4+ local cache & editor metadata
+.godot/
+*.translation
+*.tmp
+*.bak
+*.log
+
+# Python / OS artifacts
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local runtime exports / saves
+export_presets.cfg
+*.exe
+*.pck
+*.console.exe

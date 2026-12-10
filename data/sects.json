@@ -1,0 +1,132 @@
+{
+  "supreme_sects": [
+    {
+      "id": "thai_thanh_kiem_cac",
+      "name": "Thái Thanh Kiếm Các",
+      "rank": "Đỉnh Cấp Thế Lực · Kiếm Đạo",
+      "motto": "Nhất Kiếm Khai Thiên, Vạn Pháp Quy Tâm",
+      "archetype": "kiem_tu",
+      "primary_element": "LIGHTNING",
+      "outfit": {
+        "name": "Thanh Vân Bạch Bào",
+        "robe_main": [0.92, 0.95, 0.95],
+        "robe_trim": [0.14, 0.50, 0.50],
+        "sash_accent": [0.90, 0.75, 0.30],
+        "boot_col": [0.10, 0.14, 0.18],
+        "aura_col": [0.38, 0.96, 1.0],
+        "headwear": "jade_crown",
+        "back_accessory": "floating_sword_sheath"
+      },
+      "bonuses": {"atk_pct": 0.12, "crit_rate": 0.08, "speed_air_pct": 0.08},
+      "signature_techniques": ["cuu_tieu_kiem_vu", "thien_lac_pha_khong"]
+    },
+    {
+      "id": "cuu_tieu_chuong_dien",
+      "name": "Cửu Tiêu Chưởng Điện",
+      "rank": "Đỉnh Cấp Thế Lực · Chưởng Đạo",
+      "motto": "Phiên Thiên Phúc Địa, Chưởng Áp Cửu Uyên",
+      "archetype": "chuong_tu",
+      "primary_element": "FIRE",
+      "outfit": {
+        "name": "Huyền Kim Chiến Bào",
+        "robe_main": [0.94, 0.86, 0.68],
+        "robe_trim": [0.68, 0.16, 0.14],
+        "sash_accent": [0.98, 0.78, 0.22],
+        "boot_col": [0.16, 0.10, 0.08],
+        "aura_col": [1.0, 0.78, 0.24],
+        "headwear": "golden_tiara",
+        "back_accessory": "golden_silk_ribbon"
+      },
+      "bonuses": {"posture_pwr": 0.35, "atk_pct": 0.10, "hp_pct": 0.10},
+      "signature_techniques": ["phien_thien_kim_chuong", "thai_cuc_luong_nghi"]
+    },
+    {
+      "id": "u_minh_don_tong",
+      "name": "U Minh Độn Tông",
+      "rank": "Đỉnh Cấp Thế Lực · Không Gian Đạo",
+      "motto": "Bất Lưu Hình Tích, Nhất Bộ Xuyên Hư",
+      "archetype": "khong_gian_tu",
+      "primary_element": "WIND",
+      "outfit": {
+        "name": "Mặc Tử Tinh Y",
+        "robe_main": [0.14, 0.12, 0.22],
+        "robe_trim": [0.36, 0.20, 0.56],
+        "sash_accent": [0.76, 0.84, 0.98],
+        "boot_col": [0.07, 0.07, 0.11],
+        "aura_col": [0.58, 0.68, 1.0],
+        "headwear": "silver_crescent",
+        "back_accessory": "void_cloak"
+      },
+      "bonuses": {"haste": 0.14, "crit_mult": 0.25, "blink_range_bonus": 8.0},
+      "signature_techniques": ["suc_dia_thanh_thon", "thai_cuc_luong_nghi"]
+    },
+    {
+      "id": "van_moc_dan_coc",
+      "name": "Vạn Mộc Đan Cốc",
+      "rank": "Đỉnh Cấp Thế Lực · Đan Mộc Đạo",
+      "motto": "Sinh Sinh Bất Tức, Đan Khí Thông Huyền",
+      "archetype": "dan_tran_tu",
+      "primary_element": "WOOD",
+      "outfit": {
+        "name": "Thúy Ngọc Linh Y",
+        "robe_main": [0.85, 0.94, 0.86],
+        "robe_trim": [0.12, 0.48, 0.26],
+        "sash_accent": [0.82, 0.88, 0.42],
+        "boot_col": [0.10, 0.18, 0.12],
+        "aura_col": [0.42, 0.96, 0.56],
+        "headwear": "emerald_lotus",
+        "back_accessory": "alchemy_gourd"
+      },
+      "bonuses": {"hp_pct": 0.18, "flight_qi_bonus": 25.0, "haste": 0.08},
+      "signature_techniques": ["thai_cuc_luong_nghi", "bat_hoang_long_dang"]
+    },
+    {
+      "id": "thien_loi_chien_vien",
+      "name": "Thiên Lôi Chiến Viện",
+      "rank": "Đỉnh Cấp Thế Lực · Lôi Thể Đạo",
+      "motto": "Dĩ Thân Địch Kiếp, Chưởng Nắm Thiên Lôi",
+      "archetype": "the_tu",
+      "primary_element": "LIGHTNING",
+      "outfit": {
+        "name": "Lôi Cương Huyền Giáp",
+        "robe_main": [0.18, 0.24, 0.34],
+        "robe_trim": [0.12, 0.46, 0.78],
+        "sash_accent": [0.96, 0.84, 0.36],
+        "boot_col": [0.09, 0.11, 0.16],
+        "aura_col": [0.48, 0.82, 1.0],
+        "headwear": "thunder_band",
+        "back_accessory": "thunder_drums"
+      },
+      "bonuses": {"armor_pct": 0.28, "hp_pct": 0.15, "posture_pwr": 0.22},
+      "signature_techniques": ["phien_thien_kim_chuong", "thien_lac_pha_khong"]
+    },
+    {
+      "id": "co_than_nhat_mach",
+      "name": "Cổ Thần Nhất Mạch",
+      "rank": "Đỉnh Cấp Thế Lực · Cổ Thần Thể",
+      "motto": "Đồ Ti Truyền Thừa, Nhất Quyền Nứt Tinh Không",
+      "archetype": "the_tu",
+      "primary_element": "FIRE",
+      "outfit": {
+        "name": "Đồ Ti Cổ Thần Giáp",
+        "robe_main": [0.28, 0.14, 0.10],
+        "robe_trim": [0.95, 0.62, 0.18],
+        "sash_accent": [1.0, 0.34, 0.16],
+        "boot_col": [0.12, 0.08, 0.06],
+        "aura_col": [1.0, 0.62, 0.14],
+        "headwear": "golden_tiara",
+        "back_accessory": "golden_silk_ribbon"
+      },
+      "bonuses": {"hp_pct": 0.28, "armor_pct": 0.24, "atk_pct": 0.14, "posture_pwr": 0.30},
+      "signature_techniques": ["co_than_ba_quyen", "co_than_chan_than"]
+    }
+  ],
+  "minor_sects_pool": [
+    {"id": "tan_tu", "name": "Tán Tu Tự Do", "bonus_note": "Tự do học & dung hợp công pháp từ mọi Tông Môn (+15% tốc độ lĩnh ngộ)"},
+    {"id": "thanh_phong_mon", "name": "Thanh Phong Môn", "bonus_note": "Tiểu phái Phong Đạo · +12% tốc độ bay"},
+    {"id": "han_suong_lau", "name": "Hàn Sương Lâu", "bonus_note": "Tiểu phái Băng Kiếm · +15% hiệu lực Băng Ấn"},
+    {"id": "xich_hoa_duong", "name": "Xích Hỏa Đường", "bonus_note": "Tiểu phái Hỏa Chưởng · +15% sát thương thiêu đốt"},
+    {"id": "bach_hoa_cung", "name": "Bách Hoa Cung", "bonus_note": "Tiểu phái Linh Thảo · +20% sản lượng Dược Viên"},
+    {"id": "thiet_kiem_trang", "name": "Thiết Kiếm Trang", "bonus_note": "Tiểu phái Rèn Khí · +10% Phá Giáp"}
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "dao_paths": [
+    {"id": "kiem_tu", "name": "Kiếm Tu", "desc": "Chuyên ngự kiếm, kiếm vũ, chí mạng sắc bén", "atk_pct": 0.12, "crit_rate": 0.06},
+    {"id": "chuong_tu", "name": "Chưởng Tu", "desc": "Chuyên chưởng pháp cương mãnh, phá thế & đẩy lùi", "posture_pwr": 0.30, "atk_pct": 0.08},
+    {"id": "the_tu", "name": "Thể Tu", "desc": "Luyện nhục thân bất hoại, kháng đòn & phản chấn", "hp_pct": 0.24, "armor_pct": 0.25},
+    {"id": "phap_tu", "name": "Pháp Tu", "desc": "Cộng hưởng Ngũ Hành Song Giới bùng nổ diện rộng", "haste": 0.12, "flight_qi_bonus": 20.0},
+    {"id": "dan_tran_tu", "name": "Đan Trận Tu", "desc": "Luyện đan chiến đấu & dựng trận pháp bảo hộ", "hp_pct": 0.14, "haste": 0.10},
+    {"id": "khong_gian_tu", "name": "Không Gian Tu", "desc": "Tinh thông Súc Địa Thành Thốn & xé không gian", "speed_air_pct": 0.15, "blink_range_bonus": 6.0}
+  ],
+  "constitutions": [
+    {"id": "ngu_hanh_thuan", "name": "Ngũ Hành Thuần Thể", "desc": "Cân bằng công thủ, thích ứng mọi công pháp", "atk_pct": 0.06, "hp_pct": 0.08, "armor_pct": 0.08},
+    {"id": "thai_am_bang_cot", "name": "Thái Âm Băng Cốt", "desc": "Đòn Địa Bộ gắn Băng Ấn sâu, dễ kích Băng Lôi Phá Giới", "crit_rate": 0.06, "posture_pwr": 0.15},
+    {"id": "cuu_duong_than_mach", "name": "Cửu Dương Thần Mạch", "desc": "Chí dương cương liệt, tăng mạnh sát thương Chưởng & Hỏa", "atk_pct": 0.14, "crit_mult": 0.18},
+    {"id": "hon_don_khong_the", "name": "Hỗn Độn Không Thể", "desc": "Thân hòa hư không, giảm 30% tiêu hao Khí Dực khi bay", "flight_drain_mul": 0.70, "haste": 0.08},
+    {"id": "loi_kiep_chien_the", "name": "Lôi Kiếp Chiến Thể", "desc": "Độ kiếp nhận tăng giáp & sát thương Lôi vĩnh viễn", "armor_pct": 0.20, "hp_pct": 0.12},
+    {"id": "van_moc_truong_sinh", "name": "Vạn Mộc Trường Sinh", "desc": "Sinh cơ dồi dào, hồi phục mạnh khi chiến đấu kéo dài", "hp_pct": 0.22, "flight_qi_bonus": 15.0}
+  ],
+  "core_manuals": [
+    {"id": "thai_thanh_kiem_quyet", "name": "Thái Thanh Kiếm Quyết", "style": "kiem_tu", "grade": "Thiên", "desc": "+15% Công & +10% Hội Tâm", "atk_pct": 0.15, "crit_rate": 0.10},
+    {"id": "vo_tuong_kim_chuong_kinh", "name": "Vô Tướng Kim Chưởng Kinh", "style": "chuong_tu", "grade": "Thiên", "desc": "Đòn tay hóa Chưởng Kình, +35% Phá Thế", "posture_pwr": 0.35, "atk_pct": 0.10, "unlocks_palm_basic": true},
+    {"id": "thai_cuc_huyen_cong", "name": "Thái Cực Huyền Công", "style": "chuong_tu", "grade": "Thiên", "desc": "+15% Hộ Giáp, +12% Linh Tốc", "armor_pct": 0.15, "haste": 0.12},
+    {"id": "hu_khong_don_phap", "name": "Hư Không Độn Pháp", "style": "khong_gian_tu", "grade": "Tiên", "desc": "Mở sớm Xuyên Không Độn (16m) & giảm 40% tiêu hao bay", "flight_drain_mul": 0.60, "blink_range_bonus": 16.0},
+    {"id": "cuu_chuyen_kim_than", "name": "Cửu Chuyển Kim Thân", "style": "the_tu", "grade": "Thiên", "desc": "+30% HP, +28% Hộ Giáp", "hp_pct": 0.30, "armor_pct": 0.28},
+    {"id": "thanh_de_truong_sinh_quyet", "name": "Thanh Đế Trường Sinh Quyết", "style": "dan_tran_tu", "grade": "Thiên", "desc": "Đả tọa hồi tu vi ×1.5, +18% HP, +25 Khí Dực", "hp_pct": 0.18, "flight_qi_bonus": 25.0, "meditate_mul": 1.5},
+    {"id": "ngu_loi_chinh_phap", "name": "Ngũ Lôi Chính Pháp", "style": "phap_tu", "grade": "Thiên", "desc": "+12% Công, +22% Bội Số Hội Tâm", "atk_pct": 0.12, "crit_mult": 0.22},
+    {"id": "van_kiem_quy_tong_luc", "name": "Vạn Kiếm Quy Tông Lục", "style": "kiem_tu", "grade": "Tiên", "desc": "Cửu Tiêu Kiếm Vũ tăng lên 12 thanh & +14% Linh Tốc", "haste": 0.14, "atk_pct": 0.10, "extra_blades": 4}
+  ],
+  "dash_skills": [
+    {"id": "ngu_kiem_xung_tieu", "sect": "thai_thanh_kiem_cac", "name": "Ngự Kiếm Xung Tiêu", "cd": 3.5, "cost": 16.0, "desc": "[Kiếm] Lướt kiếm xuyên không 11m để lại kiếm khí thanh long"},
+    {"id": "toai_thach_tan_bo", "sect": "cuu_tieu_chuong_dien", "name": "Toái Thạch Tấn Bộ", "cd": 3.8, "cost": 15.0, "desc": "[Chưởng] Thiết sơn kháo húc vai kim quang đẩy văng kẻ địch"},
+    {"id": "nhat_bo_thien_ly", "sect": "u_minh_don_tong", "name": "Súc Địa · Nhất Bộ Thiên Lý", "cd": 1.8, "cost": 16.0, "desc": "[Không] Xé 2 vết nứt Không Gian 3D xuyên thẳng 24-36m!"},
+    {"id": "thanh_dang_bo", "sect": "van_moc_dan_coc", "name": "Thanh Đằng Bộ", "cd": 4.0, "cost": 14.0, "desc": "[Mộc] Lướt ngọc để lại 3 vòng dây leo trói địch & hồi 6% HP"},
+    {"id": "loi_thiem_doan_khong", "sect": "thien_loi_chien_vien", "name": "Lôi Thiểm Đoạn Không", "cd": 3.2, "cost": 16.0, "desc": "[Lôi] Hóa tia sét 3D đánh xuyên đường thẳng gây tê liệt"},
+    {"id": "tinh_khong_xung_kich", "sect": "co_than_nhat_mach", "name": "Tinh Không Xung Kích", "cd": 3.4, "cost": 16.0, "desc": "[Cổ Thần] Lao húc tinh quang nứt đất đẩy văng toàn bộ địch"}
+  ],
+  "q_skills": [
+    {"id": "cuu_tieu_kiem_vu", "sect": "thai_thanh_kiem_cac", "name": "Cửu Tiêu Kiếm Vũ", "cd": 7.0, "cost": 22.0, "desc": "[Kiếm] Bát quái sau lưng bắn 8-12 thanh Phi Kiếm 3D lao khóa địch"},
+    {"id": "phien_thien_kim_chuong", "sect": "cuu_tieu_chuong_dien", "name": "Phiên Thiên Kim Chưởng", "cd": 6.0, "cost": 20.0, "desc": "[Chưởng] Đẩy song chưởng phóng Kim Chưởng Ấn khổng lồ phá 48 Hộ Thể"},
+    {"id": "hu_khong_liet_tram", "sect": "u_minh_don_tong", "name": "Hư Không Liệt Trảm", "cd": 5.5, "cost": 20.0, "desc": "[Không] Xé 5 vết nứt Không Gian nối tiếp nổ xuyên 50% Giáp"},
+    {"id": "van_dang_phuoc_yeu", "sect": "van_moc_dan_coc", "name": "Vạn Đằng Phược Yêu", "cd": 6.5, "cost": 20.0, "desc": "[Mộc] 8 dây gai Cổ Mộc 3D đâm từ đất lên trói chặt & hút 15% máu"},
+    {"id": "cuu_tieu_loi_tru", "sect": "thien_loi_chien_vien", "name": "Cửu Tiêu Lôi Trụ", "cd": 6.2, "cost": 22.0, "desc": "[Lôi] Giáng 6 cột Thiên Lôi 3D rực sáng liên hoàn từ tầng mây"},
+    {"id": "co_than_ba_quyen", "sect": "co_than_nhat_mach", "name": "Cổ Thần Bá Quyền", "cd": 5.5, "cost": 20.0, "desc": "[Cổ Thần] Đập quyền tinh quang 3 đợt địa chấn nghiền nát Hộ Thể"}
+  ],
+  "e_skills": [
+    {"id": "van_kiem_quy_trung", "sect": "thai_thanh_kiem_cac", "name": "Vạn Kiếm Quy Trủng", "cd": 9.0, "cost": 24.0, "desc": "[Kiếm] 14 Cự Kiếm 3D trồi khỏi đất vây địch + Cự Kiếm 8.5m giáng xuống!"},
+    {"id": "thai_cuc_luong_nghi", "sect": "cuu_tieu_chuong_dien", "name": "Thái Cực Lưỡng Nghi", "cd": 7.5, "cost": 22.0, "desc": "[Chưởng] Xoay vòng Thái Cực hút gom quái vào tâm rồi chấn nổ"},
+    {"id": "hac_uyen_thon_phe", "sect": "u_minh_don_tong", "name": "Hắc Uyên Thôn Phệ", "cd": 8.5, "cost": 24.0, "desc": "[Không] Ném Hắc Động 3D hút xoáy quái cả đất lẫn trời rồi sập nổ"},
+    {"id": "cuu_chuyen_dan_lo", "sect": "van_moc_dan_coc", "name": "Cửu Chuyển Đan Lô Trấn", "cd": 9.5, "cost": 24.0, "desc": "[Đan] Hạ Đan Lô 3D tạo trận hồi máu + bắn 8 quả Đan Hỏa xung quanh"},
+    {"id": "loi_cuong_ho_the", "sect": "thien_loi_chien_vien", "name": "Lôi Cương Hộ Thể", "cd": 8.5, "cost": 20.0, "desc": "[Lôi] Bọc Khiên Lôi Cầu 3D giảm 60% ST trong 3s rồi nổ EMP Phá Thế"},
+    {"id": "co_than_tran_thien_chuong", "sect": "co_than_nhat_mach", "name": "Cổ Thần Trấn Thiên", "cd": 8.0, "cost": 24.0, "desc": "[Cổ Thần] Giáng Ngũ Chỉ Cự Ấn Đồ Ti phá giáp 65% & choáng diện rộng"}
+  ],
+  "r_skills": [
+    {"id": "thai_thanh_kiem_vuc", "sect": "thai_thanh_kiem_cac", "name": "Thái Thanh Kiếm Vực", "cd": 0.0, "cost": 100.0, "desc": "[Kiếm · R] Mở Kiếm Vực 16m trút 22 thanh Cự Kiếm 3D từ trời xuống!"},
+    {"id": "nhu_lai_thien_giang", "sect": "cuu_tieu_chuong_dien", "name": "Như Lai Thiên Giáng Ấn", "cd": 0.0, "cost": 100.0, "desc": "[Chưởng · R] Kim Chưởng Khổng Lồ 12m từ mây ép sập nát 100% Hộ Thể!"},
+    {"id": "thap_nhi_anh_sat", "sect": "u_minh_don_tong", "name": "Thập Nhị Ảnh Sát", "cd": 0.0, "cost": 100.0, "desc": "[Không · R] 12 tia trảm ảnh không gian cắt nát mọi địch trên sân!"},
+    {"id": "co_thu_than_lam", "sect": "van_moc_dan_coc", "name": "Cổ Thụ Thần Lâm", "cd": 0.0, "cost": 100.0, "desc": "[Mộc · R] Cổ Thụ Linh Quang 9m mọc bừng lên hồi 35% HP & càn quét!"},
+    {"id": "bat_hoang_loi_long", "sect": "thien_loi_chien_vien", "name": "Bát Hoang Lôi Long", "cd": 0.0, "cost": 100.0, "desc": "[Lôi · R] Triệu hồi Kim Lôi Thần Long cuộn xoáy kèm mưa thiên lôi!"},
+    {"id": "co_than_chan_than", "sect": "co_than_nhat_mach", "name": "Cổ Thần Chân Thân", "cd": 0.0, "cost": 100.0, "desc": "[Cổ Thần · R] Hóa thân Cự Nhân Cổ Thần 2.15× càn quét địa chấn tinh cầu!"}
+  ],
+  "cultivation_methods": [
+    {"id": "chien_tu", "name": "Chiến Tu (Lấy Chiến Dưỡng Đạo)", "desc": "Hạ quái & Boss tăng +45% Tu Vi"},
+    {"id": "tinh_tu", "name": "Tĩnh Tu (Đả Tọa Hấp Linh [C])", "desc": "Ngồi thiền lơ lửng trên Linh Đài tăng ×2.0 tốc độ hút Linh Khí"},
+    {"id": "dan_tu", "name": "Đan Tu (Dược Lực Bứt Phá)", "desc": "Hiệu lực Đan Dược chiến đấu & đan tu vi tăng +50%"},
+    {"id": "kiep_tu", "name": "Kiếp Tu (Dẫn Lôi Tôi Thể)", "desc": "Vượt Thiên Kiếp cộng vĩnh viễn +8% Giáp & +5% Công"}
+  ]
+}

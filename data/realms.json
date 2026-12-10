@@ -1,0 +1,115 @@
+{
+  "sub_tiers": ["Sơ Kỳ", "Trung Kỳ", "Viên Mãn"],
+  "realms": [
+    {
+      "tier": 0, "id": "ngung_khi", "name": "Ngưng Khí",
+      "hp": [140, 165, 190], "atk": [22, 26, 30], "armor": [12, 15, 18],
+      "flight_qi": 100.0, "flight_drain": 10.0, "speed_air": 10.5,
+      "flight_mode": "sword_surf", "flight_title": "Sơ Ngự Kiếm (~10s)",
+      "blink_range": 0.0, "blink_cost": 0.0, "qi_need": [160.0, 200.0, 240.0],
+      "unlock": "Ngự Kiếm sơ cấp · Chiêu bay Ngự Kiếm Xung Tiêu"
+    },
+    {
+      "tier": 1, "id": "truc_co", "name": "Trúc Cơ",
+      "hp": [230, 270, 310], "atk": [35, 41, 48], "armor": [22, 27, 32],
+      "flight_qi": 115.0, "flight_drain": 6.5, "speed_air": 11.8,
+      "flight_mode": "sword_surf", "flight_title": "Linh Kiếm Du Không (~18s)",
+      "blink_range": 0.0, "blink_cost": 0.0, "qi_need": [380.0, 480.0, 580.0],
+      "unlock": "Trúc Cơ Linh Đài · Luyện Đan & Rèn Khí"
+    },
+    {
+      "tier": 2, "id": "ket_dan", "name": "Kết Đan",
+      "hp": [370, 435, 500], "atk": [55, 65, 75], "armor": [36, 44, 52],
+      "flight_qi": 130.0, "flight_drain": 4.2, "speed_air": 13.0,
+      "flight_mode": "sword_surf", "flight_title": "Kim Đan Ngự Phong (~31s)",
+      "blink_range": 0.0, "blink_cost": 0.0, "qi_need": [850.0, 1050.0, 1280.0],
+      "unlock": "Kim Đan Cộng Hưởng · Vào Vân Tiêu Tiên Cảnh"
+    },
+    {
+      "tier": 3, "id": "nguyen_anh", "name": "Nguyên Anh",
+      "hp": [580, 680, 780], "atk": [86, 100, 115], "armor": [55, 66, 78],
+      "flight_qi": 145.0, "flight_drain": 2.4, "speed_air": 14.5,
+      "flight_mode": "air_stride", "flight_title": "Nguyên Anh Đạp Không (~60s)",
+      "blink_range": 12.0, "blink_cost": 18.0, "qi_need": [1800.0, 2200.0, 2650.0],
+      "unlock": "HH3D Đạp Không Bộ Hành · Độ Kiếp Nguyên Anh"
+    },
+    {
+      "tier": 4, "id": "hoa_than", "name": "Hóa Thần",
+      "hp": [880, 1020, 1160], "atk": [130, 150, 172], "armor": [82, 96, 112],
+      "flight_qi": 165.0, "flight_drain": 1.3, "speed_air": 16.0,
+      "flight_mode": "air_stride", "flight_title": "Hóa Thần Ý Cảnh (~127s)",
+      "blink_range": 16.0, "blink_cost": 16.0, "qi_need": [3400.0, 4100.0, 4900.0],
+      "unlock": "Ngộ Ý Cảnh · Bước vào Thái Cổ Kiếm Mộ"
+    },
+    {
+      "tier": 5, "id": "anh_bien", "name": "Anh Biến",
+      "hp": [1280, 1480, 1680], "atk": [188, 218, 248], "armor": [112, 130, 148],
+      "flight_qi": 180.0, "flight_drain": 0.75, "speed_air": 17.5,
+      "flight_mode": "air_stride", "flight_title": "Anh Biến Hư Bộ (~240s)",
+      "blink_range": 20.0, "blink_cost": 15.0, "qi_need": [6000.0, 7200.0, 8600.0],
+      "unlock": "Súc Địa Thành Thốn 20m · Càn Quét Tuyết Vực"
+    },
+    {
+      "tier": 6, "id": "van_dinh", "name": "Vấn Đỉnh",
+      "hp": [1820, 2100, 2380], "atk": [266, 306, 348], "armor": [146, 168, 192],
+      "flight_qi": 195.0, "flight_drain": 0.0, "speed_air": 19.0,
+      "flight_mode": "space_stride", "flight_title": "Vấn Đỉnh · Bay Vô Hạn (24m)",
+      "blink_range": 24.0, "blink_cost": 14.0, "qi_need": [10500.0, 12600.0, 15000.0],
+      "unlock": "Đỉnh Bước 1 · Bay Vô Hạn & Mở Tinh Không Cổ Môn!"
+    },
+    {
+      "tier": 7, "id": "am_hu", "name": "Âm Hư",
+      "hp": [2520, 2900, 3280], "atk": [368, 424, 480], "armor": [185, 212, 240],
+      "flight_qi": 200.0, "flight_drain": 0.0, "speed_air": 20.2,
+      "flight_mode": "space_stride", "flight_title": "Âm Hư Xuyên Không (28m)",
+      "blink_range": 28.0, "blink_cost": 13.0, "qi_need": [18000.0, 21500.0, 25500.0],
+      "unlock": "Bước 2 Tiên Đạo · Xé Không Gian 28m"
+    },
+    {
+      "tier": 8, "id": "duong_thuc", "name": "Dương Thực",
+      "hp": [3420, 3920, 4440], "atk": [500, 574, 650], "armor": [228, 260, 294],
+      "flight_qi": 205.0, "flight_drain": 0.0, "speed_air": 21.4,
+      "flight_mode": "space_stride", "flight_title": "Dương Thực Đạp Tinh (32m)",
+      "blink_range": 32.0, "blink_cost": 12.0, "qi_need": [30000.0, 36000.0, 42500.0],
+      "unlock": "Nhục Thân Tinh Lực · Chinh Chiến Huyết Hải"
+    },
+    {
+      "tier": 9, "id": "khuy_niet", "name": "Khuy Niết",
+      "hp": [4560, 5220, 5900], "atk": [666, 764, 864], "armor": [274, 312, 352],
+      "flight_qi": 210.0, "flight_drain": 0.0, "speed_air": 22.4,
+      "flight_mode": "void_walk", "flight_title": "Khuy Niết Hư Bộ (36m)",
+      "blink_range": 36.0, "blink_cost": 11.0, "qi_need": [48000.0, 58000.0, 69000.0],
+      "unlock": "Nhất Bộ Thiên Lý 36m · Phá Vỡ Thiên Địa"
+    },
+    {
+      "tier": 10, "id": "tinh_niet", "name": "Tịnh Niết",
+      "hp": [6000, 6880, 7760], "atk": [878, 1006, 1136], "armor": [324, 368, 414],
+      "flight_qi": 215.0, "flight_drain": 0.0, "speed_air": 23.2,
+      "flight_mode": "void_walk", "flight_title": "Tịnh Niết Tinh Vực (42m)",
+      "blink_range": 42.0, "blink_cost": 10.0, "qi_need": [78000.0, 94000.0, 112000.0],
+      "unlock": "Chí Tôn Tinh Vực · Xuyên Không 42m"
+    },
+    {
+      "tier": 11, "id": "dap_thien", "name": "Toái Niết · Đạp Thiên",
+      "hp": [7900, 9050, 10200], "atk": [1150, 1320, 1490], "armor": [380, 430, 480],
+      "flight_qi": 220.0, "flight_drain": 0.0, "speed_air": 24.0,
+      "flight_mode": "void_walk", "flight_title": "Đạp Thiên Chí Tôn (Xuyên Không 48m)",
+      "blink_range": 48.0, "blink_cost": 8.0, "qi_need": [125000.0, 150000.0, 180000.0],
+      "unlock": "ĐẠP THIÊN ĐẠI LÃO · Nhất Bộ Ngang Trời 48m!"
+    }
+  ],
+  "enemy_roles": {
+    "yeu_binh": {"name": "Yêu Binh", "hp_mul": 0.55, "atk_mul": 0.38, "armor_mul": 0.50, "posture": 0.0, "flying": false},
+    "phi_yeu": {"name": "Vân Hạc Phi Yêu", "hp_mul": 0.48, "atk_mul": 0.42, "armor_mul": 0.40, "posture": 40.0, "flying": true},
+    "yeu_soai": {"name": "Yêu Soái", "hp_mul": 2.40, "atk_mul": 0.62, "armor_mul": 0.85, "posture": 110.0, "flying": false},
+    "tran_gioi_boss": {"name": "Trấn Giới Boss", "hp_mul": 9.50, "atk_mul": 0.85, "armor_mul": 1.00, "posture": 260.0, "flying": false},
+    "yeu_tuong": {"name": "Yêu Tướng Thú Triều", "hp_mul": 12.0, "atk_mul": 0.78, "armor_mul": 1.10, "posture": 320.0, "flying": false},
+    "truc_yeu_lang": {"name": "Trúc Lâm Yêu Lang", "hp_mul": 0.65, "atk_mul": 0.45, "armor_mul": 0.45, "posture": 28.0, "flying": false},
+    "truc_vuong": {"name": "Thanh Trúc Yêu Vương", "hp_mul": 4.20, "atk_mul": 0.68, "armor_mul": 0.90, "posture": 150.0, "flying": false},
+    "huyet_kiem_linh": {"name": "Huyết Sát Kiếm Linh", "hp_mul": 0.85, "atk_mul": 0.54, "armor_mul": 0.55, "posture": 55.0, "flying": true},
+    "kiem_ma_boss": {"name": "Thái Cổ Kiếm Ma", "hp_mul": 10.5, "atk_mul": 0.90, "armor_mul": 1.05, "posture": 290.0, "flying": true},
+    "tinh_mang": {"name": "Hư Không Tinh Mãng", "hp_mul": 1.10, "atk_mul": 0.58, "armor_mul": 0.65, "posture": 70.0, "flying": true},
+    "co_than_anh": {"name": "Cổ Thần Tàn Ảnh", "hp_mul": 3.80, "atk_mul": 0.74, "armor_mul": 0.95, "posture": 170.0, "flying": true},
+    "tinh_hoang_boss": {"name": "Vực Ngoại Tinh Hoàng", "hp_mul": 14.0, "atk_mul": 0.96, "armor_mul": 1.15, "posture": 360.0, "flying": true}
+  }
+}

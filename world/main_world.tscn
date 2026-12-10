@@ -1,0 +1,62 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/main_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://systems/tribulation_system.gd" id="4_trib"]
+[ext_resource type="Script" path="res://systems/beast_tide_manager.gd" id="5_tide"]
+[ext_resource type="Script" path="res://core/juice_controller.gd" id="6_juice"]
+[ext_resource type="Script" path="res://systems/aerial_skills.gd" id="7_skills"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
+sky_top_color = Color(0.10, 0.24, 0.44, 1)
+sky_horizon_color = Color(0.92, 0.78, 0.62, 1)
+ground_bottom_color = Color(0.24, 0.42, 0.54, 1)
+ground_horizon_color = Color(0.84, 0.74, 0.62, 1)
+sun_angle_max = 28.0
+
+[sub_resource type="Sky" id="Sky_bonglai"]
+sky_material = SubResource("ProceduralSkyMaterial_1")
+
+[sub_resource type="Environment" id="Environment_bonglai"]
+background_mode = 2
+sky = SubResource("Sky_bonglai")
+ambient_light_source = 3
+ambient_light_energy = 0.76
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.74, 0.78, 0.76, 1)
+fog_density = 0.0052
+glow_enabled = true
+glow_intensity = 0.72
+glow_strength = 1.06
+glow_bloom = 0.24
+glow_hdr_threshold = 1.05
+
+[node name="MainWorld" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_bonglai")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.78, -0.44, 0.44, 0, 0.71, 0.70, -0.62, -0.55, 0.56, 0, 28, 0)
+light_color = Color(1, 0.90, 0.74, 1)
+light_energy = 1.48
+shadow_enabled = true
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="JuiceController" type="Node" parent="."]
+script = ExtResource("6_juice")
+
+[node name="AerialSkills" type="Node" parent="."]
+script = ExtResource("7_skills")
+
+[node name="TribulationSystem" type="Node" parent="."]
+script = ExtResource("4_trib")
+
+[node name="BeastTideManager" type="Node" parent="."]
+script = ExtResource("5_tide")
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

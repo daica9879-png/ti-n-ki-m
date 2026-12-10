@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://vfx/flight_locomotion_vfx.gd" id="2_fvfx"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.42
+height = 1.75
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_atk"]
+radius = 2.1
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="FlightLocomotionVFX" type="Node3D" parent="."]
+script = ExtResource("2_fvfx")
+
+[node name="GroundAnchorRing" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="AttackArea" type="Area3D" parent="."]
+position = Vector3(1.75, 1.0, 0)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackArea"]
+shape = SubResource("SphereShape3D_atk")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(0.848048, -0.326506, 0.417374, 0, 0.788011, 0.615661, -0.529919, -0.522111, 0.668271, 0, 1.1, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.2)
+fov = 38.0

@@ -1,0 +1,58 @@
+extends Node3D
+
+@export var world_spec: WorldSpec
+@export var model_catalog: ModelCatalog
+
+@onready var world_env: WorldEnvironment = $WorldEnvironment
+@onready var sun_light: DirectionalLight3D = $SunLight
+@onready var player: CharacterBody3D = $Player
+@onready var juice: JuiceController = $JuiceController
+@onready var aerial_skills: AerialSkills = $AerialSkills
+@onready var beast_tide: Node = $BeastTideManager
+@onready var hud: CanvasLayer = $HUD
+
+var world_manager: WorldManager = null
+
+func _ready() -> void:
+	if world_spec == null:
+		world_spec = WorldSpec.new()
+	if model_catalog == null:
+		model_catalog = ModelCatalog.new()
+
+	if player:
+		if player.has_method("setup_3d_rig"):
+			player.setup_3d_rig(world_spec, model_catalog, aerial_skills)
+		if juice and player.has_method("get_camera"):
+			juice.bind_camera(player.get_camera())
+
+	world_manager = WorldManager.new()
+	world_manager.name = "WorldManager"
+	add_child(world_manager)
+	world_manager.setup(world_spec, model_catalog, player, aerial_skills, beast_tide, world_env, sun_light)
+
+	if hud and hud.has_method("bind_world_manager"):
+		hud.bind_world_manager(world_manager, player)
+
+	var calligraphy := CalligraphyDistortionFX.new()
+	calligraphy.name = "CalligraphyDistortionFX"
+	add_child(calligraphy)
+
+	world_manager.load_zone_immediate(world_manager.get_default_zone_id(), "")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc := (event as InputEventKey).keycode
+		if kc == KEY_M and world_manager != null:
+			world_manager.toggle_cloud_peaks_expansion()
+		elif kc == KEY_N:
+			Events.world_atlas_toggle_requested.emit()
+		elif kc == KEY_F8 and world_manager != null:
+			world_manager.toggle_graphics_preset()
+		elif kc == KEY_F9 and world_manager != null and world_manager.atmosphere != null:
+			world_manager.atmosphere.cycle_time_of_day()
+		elif kc == KEY_F10 and world_manager != null and world_manager.atmosphere != null:
+			world_manager.atmosphere.cycle_weather()
+		elif kc == KEY_F11:
+			MmoClient.toggle_connection()
+		elif kc == KEY_O and world_manager != null:
+			world_manager.hot_reload_aaa_models()

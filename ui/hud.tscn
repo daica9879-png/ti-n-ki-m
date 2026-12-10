@@ -1,0 +1,146 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="TopLeftPanel" type="PanelContainer" parent="."]
+offset_left = 18.0
+offset_top = 16.0
+offset_right = 438.0
+offset_bottom = 204.0
+
+[node name="VBox" type="VBoxContainer" parent="TopLeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RealmLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.55, 1)
+text = "Dẫn Khí · Sơ Kỳ  |  ATK 22 · Giáp 12"
+
+[node name="FlightModeLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Thân Pháp Bay: Sơ Ngự Kiếm (~10s)  |  [M] Mở Rộng Map"
+
+[node name="HPLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "SINH MỆNH (HP)"
+
+[node name="HPBar" type="ProgressBar" parent="TopLeftPanel/VBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+modulate = Color(0.95, 0.32, 0.34, 1)
+value = 100.0
+show_percentage = false
+
+[node name="FlightLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "KHÍ DỰC (NGỰ KHÔNG · TỰ ĐỘNG VÔ HẠN TỪ THÔNG HUYỀN)"
+
+[node name="FlightBar" type="ProgressBar" parent="TopLeftPanel/VBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+modulate = Color(0.45, 0.96, 1, 1)
+value = 100.0
+show_percentage = false
+
+[node name="PressureLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "LINH ÁP (TUYỆT KỸ R)"
+
+[node name="PressureBar" type="ProgressBar" parent="TopLeftPanel/VBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+modulate = Color(1, 0.85, 0.32, 1)
+value = 40.0
+show_percentage = false
+
+[node name="QiLabel" type="Label" parent="TopLeftPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "TU VI ([B] Thiên Kiếp · [T] Thú Triều)"
+
+[node name="QiBar" type="ProgressBar" parent="TopLeftPanel/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+modulate = Color(0.62, 0.55, 1, 1)
+value = 0.0
+show_percentage = false
+
+[node name="NotifyLabel" type="Label" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -410.0
+offset_top = 18.0
+offset_right = 410.0
+offset_bottom = 54.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.58, 1)
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="BottomBar" type="PanelContainer" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -106.0
+offset_right = 400.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="StanceLabel" type="Label" parent="BottomBar/VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "◈ ĐỊA BỘ — [Space/F] Cất Cánh ◈"
+
+[node name="SkillsRow" type="HBoxContainer" parent="BottomBar/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="SlotDash" type="Label" parent="BottomBar/VBox/SkillsRow"]
+custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
+horizontal_alignment = 1
+text = "[Shift/RClick]
+Lướt Né"
+
+[node name="SlotQ" type="Label" parent="BottomBar/VBox/SkillsRow"]
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+modulate = Color(0.75, 0.98, 1, 1)
+horizontal_alignment = 1
+text = "[Q · CHIÊU] Kiếm Vũ
+24 Khí Dực"
+
+[node name="SlotE" type="Label" parent="BottomBar/VBox/SkillsRow"]
+custom_minimum_size = Vector2(170, 42)
+layout_mode = 2
+modulate = Color(1, 0.88, 0.55, 1)
+horizontal_alignment = 1
+text = "[E · CHIÊU] Thiên Lạc
+Phá Thế ×2.0"
+
+[node name="SlotR" type="Label" parent="BottomBar/VBox/SkillsRow"]
+custom_minimum_size = Vector2(175, 42)
+layout_mode = 2
+modulate = Color(0.85, 0.78, 0.45, 1)
+horizontal_alignment = 1
+text = "[R] Bát Hoang Long Đằng
+Linh Áp 40%"
