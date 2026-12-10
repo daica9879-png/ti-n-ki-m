@@ -1,0 +1,96 @@
+{
+	"animations": {
+		"Attack1": {
+			"duration": 0.333333333333333,
+			"fps": 12,
+			"frames": 4,
+			"sheet": "combat",
+			"start_col": 0
+		},
+		"Attack2": {
+			"duration": 0.333333333333333,
+			"fps": 12,
+			"frames": 4,
+			"sheet": "combat",
+			"start_col": 4
+		},
+		"Attack3": {
+			"duration": 0.333333333333333,
+			"fps": 12,
+			"frames": 4,
+			"sheet": "combat",
+			"start_col": 8
+		},
+		"CastSkill": {
+			"duration": 0.4,
+			"fps": 10,
+			"frames": 4,
+			"sheet": "combat",
+			"start_col": 12
+		},
+		"Dash": {
+			"duration": 0.2,
+			"fps": 10,
+			"frames": 2,
+			"sheet": "loco",
+			"start_col": 10
+		},
+		"Idle": {
+			"duration": 0.666666666666667,
+			"fps": 6,
+			"frames": 4,
+			"sheet": "loco",
+			"start_col": 0
+		},
+		"Meditate": {
+			"duration": 0.5,
+			"fps": 4,
+			"frames": 2,
+			"sheet": "loco",
+			"start_col": 12
+		},
+		"Ride": {
+			"duration": 0.4,
+			"fps": 5,
+			"frames": 2,
+			"sheet": "loco",
+			"start_col": 14
+		},
+		"Walk": {
+			"duration": 0.5,
+			"fps": 12,
+			"frames": 6,
+			"sheet": "loco",
+			"start_col": 4
+		}
+	},
+	"cell_size": 224,
+	"directions": [
+		"S",
+		"SE",
+		"E",
+		"NE",
+		"N",
+		"NW",
+		"W",
+		"SW"
+	],
+	"id": "tuyet_vuc",
+	"pipeline": "codex-to-2d-sprites + Nano Banana 3D Cel-Shaded Projection",
+	"sheets": {
+		"combat": {
+			"cols": 16,
+			"file": "sheet_combat.png",
+			"height": 1792,
+			"rows": 8,
+			"width": 3584
+		},
+		"loco": {
+			"cols": 16,
+			"file": "sheet_loco.png",
+			"height": 1792,
+			"rows": 8,
+			"width": 3584
+		}
+	}
+}

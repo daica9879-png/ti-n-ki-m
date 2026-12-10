@@ -1,0 +1,40 @@
+{
+	"animations": {
+		"CastSkill": {
+			"duration": 0.4,
+			"fps": 5,
+			"frames": 2,
+			"sheet": "idle",
+			"start_col": 4
+		},
+		"Idle": {
+			"duration": 0.727272727272727,
+			"fps": 5.5,
+			"frames": 4,
+			"sheet": "idle",
+			"start_col": 0
+		}
+	},
+	"cell_size": 224,
+	"directions": [
+		"S",
+		"SE",
+		"E",
+		"NE",
+		"N",
+		"NW",
+		"W",
+		"SW"
+	],
+	"id": "npc_auctioneer",
+	"pipeline": "codex-to-2d-sprites + Nano Banana 3D Cel-Shaded Projection",
+	"sheets": {
+		"idle": {
+			"cols": 6,
+			"file": "sheet_idle.png",
+			"height": 1792,
+			"rows": 8,
+			"width": 1344
+		}
+	}
+}

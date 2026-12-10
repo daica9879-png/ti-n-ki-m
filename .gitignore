@@ -1,0 +1,5 @@
+﻿.godot/
+*.tmp
+*.bak
+*_capture*.png
+capture_*.png

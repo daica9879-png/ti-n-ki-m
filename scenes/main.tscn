@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3 uid="uid://b1sil7rntyaj4"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/graphics/world_renderer_3d.gd" id="2_renderer"]
+[ext_resource type="Script" path="res://scripts/ui/overlay_2d.gd" id="3_overlay"]
+[ext_resource type="Script" path="res://scripts/ui/ui_controller.gd" id="4_ui"]
+[ext_resource type="Script" path="res://scripts/graphics/pixelcore_post.gd" id="5_pixelcore"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="WorldRenderer3D" type="Node3D" parent="."]
+script = ExtResource("2_renderer")
+
+[node name="PixelCorePost" type="CanvasLayer" parent="."]
+layer = 2
+script = ExtResource("5_pixelcore")
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Overlay2D" type="Control" parent="OverlayLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_overlay")
+
+[node name="UIController" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("4_ui")
