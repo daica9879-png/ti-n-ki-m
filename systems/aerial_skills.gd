@@ -525,7 +525,7 @@ func _spawn_slash_beam(sr: Node, a: Vector3, b: Vector3, col: Color) -> void:
 	sr.add_child(mi)
 	mi.global_position = (a + b) * 0.5
 	if dist > 0.05:
-		mi.look_at(b, Vector3.UP)
+		mi.look_at(b, Vector3.RIGHT if absf((b - a).normalized().y) > 0.99 else Vector3.UP)
 	var tw := mi.create_tween()
 	tw.tween_property(mi, "scale", Vector3(0.05, 0.05, 1.0), 0.28)
 	tw.tween_callback(mi.queue_free)
@@ -619,20 +619,11 @@ func _fx_co_thu_than_lam() -> void:
 	var gy := _sample_ground(_player.global_position.x, _player.global_position.z)
 	var gp := Vector3(_player.global_position.x, gy, _player.global_position.z)
 
-	var tree := _spawn_glb(&"cliff_pine", 1.75)
-	sr.add_child(tree)
-	tree.global_position = gp
-	tree.scale = Vector3(0.1, 0.1, 0.1)
-	var tw := tree.create_tween()
-	tw.tween_property(tree, "scale", Vector3(1.75, 1.85, 1.75), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-
 	GameState.heal_pct(0.35)
 	FlipbookBurst3D.spawn(sr, gp + Vector3(0, 0.20, 0), TEX_YIN_YANG, 14.5, 1.1, Color(0.38, 1.0, 0.58), 2.8, false, true, 0.6, 1.35, 3, true, 5.0)
 	for _p in range(6):
 		_hit_aoe(gp, 9.2, 0.95, 14.0, ElementalResonance.Element.WOOD)
 		await get_tree().create_timer(0.45).timeout
-	if is_instance_valid(tree):
-		tree.queue_free()
 	_ult_active = false
 
 # ==============================================================================

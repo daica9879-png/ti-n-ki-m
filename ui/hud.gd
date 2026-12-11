@@ -153,13 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh_realm() -> void:
 	var st := GameState.player_stats
 	var sect_name := String(GameState.builder.get_current_sect().get("name", "Tán Tu")) if GameState.builder else "Tán Tu"
-	realm_label.text = "%s · %s  |  ATK %d · Giáp %d" % [
-		GameState.get_display_realm_name(),
-		sect_name,
-		int(st.atk),
-		int(st.armor)
-	]
-	flight_mode_label.text = "Bay: %s | [N] 8 Map · [U] Tiên Phủ · [V] Cam · [F9/F10] Ngày/Thời Tiết · [H] Ngựa · [O] AAA" % st.flight_title
+	realm_label.text = GameState.get_display_realm_name()
+	flight_mode_label.text = sect_name + "   ·   " + st.flight_title
 	_update_dash_slot_label(0.0)
 	_refresh_qe_labels()
 
@@ -218,7 +213,7 @@ func _on_stance_changed(aerial: bool, _alt: float) -> void:
 		stance_label.text = "✦ %s (NGỰ KHÔNG) — [Space/F] Hạ Cánh ✦" % st.flight_title.to_upper()
 		stance_label.modulate = Color(1.0, 0.90, 0.45) if GameState.realm_tier >= 4 else Color(0.48, 0.98, 1.0)
 	else:
-		stance_label.text = "◈ ĐỊA BỘ — [Space] Bay | [K] Vạn Đạo Công Pháp | [F1-F5] 5 Thế Lực ◈"
+		stance_label.text = "[Space] Ngự không     [K] Vạn Đạo     [N] Giới Đồ"
 		stance_label.modulate = Color(0.88, 0.94, 0.96)
 	_update_dash_slot_label(0.0)
 
