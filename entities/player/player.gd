@@ -48,7 +48,10 @@ var _zone_meditation_mult: float = 1.0
 var _zone_cosmic_flight: bool = false
 var _zone_gravity_mult: float = 1.0
 
+var _summon_time := 0.0
+
 func _ready() -> void:
+	Events.calligraphy_ultimate_triggered.connect(func(_title: String, _subtitle: String, _color: Color): _summon_time = 3.5)
 	add_to_group("player")
 	_setup_ground_ring()
 	Events.realm_breakthrough.connect(_on_realm_changed)
@@ -483,6 +486,9 @@ func _update_visuals_and_camera(delta: float) -> void:
 		flight_vfx.sync_flight_visuals(is_aerial(), fmode, GameState.realm_tier, visual_pivot.rotation.y)
 
 	# 4-Mode AAA Hybrid Camera Controller ([V] Persp / Ortho / 360 OTS + [F7] Cinematic Orbit)!
+	_summon_time = maxf(0.0, _summon_time - delta)
+	var framing := smoothstep(0.0, 0.65, _summon_time)
+	cam_pivot.position.y = lerpf(cam_pivot.position.y, 1.1 + framing * 2.0, minf(delta * 6.0, 1.0))
 	if cinematic_orbit:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		_cam_yaw_deg += delta * 18.0
@@ -501,7 +507,7 @@ func _update_visuals_and_camera(delta: float) -> void:
 		# 360° Action-RPG Over-The-Shoulder (Black Myth / Where Winds Meet feel!)
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		camera.fov = lerpf(camera.fov, 54.0 if is_aerial() else 48.0, delta * 5.0)
-		camera.position.z = lerpf(camera.position.z, 9.2 if is_aerial() else 6.8, delta * 5.0)
+		camera.position.z = lerpf(camera.position.z, (9.2 if is_aerial() else 6.8) + 7.0 * framing, delta * 5.0)
 		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, -16.0, delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerp_angle(deg_to_rad(cam_pivot.rotation_degrees.y), deg_to_rad(_cam_yaw_deg), delta * 7.0) * (180.0 / PI)
 	else:
@@ -510,7 +516,7 @@ func _update_visuals_and_camera(delta: float) -> void:
 		var target_cam_z := 17.5 if is_aerial() else (11.5 if is_meditating else 14.2)
 		var target_pitch := -33.0 if is_aerial() else (-28.0 if is_meditating else -38.0)
 		camera.fov = lerpf(camera.fov, target_fov, delta * 5.0)
-		camera.position.z = lerpf(camera.position.z, target_cam_z, delta * 5.0)
+		camera.position.z = lerpf(camera.position.z, target_cam_z + 5.5 * framing, delta * 5.0)
 		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, target_pitch, delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerpf(cam_pivot.rotation_degrees.y, 0.0, delta * 5.0)
 

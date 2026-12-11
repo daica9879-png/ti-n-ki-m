@@ -22,26 +22,26 @@ func _build_ui() -> void:
 	add_child(_flash_rect)
 
 	_banner_box = VBoxContainer.new()
-	_banner_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner_box.offset_left = -460
-	_banner_box.offset_right = 460
-	_banner_box.offset_top = 86
-	_banner_box.offset_bottom = 196
+	_banner_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_banner_box.offset_left = 20
+	_banner_box.offset_right = 320
+	_banner_box.offset_top = 216
+	_banner_box.offset_bottom = 275
 	_banner_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner_box.modulate.a = 0.0
 	add_child(_banner_box)
 
 	_title_lbl = Label.new()
-	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_lbl.add_theme_font_size_override("font_size", 42)
+	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_title_lbl.add_theme_font_size_override("font_size", 20)
 	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.45))
 	_title_lbl.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.96))
 	_title_lbl.add_theme_constant_override("outline_size", 10)
 	_banner_box.add_child(_title_lbl)
 
 	_sub_lbl = Label.new()
-	_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sub_lbl.add_theme_font_size_override("font_size", 16)
+	_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_sub_lbl.add_theme_font_size_override("font_size", 12)
 	_sub_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
 	_sub_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.12, 0.92))
 	_sub_lbl.add_theme_constant_override("outline_size", 6)
@@ -53,9 +53,9 @@ func _on_ultimate(title: String, subtitle: String, tint: Color) -> void:
 	_title_lbl.text = "✦ %s ✦" % title.to_upper()
 	_title_lbl.add_theme_color_override("font_color", tint.lerp(Color(1.0, 0.92, 0.55), 0.55))
 	_sub_lbl.text = subtitle
-	_flash_rect.color = Color(tint.r, tint.g, tint.b, 0.24)
+	_flash_rect.color = Color(tint.r, tint.g, tint.b, 0.035)
 	_banner_box.modulate.a = 1.0
-	_banner_box.scale = Vector2(1.22, 1.22)
+	_banner_box.scale = Vector2(1.02, 1.02)
 
 	_tween = create_tween()
 	_tween.set_parallel(true)

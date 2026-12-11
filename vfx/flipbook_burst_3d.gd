@@ -42,7 +42,7 @@ static func spawn(
 	fx._end_scale = end_scale
 	fx._follow_node = follow
 	fx._follow_offset = follow_offset
-	fx._light_peak = light_energy
+	fx._light_peak = minf(light_energy * 0.25, 1.1)
 
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size)
@@ -56,7 +56,7 @@ static func spawn(
 	mat.set_shader_parameter("rows", 4)
 	mat.set_shader_parameter("progress", 0.0)
 	mat.set_shader_parameter("tint_color", tint)
-	mat.set_shader_parameter("hdr_intensity", hdr)
+	mat.set_shader_parameter("hdr_intensity", minf(hdr * 0.68, 1.6))
 	mat.set_shader_parameter("opacity", 1.0)
 	mat.set_shader_parameter("billboard_enabled", 1.0 if (billboard and not flat_ground) else 0.0)
 	fx.material_override = mat
@@ -71,7 +71,7 @@ static func spawn(
 	if light_energy > 0.01:
 		var light := OmniLight3D.new()
 		light.light_color = tint
-		light.light_energy = light_energy
+		light.light_energy = 0.0
 		light.omni_range = maxf(5.0, size * 1.6)
 		fx.add_child(light)
 		fx._light = light
