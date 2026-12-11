@@ -124,6 +124,7 @@ func cast_slot_r(facing: Vector3) -> bool:
 	var flat := Vector3(facing.x, 0.0, facing.z).normalized()
 	if flat.length_squared() < 0.01:
 		flat = Vector3.RIGHT
+	preload("res://vfx/sect_apparition.gd").summon(get_tree().current_scene, _player, id, flat)
 	match id:
 		"thai_thanh_kiem_vuc":
 			Events.calligraphy_ultimate_triggered.emit("THÁI THANH KIẾM VỰC", "Vạn Kiếm Quy Tông · Trảm Tuyệt Thương Khung", Color(0.42, 0.96, 1.0))
