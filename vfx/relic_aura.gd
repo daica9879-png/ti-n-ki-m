@@ -2,6 +2,8 @@ extends Node3D
 ## Socket-local effects. Never change a shared mesh or its original PBR materials.
 const SILK := preload("res://shaders/relic_light.gdshader")
 const EDGE := preload("res://shaders/relic_edge.gdshader")
+const BLADE := preload("res://shaders/legend_blade.gdshader")
+static var _weapons := preload("res://world/data/viet_collection.gd").new()
 const PALETTE := {
 	&"sword_thanh_lien":Color("#27EBFF"), &"sword_xich_viem":Color("#FF601A"),
 	&"sword_u_minh":Color("#B36AFF"), &"sword_van_moc":Color("#27EF8C"),
@@ -46,11 +48,29 @@ static func _strip_socket_geometry(hero: Node3D, bone: int) -> void:
 			for i in materials.size():
 				mi.set_surface_override_material(i,materials[i])
 
+static func _legend(slot: StringName, held := false) -> Node3D:
+	var mesh := _weapons.make(String(slot))
+	if not mesh:
+		return null
+	var surface := ShaderMaterial.new()
+	surface.shader = BLADE
+	surface.set_shader_parameter("tint",PALETTE[slot])
+	mesh.material_override = surface
+	# Show the inlay broadside in hand, and face it upwards in flight.
+	mesh.rotation_degrees.y = 68.0 if held else 0.0
+	var pivot := Node3D.new()
+	pivot.name = "Legend_"+String(slot)
+	pivot.add_child(mesh)
+	return pivot
+
 static func bind_hero(hero: Node3D, rig: AAARigAdapter, sect: String, bundled: bool) -> void:
 	if not rig.skeleton or rig.weapon_bone_idx < 0:
 		return
 	var slot := ModelCatalog.weapon_slot_for_sect(sect)
 	var drop := AssetDropRegistry.weapon(slot)
+	var use_legend := not drop and bundled
+	if use_legend:
+		drop = _legend(slot,true)
 	if drop and bundled:
 		_strip_socket_geometry(hero,rig.weapon_bone_idx)
 	var anchor := BoneAttachment3D.new()
@@ -59,7 +79,7 @@ static func bind_hero(hero: Node3D, rig: AAARigAdapter, sect: String, bundled: b
 	rig.skeleton.add_child(anchor)
 	if drop:
 		drop.rotation_degrees.x = 90.0
-		drop.position.z = 0.13
+		drop.position.z = 0.0 if use_legend else 0.13
 		drop.scale = Vector3.ONE*0.82
 		anchor.add_child(drop)
 		imbue(drop,slot,1.66)
@@ -85,6 +105,8 @@ static func bind_hero(hero: Node3D, rig: AAARigAdapter, sect: String, bundled: b
 static func sword(slot: StringName) -> Node3D:
 	var model := AssetDropRegistry.weapon(slot)
 	var reach := 1.66
+	if not model:
+		model = _legend(slot)
 	if not model:
 		var scene := load(ModelCatalog.SLOT_PATHS[slot]) as PackedScene
 		model = scene.instantiate() as Node3D

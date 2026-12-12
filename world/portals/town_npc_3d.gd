@@ -1,6 +1,6 @@
 class_name TownNpc3D
 extends Node3D
-## Interactive 24-Bone High-Poly Hub NPC (from ti-n-ki-m, overridable via assets/aaa_drops/npcs/)!
+## Interactive NPC. Local substitutions take priority over the bundled rig.
 ## Press [G] near any of the 7 Hub NPCs to open their Forge / Alchemy / Tower / Mount / Trade tab!
 
 var npc_id: String = "npc_master"

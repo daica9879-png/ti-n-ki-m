@@ -6,6 +6,8 @@ Siêu dự án hợp nhất toàn diện (thay thế các bản dựng cũ thàn
 
 ## Đại Hoang và kho model 3D
 
+[Bộ Đại Việt](assets/models/dai_viet/README.md) có sẵn 65 mẫu trong 13 gói GLB. Xem chợ và nhà sàn tại Linh Khê, hồ sen ở Đào Nguyên và Băng Hồ, thạch trụ tại Đan Cốc và U Minh. Mỗi châu có quái riêng. Năm mẫu kiếm từ thư mục gốc dùng được cả trên tay và khi ngự kiếm. Chỉ cần mở dự án để dùng bộ này.
+
 Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **8 × 8 km**. Mười sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để bay, giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
 
 - Trên la bàn, màu ngọc đánh dấu trung tâm châu, tím đánh dấu điểm thu thập gần đó và vàng đánh dấu thủ lĩnh. Từ trung tâm đi về bắc 200 m để tới linh mạch. Dùng **G** cạnh tài nguyên, NPC hoặc cổng dịch chuyển. Tài nguyên hồi sau 90 giây trong phiên chơi.
