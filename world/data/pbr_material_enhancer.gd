@@ -1,8 +1,8 @@
 class_name PbrMaterialEnhancer
 extends RefCounted
-## Upgrades solid vertex-color GLB architecture/prop surfaces into true textured PBR
-## (Albedo + Tangent-Space Normal + Roughness!) using cached Nano Banana 3 & baked maps.
-## Eliminates the "plastic untextured model" look across ALL buildings, bridges, ruins & trees!
+## Upgrades flat-colored GLB architecture/prop surfaces into textured PBR
+## (albedo + normal + roughness, world-space triplanar) using the baked texture
+## sets, and dresses the bundled cultivator rigs and foliage cards.
 
 const TEX_ROOF := preload("res://assets/textures/tex_roof_tiles_jade.png")
 const NRM_ROOF := preload("res://assets/textures/tex_roof_tiles_jade_normal.png")
@@ -56,83 +56,245 @@ static func get_foliage_material(kind: String) -> ShaderMaterial:
 	_foliage_mats[kind] = sm
 	return sm
 
-## Recursively binds Albedo + Normal + Roughness maps onto architectural/natural GLB instances!
+## Recursively binds Albedo + Normal + Roughness maps onto architectural/natural GLB instances.
+##
+## The bundled architecture GLBs carry no normals or tangents, so a plain
+## StandardMaterial3D lights every face identically and cannot use the normal
+## maps. Surfaces are therefore dressed with ARCH_SHADER (per-face normals plus
+## tangent-free triplanar detail) and classified by their geometry as well as
+## their color: a flat, high, jade-tinted shell is a tiled roof, warm hues are
+## timber, bright walls on buildings are plaster, other neutrals are stone.
 static func enhance_node(root: Node, theme: String = "arch") -> void:
+	var instances: Array[MeshInstance3D] = []
 	if root is MeshInstance3D:
-		var mi := root as MeshInstance3D
-		if mi.mesh != null:
-			for si in range(mi.mesh.get_surface_count()):
-				var orig := mi.get_active_material(si)
-				if orig == null:
-					orig = mi.mesh.surface_get_material(si)
-				if orig is StandardMaterial3D:
-					var sm := orig as StandardMaterial3D
-					# Keep strongly glowing emissive lanterns/crystals/runes untouched!
-					if sm.emission_enabled and sm.emission.get_luminance() > 0.22:
-						continue
-					if sm.albedo_texture != null:
-						continue
-					var dup := sm.duplicate() as StandardMaterial3D
-					_apply_pbr_by_color(dup, theme)
-					if mi.mesh is ArrayMesh and not (mi.mesh.surface_get_format(si) & Mesh.ARRAY_FORMAT_TANGENT):
-						dup.normal_enabled = false
-						dup.normal_texture = null
-						dup.uv1_triplanar = false
-					mi.set_surface_override_material(si, dup)
-	for c in root.get_children():
-		enhance_node(c, theme)
+		instances.append(root as MeshInstance3D)
+	for found in root.find_children("*", "MeshInstance3D", true, false):
+		instances.append(found as MeshInstance3D)
+	var bounds := _model_bounds(root, instances)
+	for mi in instances:
+		if mi.mesh == null:
+			continue
+		for si in range(mi.mesh.get_surface_count()):
+			var orig := mi.get_active_material(si)
+			if orig == null:
+				orig = mi.mesh.surface_get_material(si)
+			if not orig is StandardMaterial3D:
+				continue
+			var sm := orig as StandardMaterial3D
+			# Keep strongly glowing emissive lanterns/crystals/runes untouched.
+			if sm.emission_enabled and sm.emission.get_luminance() > 0.22:
+				continue
+			if sm.albedo_texture != null:
+				continue
+			var stats := _surface_stats(mi, si, root, bounds)
+			mi.set_surface_override_material(si, _arch_material(sm, theme, stats))
 
-static func _apply_pbr_by_color(mat: StandardMaterial3D, theme: String) -> void:
-	var c := mat.albedo_color
-	mat.uv1_triplanar = true
-	mat.uv1_triplanar_sharpness = 3.5
+static var _arch_mats: Dictionary = {}
+static var _stat_cache: Dictionary = {}
 
+const ARCH_SHADER := preload("res://shaders/arch_surface.gdshader")
+
+## sRGB average color of each albedo set, so the shader normalises its detail.
+const _TEX_MEANS := {
+	"roof": Color8(45, 96, 87),
+	"wood": Color8(145, 49, 29),
+	"stone": Color8(163, 178, 171),
+	"plaster": Color8(229, 221, 202),
+	"bark": Color8(79, 66, 48),
+	"cosmic": Color8(58, 67, 84),
+}
+
+static func _texture_set(kind: String) -> Array:
+	var maps: Array = []
+	match kind:
+		"roof": maps = [TEX_ROOF, NRM_ROOF, RGH_ROOF]
+		"wood": maps = [TEX_WOOD, NRM_WOOD, RGH_WOOD]
+		"stone", "jade": maps = [TEX_STONE, NRM_STONE, RGH_STONE]
+		"plaster": maps = [TEX_PLASTER, NRM_PLASTER, RGH_PLASTER]
+		"bark": maps = [TEX_BARK, NRM_BARK, RGH_BARK]
+		"cosmic": maps = [TEX_COSMIC, NRM_COSMIC, RGH_COSMIC]
+	if maps.is_empty():
+		return maps
+	return [_mipmapped(maps[0], false), _mipmapped(maps[1], true), _mipmapped(maps[2], false)]
+
+static var _mip_cache: Dictionary = {}
+
+## The texture sets are imported without mipmaps, which makes tiled detail
+## shimmer and moire at any distance. Build a mipmapped copy in memory once
+## (the imported assets are left untouched); fall back to the original when the
+## renderer cannot read the image back (e.g. headless).
+static func _mipmapped(tex: Texture2D, is_normal: bool) -> Texture2D:
+	if tex == null:
+		return tex
+	if _mip_cache.has(tex):
+		return _mip_cache[tex] as Texture2D
+	var out: Texture2D = tex
+	var img := tex.get_image()
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		if not img.has_mipmaps():
+			img.generate_mipmaps(is_normal)
+		out = ImageTexture.create_from_image(img)
+	_mip_cache[tex] = out
+	return out
+
+static func classify_surface(c: Color, metallic: float, theme: String, stats: Dictionary) -> String:
+	if metallic >= 0.55:
+		return "gold"
 	if theme == "bark":
-		mat.albedo_texture = TEX_BARK
-		mat.normal_enabled = true; mat.normal_texture = NRM_BARK; mat.normal_scale = 1.25
-		mat.roughness_texture = RGH_BARK
-		mat.albedo_color = Color(0.95, 0.92, 0.90)
-		mat.uv1_scale = Vector3(0.42, 0.42, 0.42)
-		return
-
+		return "bark"
 	if theme == "cosmic":
-		if mat.metallic < 0.72:
-			mat.albedo_texture = TEX_COSMIC
-			mat.normal_enabled = true; mat.normal_texture = NRM_COSMIC; mat.normal_scale = 1.15
-			mat.roughness_texture = RGH_COSMIC
-			mat.albedo_color = Color(0.92, 0.94, 1.0)
-			mat.uv1_scale = Vector3(0.22, 0.22, 0.22)
-		return
+		return "cosmic"
+	var hi := maxf(c.r, maxf(c.g, c.b))
+	var lo := minf(c.r, minf(c.g, c.b))
+	var sat := (hi - lo) / maxf(hi, 0.001)
+	var flat: float = stats.get("flat", 0.0)
+	if c.g > c.r * 1.1 and c.b > c.r * 1.05 and sat > 0.12:
+		# Jade glaze: a broad, mostly horizontal shell is a tiled roof, the
+		# rest (railings, trims) is polished jade stone.
+		return "roof" if flat >= 0.68 else "jade"
+	if c.r > c.g * 1.12 and c.r > c.b * 1.2 and sat > 0.2:
+		return "wood"
+	if sat < 0.22:
+		var side: float = stats.get("side", 0.0)
+		var height: float = stats.get("model_height", 0.0)
+		if lo > 0.88 and side > 0.4 and height > 3.0:
+			return "plaster"
+		return "stone"
+	return "plain"
 
-	# Architectural smart classification by surface color:
-	# 1. Cream / Ivory Walls -> Nano Banana 3 Ancient Plaster Wall!
-	if c.r > 0.78 and c.g > 0.76 and c.b > 0.68 and mat.metallic < 0.25:
-		mat.albedo_texture = TEX_PLASTER
-		mat.normal_enabled = true; mat.normal_texture = NRM_PLASTER; mat.normal_scale = 0.85
-		mat.roughness_texture = RGH_PLASTER
-		mat.albedo_color = Color(0.96, 0.94, 0.90)
-		mat.uv1_scale = Vector3(0.32, 0.32, 0.32)
-	# 2. Jade / Teal / Slate Roofs -> Glazed Barrel Roof Tiles w/ Moss!
-	elif c.g > c.r * 1.18 and c.b > c.r * 1.10 and c.r < 0.32:
-		mat.albedo_texture = TEX_ROOF
-		mat.normal_enabled = true; mat.normal_texture = NRM_ROOF; mat.normal_scale = 1.35
-		mat.roughness_texture = RGH_ROOF
-		mat.albedo_color = Color(0.92, 0.96, 0.95)
-		mat.uv1_scale = Vector3(0.45, 0.45, 0.45)
-	# 3. Vermilion Red / Mahogany Timber Pillars & Bridges -> Carved Lacquer Wood!
-	elif c.r > c.g * 1.45 and c.r > 0.25 and mat.metallic < 0.55:
-		mat.albedo_texture = TEX_WOOD
-		mat.normal_enabled = true; mat.normal_texture = NRM_WOOD; mat.normal_scale = 1.0
-		mat.roughness_texture = RGH_WOOD
-		mat.albedo_color = Color(0.94, 0.90, 0.88)
-		mat.uv1_scale = Vector3(0.48, 0.48, 0.48)
-	# 4. Neutral Stone / Bluestone / Jade Plinths & Balustrades -> Weathered Carved Jade Stone!
-	elif absf(c.r - c.g) < 0.14 and absf(c.g - c.b) < 0.14 and mat.metallic < 0.45:
-		mat.albedo_texture = TEX_STONE
-		mat.normal_enabled = true; mat.normal_texture = NRM_STONE; mat.normal_scale = 1.15
-		mat.roughness_texture = RGH_STONE
-		mat.albedo_color = Color(clampf(c.r + 0.32, 0.45, 0.96), clampf(c.g + 0.32, 0.45, 0.98), clampf(c.b + 0.32, 0.45, 0.96))
-		mat.uv1_scale = Vector3(0.32, 0.32, 0.32)
+static func _arch_material(src: StandardMaterial3D, theme: String, stats: Dictionary) -> ShaderMaterial:
+	var c := src.albedo_color
+	var kind := classify_surface(c, src.metallic, theme, stats)
+	var emission := Color.BLACK
+	var emission_energy := 0.0
+	if src.emission_enabled:
+		emission = src.emission
+		emission_energy = src.emission_energy_multiplier
+	var key := "%s|%s|%.2f|%s|%.2f" % [kind, c.to_html(false), src.metallic, emission.to_html(false), emission_energy]
+	if _arch_mats.has(key):
+		return _arch_mats[key] as ShaderMaterial
+	var mat := ShaderMaterial.new()
+	mat.shader = ARCH_SHADER
+	mat.resource_name = "Arch_%s" % kind
+	var tint := c
+	var params := {
+		"tex_color": 0.25, "detail_contrast": 1.0, "tile_meters": 2.2, "normal_strength": 1.0,
+		"metallic_value": src.metallic, "roughness_value": 0.8, "roughness_tex_amount": 0.7,
+		"specular_value": 0.5, "grime_height": 1.1, "grime_strength": 0.35,
+		"weathering": 0.35, "streaks": 0.25,
+	}
+	match kind:
+		"roof":
+			# Fired glaze reads deeper and less candy-bright than the flat GLB color.
+			tint = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), 0.22).darkened(0.12)
+			params.merge({"tex_color": 0.4, "tile_meters": 2.0, "normal_strength": 1.15,
+				"roughness_value": 0.42, "roughness_tex_amount": 0.55, "specular_value": 0.6,
+				"metallic_value": 0.0, "grime_strength": 0.0, "streaks": 0.1}, true)
+		"wood":
+			params.merge({"tex_color": 0.1, "detail_contrast": 0.45, "tile_meters": 2.4, "detail_range": Vector2(0.7, 1.12),
+				"normal_strength": 0.8, "roughness_value": 0.55, "roughness_tex_amount": 0.5,
+				"metallic_value": 0.0, "weathering": 0.3}, true)
+		"stone":
+			params.merge({"tex_color": 0.2, "tile_meters": 2.8, "normal_strength": 1.1,
+				"roughness_value": 0.86, "metallic_value": 0.0, "grime_strength": 0.45}, true)
+		"jade":
+			params.merge({"tex_color": 0.1, "detail_contrast": 0.6, "tile_meters": 2.8,
+				"normal_strength": 0.7, "roughness_value": 0.32, "roughness_tex_amount": 0.35,
+				"specular_value": 0.65, "metallic_value": 0.0, "weathering": 0.2}, true)
+		"plaster":
+			params.merge({"tex_color": 0.35, "detail_contrast": 0.65, "tile_meters": 3.2, "normal_strength": 0.8,
+				"roughness_value": 0.92, "metallic_value": 0.0, "streaks": 0.4}, true)
+		"bark":
+			tint = c.darkened(0.25)
+			params.merge({"tex_color": 0.6, "detail_contrast": 1.1, "tile_meters": 1.6,
+				"normal_strength": 1.25, "roughness_value": 0.95, "metallic_value": 0.0,
+				"specular_value": 0.3, "grime_height": 0.8, "grime_strength": 0.4, "streaks": 0.0}, true)
+		"cosmic":
+			params.merge({"tex_color": 0.5, "tile_meters": 4.5, "normal_strength": 1.1,
+				"roughness_value": 0.6, "streaks": 0.0, "grime_strength": 0.2}, true)
+		"gold":
+			params.merge({"metallic_value": clampf(src.metallic, 0.7, 0.92), "roughness_value": 0.3,
+				"weathering": 0.3, "streaks": 0.1, "grime_strength": 0.15, "specular_value": 0.5}, true)
+		_:
+			params.merge({"roughness_value": src.roughness, "weathering": 0.25}, true)
+	var maps := _texture_set(kind)
+	mat.set_shader_parameter("use_textures", not maps.is_empty())
+	if not maps.is_empty():
+		mat.set_shader_parameter("albedo_tex", maps[0])
+		mat.set_shader_parameter("normal_tex", maps[1])
+		mat.set_shader_parameter("roughness_tex", maps[2])
+		var mean: Color = _TEX_MEANS.get("stone" if kind == "jade" else kind, Color(0.5, 0.5, 0.5))
+		mat.set_shader_parameter("tex_mean_srgb", Vector3(mean.r, mean.g, mean.b))
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("emission_color", emission)
+	mat.set_shader_parameter("emission_energy", emission_energy)
+	for p in params:
+		mat.set_shader_parameter(p, params[p])
+	_arch_mats[key] = mat
+	return mat
+
+static func _relative_xform(root: Node, node: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != root:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+static func _model_bounds(root: Node, instances: Array[MeshInstance3D]) -> AABB:
+	var out := AABB()
+	var first := true
+	for mi in instances:
+		if mi.mesh == null:
+			continue
+		var box := _relative_xform(root, mi) * mi.mesh.get_aabb()
+		out = box if first else out.merge(box)
+		first = false
+	return out
+
+## Fraction of face area that is horizontal vs vertical, plus where the surface
+## sits within the whole model. Cached per mesh surface.
+static func _surface_stats(mi: MeshInstance3D, si: int, root: Node, bounds: AABB) -> Dictionary:
+	var key := "%d:%d" % [mi.mesh.get_instance_id(), si]
+	var face: Dictionary
+	if _stat_cache.has(key):
+		face = _stat_cache[key]
+	else:
+		face = _face_fractions(mi.mesh, si)
+		_stat_cache[key] = face
+	var box := _relative_xform(root, mi) * mi.mesh.get_aabb()
+	var h := maxf(bounds.size.y, 0.001)
+	var out := face.duplicate()
+	out["model_height"] = bounds.size.y
+	return out
+
+static func _face_fractions(mesh: Mesh, si: int) -> Dictionary:
+	var arrays := mesh.surface_get_arrays(si)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	var tri_count: int = idx.size() / 3 if not idx.is_empty() else verts.size() / 3
+	var flat := 0.0
+	var side := 0.0
+	var total := 0.0
+	for t in tri_count:
+		var a: Vector3 = verts[idx[t * 3]] if not idx.is_empty() else verts[t * 3]
+		var b: Vector3 = verts[idx[t * 3 + 1]] if not idx.is_empty() else verts[t * 3 + 1]
+		var c: Vector3 = verts[idx[t * 3 + 2]] if not idx.is_empty() else verts[t * 3 + 2]
+		var cr := (b - a).cross(c - a)
+		var area := cr.length() * 0.5
+		if area <= 0.0:
+			continue
+		total += area
+		if absf(cr.y / (area * 2.0)) > 0.35:
+			flat += area
+		else:
+			side += area
+	if total <= 0.0:
+		return {"flat": 0.0, "side": 0.0}
+	return {"flat": flat / total, "side": side / total}
 
 ## Preserve imported skinning and per-sect dyes. Only the bundled rig uses
 ## these named surfaces, so player-supplied models keep their own materials.

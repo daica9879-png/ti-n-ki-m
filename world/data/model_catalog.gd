@@ -133,6 +133,7 @@ func spawn_raw(slot: StringName, scale_mul: float = 1.0) -> Node3D:
 	var inst := ps.instantiate() as Node3D
 	if inst == null:
 		return Node3D.new()
+	ArchFormFixer.repair(inst, slot)
 	if not is_equal_approx(scale_mul, 1.0):
 		inst.scale = Vector3.ONE * scale_mul
 	if ARCH_PBR_SLOTS.has(slot):
@@ -204,6 +205,7 @@ func extract_multimesh_array(slot: StringName) -> ArrayMesh:
 	var root := ps.instantiate() as Node3D
 	if root == null:
 		return null
+	ArchFormFixer.repair(root, slot)
 	if ARCH_PBR_SLOTS.has(slot):
 		PbrMaterialEnhancer.enhance_node(root, String(ARCH_PBR_SLOTS[slot]))
 
