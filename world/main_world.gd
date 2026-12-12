@@ -25,6 +25,7 @@ func _ready() -> void:
 		if juice and player.has_method("get_camera"):
 			juice.bind_camera(player.get_camera())
 
+	add_child(preload("res://vfx/small_magic_postfx.gd").new())
 	var canvas := preload("res://world/world_state_canvas.gd").new()
 	add_child(canvas)
 	canvas.setup(player)

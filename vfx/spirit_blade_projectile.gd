@@ -79,7 +79,7 @@ static func spawn(
 	q.rings = 3
 	var tmat := StandardMaterial3D.new()
 	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	tmat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	tmat.vertex_color_use_as_albedo = true
 	tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	trail.draw_pass_1 = q

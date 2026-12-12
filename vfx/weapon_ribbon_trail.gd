@@ -23,7 +23,7 @@ func _ready() -> void:
 	_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	_mat.vertex_color_use_as_albedo = true
 	_mat.no_depth_test = false
 	material_override = _mat

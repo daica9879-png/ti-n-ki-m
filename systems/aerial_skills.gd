@@ -81,14 +81,51 @@ func cast_slot_dash(dir: Vector3) -> String:
 		"tinh_khong_xung_kich": _fx_tinh_khong_xung_kich(flat)
 	return id
 
+var _generation := 0
+
+func _ready() -> void:
+	Events.zone_changed.connect(func(_id, _zone):
+		_generation += 1
+		_ult_active = false
+	)
+
 func cast_slot_q(facing: Vector3) -> bool:
-	var id := GameState.builder.slot_q_id if GameState.builder else "cuu_tieu_kiem_vu"
-	var d := _consume_cd_and_qi("q")
-	if d.is_empty():
+	return _begin("q", facing)
+
+func cast_slot_e(facing: Vector3) -> bool:
+	return _begin("e", facing)
+
+func cast_slot_r(facing: Vector3) -> bool:
+	return _begin("r", facing)
+
+func _begin(slot: String, facing: Vector3) -> bool:
+	if not is_instance_valid(_player) or not GameState.builder:
+		return false
+	var skill := GameState.builder.get_skill_dict(slot) as Dictionary
+	if skill.is_empty():
+		return false
+	if slot == "r":
+		if _ult_active:
+			return false
+		if not GameState.consume_all_pressure():
+			Events.notification_pushed.emit("Cần đủ 100 Linh Áp để kích hoạt Tuyệt Kỹ [R]!")
+			return false
+		_ult_active = true
+	elif _consume_cd_and_qi(slot).is_empty():
 		return false
 	var flat := Vector3(facing.x, 0.0, facing.z).normalized()
-	if flat.length_squared() < 0.01:
-		flat = Vector3.RIGHT
+	var duration := 0.24 if slot == "r" else (0.17 if slot == "e" else 0.12)
+	var palette := {"thai_thanh_kiem_cac":"blade", "cuu_tieu_chuong_dien":"fire",
+		"co_than_nhat_mach":"fire", "van_moc_dan_coc":"wood"}
+	var school := String(palette.get(skill.sect,"ice"))
+	Events.art_charge.emit(slot, school, _player.global_position, duration)
+	var direction := flat if flat.length_squared() > 0.01 else Vector3.RIGHT
+	get_tree().create_timer(duration).timeout.connect(_release.bind(skill.id, direction, _generation))
+	return true
+
+func _release(id: String, flat: Vector3, generation: int) -> void:
+	if generation != _generation or not is_instance_valid(_player):
+		return
 	match id:
 		"cuu_tieu_kiem_vu": _fx_cuu_tieu_kiem_vu()
 		"phien_thien_kim_chuong": _fx_phien_thien_kim_chuong(flat)
@@ -96,37 +133,12 @@ func cast_slot_q(facing: Vector3) -> bool:
 		"van_dang_phuoc_yeu": _fx_van_dang_phuoc_yeu(flat)
 		"cuu_tieu_loi_tru": _fx_cuu_tieu_loi_tru(flat)
 		"co_than_ba_quyen": _fx_co_than_ba_quyen(flat)
-	return true
-
-func cast_slot_e(facing: Vector3) -> bool:
-	var id := GameState.builder.slot_e_id if GameState.builder else "van_kiem_quy_trung"
-	var d := _consume_cd_and_qi("e")
-	if d.is_empty():
-		return false
-	var flat := Vector3(facing.x, 0.0, facing.z).normalized()
-	if flat.length_squared() < 0.01:
-		flat = Vector3.RIGHT
-	match id:
 		"van_kiem_quy_trung": _fx_van_kiem_quy_trung(flat)
 		"thai_cuc_luong_nghi": _fx_thai_cuc_luong_nghi(flat)
 		"hac_uyen_thon_phe": _fx_hac_uyen_thon_phe(flat)
 		"cuu_chuyen_dan_lo": _fx_cuu_chuyen_dan_lo(flat)
 		"loi_cuong_ho_the": _fx_loi_cuong_ho_the()
 		"co_than_tran_thien_chuong": _fx_co_than_tran_thien_chuong(flat)
-	return true
-
-func cast_slot_r(facing: Vector3) -> bool:
-	if _player == null or _ult_active:
-		return false
-	if not GameState.consume_all_pressure():
-		Events.notification_pushed.emit("Cần đủ 100 Linh Áp để kích hoạt Tuyệt Kỹ [R]!")
-		return false
-	var id := GameState.builder.slot_r_id if GameState.builder else "thai_thanh_kiem_vuc"
-	_ult_active = true
-	var flat := Vector3(facing.x, 0.0, facing.z).normalized()
-	if flat.length_squared() < 0.01:
-		flat = Vector3.RIGHT
-	match id:
 		"thai_thanh_kiem_vuc":
 			Events.calligraphy_ultimate_triggered.emit("THÁI THANH KIẾM VỰC", "Vạn Kiếm Quy Tông · Trảm Tuyệt Thương Khung", Color(0.42, 0.96, 1.0))
 			_fx_thai_thanh_kiem_vuc()
@@ -146,7 +158,13 @@ func cast_slot_r(facing: Vector3) -> bool:
 			Events.calligraphy_ultimate_triggered.emit("CỔ THẦN CHÂN THÂN", "Đồ Ti Truyền Thừa · Tinh Không Cự Nhân 2.15×", Color(1.0, 0.52, 0.16))
 			_fx_co_than_chan_than()
 		_: _ult_active = false
-	return true
+
+func _surface_element(elem: int) -> Color:
+	match elem:
+		ElementalResonance.Element.ICE: return Color(0,1,0,1)
+		ElementalResonance.Element.WOOD: return Color(0,0,1,1)
+		ElementalResonance.Element.FIRE: return Color(1,0,0,1)
+	return Color(0,0,0,1)
 
 # ==============================================================================
 # HELPER: HIT LINE / AOE + SPAWN SCULPTED 3D GLB
@@ -160,6 +178,8 @@ func _spawn_glb(slot: StringName, scale_v: float = 1.0) -> Node3D:
 	return Node3D.new()
 
 func _hit_line(start: Vector3, dir: Vector3, length: float, width: float, mult: float, posture: float, elem: int, kb_scale: float = 1.0) -> int:
+	for step in 4:
+		Events.surface_struck.emit(start + dir * length * (step + 0.5) / 4.0, width, _surface_element(elem))
 	var hits := 0
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if node is Node3D and is_instance_valid(node):
@@ -173,6 +193,7 @@ func _hit_line(start: Vector3, dir: Vector3, length: float, width: float, mult: 
 	return hits
 
 func _hit_aoe(center: Vector3, radius: float, mult: float, posture: float, elem: int, plane_k: float = DamagePipeline.PLANE_K_AERIAL) -> int:
+	Events.surface_struck.emit(center, radius, _surface_element(elem))
 	var hits := 0
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if node is Node3D and is_instance_valid(node):
@@ -216,6 +237,7 @@ func _fx_cuu_tieu_kiem_vu() -> void:
 	var sr := get_tree().current_scene
 	if sr == null:
 		return
+	Events.art_impact.emit("q", "blade", _player.global_position)
 	FX.spawn(_player, _player.global_position + Vector3(0, 1.4, -0.45), FX.Shape.SEAL, 5.2, 1.05, Color(1.0, 0.92, 0.55))
 	var enemies := _get_nearest_enemies(24.0)
 	var count := 8 + (GameState.builder.get_extra_sword_blades() if GameState.builder else 0)
@@ -266,7 +288,7 @@ func _fx_van_kiem_quy_trung(dir: Vector3) -> void:
 	await twg.finished
 
 	Events.camera_trauma_requested.emit(0.75)
-	Events.hitstop_requested.emit(0.055, 0.06)
+	Events.art_impact.emit("e", "blade", c_gnd)
 	FX.spawn(sr, c_gnd + Vector3(0, 0.18, 0), FX.Shape.IMPACT, 10.2, 0.80, Color(0.45, 0.98, 1.0))
 	if _hit_aoe(c_gnd, 5.4, 2.35, 58.0, ElementalResonance.Element.LIGHTNING, DamagePipeline.PLANE_K_PLUNGE) > 0:
 		GameState.add_pressure(18.0)
@@ -294,6 +316,7 @@ func _fx_thai_thanh_kiem_vuc() -> void:
 	var blade := FX.spawn(sr, cg + Vector3(0,5,-2), FX.Shape.SWORD, 9.0, 3.6, Color("#189cca"))
 	var descent := blade.create_tween()
 	descent.tween_property(blade, "global_position:y", gy, 0.26).set_delay(0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	descent.tween_callback(func(): Events.art_impact.emit("r", "blade", cg))
 	for i in range(22):
 		if sr == null:
 			break
@@ -347,8 +370,8 @@ func _fx_phien_thien_kim_chuong(fwd: Vector3) -> void:
 		palm_fx.rotation.y = atan2(-fwd.x, -fwd.z)
 		var tw := palm_fx.create_tween()
 		tw.tween_property(palm_fx, "global_position", start_pos + fwd * 9.0 + Vector3(0, 1.35, 0), 0.52).set_ease(Tween.EASE_OUT)
+	Events.art_impact.emit("q", "fire", start_pos+fwd*4.0)
 	if _hit_line(start_pos, fwd, 10.5, 3.6, 2.15, 48.0, ElementalResonance.Element.FIRE, 2.2) > 0:
-		Events.hitstop_requested.emit(0.045, 0.08)
 		GameState.add_pressure(16.0)
 
 func _fx_thai_cuc_luong_nghi(fwd: Vector3) -> void:
@@ -362,6 +385,8 @@ func _fx_thai_cuc_luong_nghi(fwd: Vector3) -> void:
 	if sr:
 		FX.spawn(sr, Vector3(center.x, maxf(center.y, gy + 0.3) + 1.1, center.z), FX.Shape.ORBIT, 6.8, 0.90, Color(0.75, 0.96, 1.0))
 		FX.spawn(sr, Vector3(center.x, gy + 0.16, center.z), FX.Shape.ORBIT, 7.8, 0.90, Color(0.55, 0.85, 1.0))
+	Events.art_impact.emit("e", "ice", center)
+	Events.surface_struck.emit(center, 6.4, Color(0,1,0,1))
 	var hit_c := 0
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if node is Node3D and is_instance_valid(node):
@@ -397,7 +422,7 @@ func _fx_nhu_lai_thien_giang(fwd: Vector3) -> void:
 	await tw.finished
 
 	Events.camera_trauma_requested.emit(0.95)
-	Events.hitstop_requested.emit(0.07, 0.05)
+	Events.art_impact.emit("r", "fire", cg)
 	FX.spawn(sr, cg + Vector3(0, 0.22, 0), FX.Shape.IMPACT, 14.5, 0.95, Color(1.0, 0.80, 0.22))
 	_hit_aoe(cg, 8.8, 4.20, 140.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE)
 	_ult_active = false
@@ -425,6 +450,7 @@ func _fx_hu_khong_liet_tram(fwd: Vector3) -> void:
 		await get_tree().create_timer(0.06).timeout
 
 	await get_tree().create_timer(0.24).timeout
+	Events.art_impact.emit("q", "blade", start+fwd*4.0)
 	Events.camera_trauma_requested.emit(0.42)
 	var old_pen := GameState.player_stats.armor_pen
 	GameState.player_stats.armor_pen = clampf(old_pen + 0.50, 0.0, 0.65)
@@ -466,7 +492,7 @@ func _fx_hac_uyen_thon_phe(fwd: Vector3) -> void:
 	var rmat := StandardMaterial3D.new()
 	rmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	rmat.albedo_color = Color(0.62, 0.42, 1.0)
-	rmat.emission_enabled = true; rmat.emission = Color(0.58, 0.35, 1.0); rmat.emission_energy_multiplier = 3.2
+	rmat.emission_enabled = true; rmat.emission = Color(0.58, 0.35, 1.0); rmat.emission_energy_multiplier = 0.55
 	ring.material_override = rmat
 	hole.add_child(ring)
 
@@ -484,6 +510,7 @@ func _fx_hac_uyen_thon_phe(fwd: Vector3) -> void:
 					n3.global_position += diff * 0.22
 		await get_tree().create_timer(0.18).timeout
 
+	Events.art_impact.emit("e", "ice", target)
 	Events.camera_trauma_requested.emit(0.58)
 	FX.spawn(sr, target, FX.Shape.IMPACT, 9.0, 0.72, Color(0.58, 0.40, 1.0))
 	if _hit_aoe(target, 6.2, 2.45, 44.0, ElementalResonance.Element.WIND) > 0:
@@ -499,6 +526,7 @@ func _fx_thap_nhi_anh_sat() -> void:
 		_ult_active = false
 		return
 	FX.spawn(sr, _player.global_position + Vector3(0, 4, -2), FX.Shape.EYE, 7.2, 1.65, Color("#bd6aff"))
+	Events.art_impact.emit("r", "ice", _player.global_position)
 	var enemies := _get_nearest_enemies(22.0)
 	for i in range(12):
 		var tgt_pos := enemies[i % enemies.size()].global_position if not enemies.is_empty() and is_instance_valid(enemies[i % enemies.size()]) else (_player.global_position + Vector3(randf_range(-5, 5), 1.5, randf_range(-5, 5)))
@@ -559,7 +587,7 @@ func _fx_van_dang_phuoc_yeu(fwd: Vector3) -> void:
 	var gy := _sample_ground(center.x, center.z)
 	var vmat := StandardMaterial3D.new()
 	vmat.albedo_color = Color(0.18, 0.72, 0.36)
-	vmat.emission_enabled = true; vmat.emission = Color(0.28, 0.96, 0.48); vmat.emission_energy_multiplier = 1.6
+	vmat.emission_enabled = true; vmat.emission = Color(0.28, 0.96, 0.48); vmat.emission_energy_multiplier = 0.42
 
 	var vines: Array[Node3D] = []
 	for i in range(8):
@@ -574,6 +602,7 @@ func _fx_van_dang_phuoc_yeu(fwd: Vector3) -> void:
 		tw.tween_property(v, "global_position:y", gy + 2.0, 0.22).set_ease(Tween.EASE_OUT)
 		vines.append(v)
 
+	Events.art_impact.emit("q", "wood", center)
 	var hits := _hit_aoe(Vector3(center.x, gy, center.z), 5.2, 1.85, 36.0, ElementalResonance.Element.WOOD)
 	if hits > 0:
 		GameState.heal_pct(0.08 * float(mini(3, hits)))
@@ -602,6 +631,7 @@ func _fx_cuu_chuyen_dan_lo(fwd: Vector3) -> void:
 	tw.tween_property(caul, "global_position:y", gy + 0.08, 0.22).set_ease(Tween.EASE_IN)
 	await tw.finished
 
+	Events.art_impact.emit("e", "fire", gp)
 	Events.camera_trauma_requested.emit(0.45)
 	FX.spawn(sr, gp + Vector3(0, 0.16, 0), FX.Shape.SEAL, 8.5, 1.0 * 3, Color(0.40, 1.0, 0.65))
 	for _tick in range(4):
@@ -625,6 +655,7 @@ func _fx_co_thu_than_lam() -> void:
 
 	FX.spawn(sr, gp, FX.Shape.TREE, 9.0, 3.1, Color("#4ef7a4"))
 	GameState.heal_pct(0.35)
+	Events.art_impact.emit("r", "wood", gp)
 	FX.spawn(sr, gp + Vector3(0, 0.20, 0), FX.Shape.ORBIT, 14.5, 1.1 * 3, Color(0.38, 1.0, 0.58))
 	for _p in range(6):
 		_hit_aoe(gp, 9.2, 0.95, 14.0, ElementalResonance.Element.WOOD)
@@ -660,6 +691,8 @@ func _fx_cuu_tieu_loi_tru(fwd: Vector3) -> void:
 		var gp := Vector3(pos.x, gy, pos.z)
 		_spawn_slash_beam(sr, gp + Vector3(0, 16.0, 0), gp, Color(0.52, 0.86, 1.0))
 		FX.spawn(sr, gp + Vector3(0, 0.18, 0), FX.Shape.IMPACT, 5.2, 0.50, Color(0.58, 0.90, 1.0))
+		if i == 0:
+			Events.art_impact.emit("q", "ice", gp)
 		Events.camera_trauma_requested.emit(0.24)
 		_hit_aoe(gp, 3.4, 0.92, 16.0, ElementalResonance.Element.LIGHTNING)
 		await get_tree().create_timer(0.14).timeout
@@ -677,14 +710,15 @@ func _fx_loi_cuong_ho_the() -> void:
 	sphere.mesh = sm
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(0.42, 0.82, 1.0, 0.35)
-	mat.emission_enabled = true; mat.emission = Color(0.45, 0.88, 1.0); mat.emission_energy_multiplier = 2.4
+	mat.emission_enabled = true; mat.emission = Color(0.45, 0.88, 1.0); mat.emission_energy_multiplier = 0.48
 	sphere.material_override = mat
 	_player.add_child(sphere)
 	sphere.position = Vector3(0, 1.0, 0)
 
+	Events.art_impact.emit("e", "ice", _player.global_position)
 	await get_tree().create_timer(2.4).timeout
 	if is_instance_valid(sphere):
 		sphere.queue_free()
@@ -703,6 +737,7 @@ func _fx_bat_hoang_loi_long() -> void:
 		_ult_active = false
 		return
 	_player.add_child(preload("res://vfx/thunder_dragon.gd").new())
+	Events.art_impact.emit("r", "ice", _player.global_position)
 	for _p in range(8):
 		if _player == null or not is_instance_valid(_player):
 			break
@@ -734,6 +769,8 @@ func _fx_co_than_ba_quyen(fwd: Vector3) -> void:
 		cp.y = _sample_ground(cp.x, cp.z) + 0.16
 		FX.spawn(sr, cp, FX.Shape.IMPACT, 5.2 + float(i) * 1.4, 0.50, Color(1.0, 0.64, 0.18))
 		Events.camera_trauma_requested.emit(0.28)
+		if i == 0:
+			Events.art_impact.emit("q", "fire", cp)
 		_hit_aoe(cp, 4.0 + float(i) * 0.6, 1.25, 28.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE)
 		await get_tree().create_timer(0.16).timeout
 	GameState.add_pressure(18.0)
@@ -747,6 +784,7 @@ func _fx_co_than_tran_thien_chuong(fwd: Vector3) -> void:
 	target.y = _sample_ground(target.x, target.z) + 0.22
 	FX.spawn(sr, target + Vector3(0, 2.2, 0), FX.Shape.FIST, 9.5, 0.68, Color(1.0, 0.58, 0.16))
 	FX.spawn(sr, target, FX.Shape.IMPACT, 8.8, 0.65, Color(1.0, 0.42, 0.14))
+	Events.art_impact.emit("e", "fire", target)
 	Events.camera_trauma_requested.emit(0.50)
 	if _hit_aoe(target, 6.8, 2.35, 72.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE) > 0:
 		GameState.add_pressure(22.0)
@@ -760,6 +798,7 @@ func _fx_co_than_chan_than() -> void:
 	if pivot:
 		var tw := _player.create_tween()
 		tw.tween_property(pivot, "scale", Vector3.ONE * 2.15, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Events.art_impact.emit("r", "fire", _player.global_position)
 	FX.spawn(_player, _player.global_position + Vector3(0,0,-2), FX.Shape.TITAN, 7.7, 4.6, Color("#fb6425"))
 	shield_dr_timer = 7.5
 	for _i in range(4):

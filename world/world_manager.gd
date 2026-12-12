@@ -277,6 +277,7 @@ func _apply_environment(ecfg: Dictionary) -> void:
 		else:
 			var smat := ShaderMaterial.new()
 			smat.shader = preload("res://shaders/painted_sky.gdshader")
+			smat.set_shader_parameter("u_cloud_blow", 0.0)
 			sky.sky_material = smat
 			sky.radiance_size = Sky.RADIANCE_SIZE_256
 

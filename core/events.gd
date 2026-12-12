@@ -33,3 +33,6 @@ signal lobby_toggle_requested()
 signal surface_created(material: ShaderMaterial, half_extent: float)
 signal surface_struck(position: Vector3, radius: float, channels: Color)
 signal sky_gust(strength: float)
+
+signal art_charge(slot: String, school: String, point: Vector3, duration: float)
+signal art_impact(slot: String, school: String, point: Vector3)

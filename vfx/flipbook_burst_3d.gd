@@ -117,7 +117,7 @@ static func _build_sparks(tint: Color, radius: float) -> GPUParticles3D:
 	q.size = Vector2(0.28, 0.28)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	mat.billboard_keep_scale = true
 	mat.vertex_color_use_as_albedo = true
