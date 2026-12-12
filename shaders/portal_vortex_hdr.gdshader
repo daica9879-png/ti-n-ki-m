@@ -6,8 +6,14 @@ uniform vec4 rim_color : source_color = vec4(0.62, 0.34, 1.0, 1.0);
 uniform float hdr_strength = 1.45;
 uniform float spin_speed = 1.55;
 
+varying vec2 disc_position;
+
+void vertex() {
+	disc_position = normalize(VERTEX).xy;
+}
+
 void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
+	vec2 p = disc_position;
 	float r = length(p);
 	if (r > 1.0) {
 		discard;

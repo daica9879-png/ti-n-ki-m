@@ -41,8 +41,10 @@ func setup(cfg: Dictionary, catalog: ModelCatalog) -> void:
 
 	# Swirling HDR Spatial Vortex Disc inside the archway!
 	_vortex_mesh = MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(9.2, 9.2) if is_star else Vector2(4.05, 4.05)
+	var qm := SphereMesh.new()
+	qm.radius = 4.6 if is_star else 2.025
+	qm.height = qm.radius * 2.0
+	_vortex_mesh.scale.z = 0.33
 	_vortex_mesh.mesh = qm
 	_vortex_mesh.position = Vector3(0.0, 6.25 if is_star else 2.85, 0.0)
 	var vmat := ShaderMaterial.new()

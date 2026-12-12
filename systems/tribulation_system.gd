@@ -1,6 +1,7 @@
 extends Node
 
-const TEX_PLUNGE := preload("res://assets/vfx/vfx_plunge_shatter.png")
+const FX := preload("res://vfx/spell_volume.gd")
+
 
 var _active: bool = false
 var _strikes_left: int = 0
@@ -66,7 +67,7 @@ func _spawn_lightning() -> void:
 
 	await get_tree().create_timer(0.75).timeout
 	Events.camera_trauma_requested.emit(0.42)
-	FlipbookBurst3D.spawn(sr, target_pos + Vector3(0, 0.08, 0), TEX_PLUNGE, 5.2, 0.55, Color(0.65, 0.85, 1.0), 2.8, false, true, 0.6, 1.25, 1, true, 3.2)
+	FX.spawn(sr, target_pos + Vector3(0, 0.08, 0), FX.Shape.IMPACT, 5.2, 0.55, Color(0.65, 0.85, 1.0))
 
 	if is_instance_valid(player):
 		var dxz := Vector2(player.global_position.x - target_pos.x, player.global_position.z - target_pos.z).length()

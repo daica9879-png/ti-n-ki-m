@@ -290,13 +290,14 @@ static func _add_ambient_particles(
 	pm.color = col
 	gp.process_material = pm
 
-	var qm := QuadMesh.new()
-	qm.size = quad_size
+	var qm := SphereMesh.new()
+	qm.radial_segments = 6
+	qm.rings = 3
+	qm.radius = quad_size.x * 0.5
+	qm.height = quad_size.y
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.vertex_color_use_as_albedo = true
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	sm.billboard_keep_scale = true
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.albedo_color = Color(col.r * hdr, col.g * hdr, col.b * hdr, col.a)

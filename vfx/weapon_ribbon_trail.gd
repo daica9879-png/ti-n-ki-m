@@ -58,19 +58,36 @@ func _rebuild_mesh() -> void:
 	_imm.clear_surfaces()
 	if _samples.size() < 2:
 		return
-	_imm.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	var n := _samples.size()
-	for i in range(n):
-		var s: Dictionary = _samples[i]
-		var t := float(i) / float(n - 1) # 0 tail -> 1 head
-		var fade := t * (1.0 - clampf(float(s["age"]) / 0.28, 0.0, 1.0))
-		var w := half_width * t
-		var p: Vector3 = s["pos"] as Vector3
-		var u: Vector3 = (s["up"] as Vector3) * w
-		var c_head := Color(trail_color.r * 1.85, trail_color.g * 1.85, trail_color.b * 1.85, fade * 0.88)
-		var c_edge := Color(trail_color.r * 1.2, trail_color.g * 1.2, trail_color.b * 1.2, fade * 0.25)
-		_imm.surface_set_color(c_head)
-		_imm.surface_add_vertex(p + u)
-		_imm.surface_set_color(c_edge)
-		_imm.surface_add_vertex(p - u)
+	# Close four faces around each pair of samples so a side view keeps its width.
+	_imm.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var previous := PackedVector3Array()
+	var previous_color := Color.TRANSPARENT
+	for i in range(_samples.size()):
+		var sample := _samples[i]
+		var fraction := float(i) / (_samples.size() - 1)
+		var fade := fraction * (1.0 - float(sample.age) / 0.28)
+		var center: Vector3 = sample.pos
+		var top: Vector3 = sample.up
+		var along: Vector3 = _samples[mini(i + 1, _samples.size() - 1)].pos - _samples[maxi(i - 1, 0)].pos
+		var normal := along.cross(top).normalized()
+		if normal.is_zero_approx():
+			normal = Vector3.RIGHT
+		var width := half_width * fraction
+		var cross_section := PackedVector3Array([center + top * width, center + normal * width * 0.26,
+			center - top * width, center - normal * width * 0.26])
+		var color := Color(trail_color, fade * 0.58)
+		if i > 0:
+			for face in range(4):
+				var next := (face + 1) % 4
+				_imm.surface_set_color(previous_color)
+				_imm.surface_add_vertex(previous[face])
+				_imm.surface_add_vertex(previous[next])
+				_imm.surface_set_color(color)
+				_imm.surface_add_vertex(cross_section[face])
+				_imm.surface_add_vertex(cross_section[face])
+				_imm.surface_add_vertex(cross_section[next])
+				_imm.surface_set_color(previous_color)
+				_imm.surface_add_vertex(previous[next])
+		previous = cross_section
+		previous_color = color
 	_imm.surface_end()

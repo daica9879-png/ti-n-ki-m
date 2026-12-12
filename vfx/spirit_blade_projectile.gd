@@ -1,7 +1,8 @@
 class_name SpiritBladeProjectile
 extends Node3D
 
-const TEX_SEAL := preload("res://assets/vfx/vfx_sky_seal_array.png")
+const FX := preload("res://vfx/spell_volume.gd")
+
 
 var _owner_node: Node3D = null
 var _orbit_offset: Vector3 = Vector3.ZERO
@@ -71,13 +72,14 @@ static func spawn(
 	gt.gradient = grad
 	pm.color_ramp = gt
 	trail.process_material = pm
-	var q := QuadMesh.new()
-	q.size = Vector2(0.22, 0.22)
+	var q := SphereMesh.new()
+	q.radius = 0.12
+	q.height = 0.24
+	q.radial_segments = 6
+	q.rings = 3
 	var tmat := StandardMaterial3D.new()
 	tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	tmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	tmat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	tmat.billboard_keep_scale = true
 	tmat.vertex_color_use_as_albedo = true
 	tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	trail.draw_pass_1 = q
@@ -131,22 +133,7 @@ func _detonate() -> void:
 
 	var scene_root := get_tree().current_scene
 	if scene_root:
-		FlipbookBurst3D.spawn(
-			scene_root,
-			global_position,
-			TEX_SEAL,
-			2.6,
-			0.42,
-			Color(0.55, 0.98, 1.0),
-			2.3,
-			true,
-			false,
-			0.65,
-			1.15,
-			1,
-			false,
-			1.4
-		)
+		FX.spawn(scene_root, global_position, FX.Shape.SEAL, 2.6, 0.42, Color(0.55, 0.98, 1.0))
 
 	# Deal AOE hit in 1.9m impact radius
 	for node in get_tree().get_nodes_in_group("enemy"):

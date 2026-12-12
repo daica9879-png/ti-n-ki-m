@@ -1,9 +1,9 @@
 extends CharacterBody3D
 
+const FX := preload("res://vfx/spell_volume.gd")
+
 signal enemy_defeated(enemy: Node, camp_id: String)
 
-const TEX_PLUNGE := preload("res://assets/vfx/vfx_plunge_shatter.png")
-const RING_SHADER := preload("res://shaders/ground_ring_hdr.gdshader")
 
 @export var role_id: String = "yeu_binh"
 @export var qi_reward: float = 38.0
@@ -133,15 +133,9 @@ func _build_3d_phi_yeu_mesh() -> void:
 	_wing_r = rw_pivot
 
 func _setup_enemy_ring() -> void:
-	var q := QuadMesh.new()
-	q.size = Vector2(1.9, 1.9)
-	ground_ring.mesh = q
-	ground_ring.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	var mat := ShaderMaterial.new()
-	mat.shader = RING_SHADER
-	mat.set_shader_parameter("ring_color", Color(0.95, 0.22, 0.45, 1.0))
-	mat.set_shader_parameter("hdr_intensity", 1.7)
-	ground_ring.material_override = mat
+	ground_ring.mesh = FX.ring_mesh(0.88, 0.026)
+	ground_ring.rotation = Vector3.ZERO
+	ground_ring.material_override = FX.material(Color("#fb4868"))
 	ground_ring.visible = true
 
 func _sample_ground(wx: float, wz: float) -> float:
@@ -326,7 +320,7 @@ func _on_posture_broken() -> void:
 		var tw := create_tween()
 		tw.tween_property(self, "global_position:y", gnd_y + 0.15, 0.22).set_ease(Tween.EASE_IN)
 		if sr:
-			FlipbookBurst3D.spawn(sr, Vector3(global_position.x, gnd_y + 0.12, global_position.z), TEX_PLUNGE, 4.2, 0.45, Color(1.0, 0.55, 0.25), 2.2, false, true, 0.6, 1.2, 1, false, 2.0)
+			FX.spawn(sr, Vector3(global_position.x, gnd_y + 0.12, global_position.z), FX.Shape.IMPACT, 4.2, 0.45, Color(1.0, 0.55, 0.25))
 
 	_refresh_overhead_label()
 

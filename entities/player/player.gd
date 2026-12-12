@@ -1,8 +1,7 @@
 extends CharacterBody3D
 
-const TEX_SURGE := preload("res://assets/vfx/vfx_aero_surge.png")
-const TEX_GOLDEN_PALM := preload("res://assets/vfx/vfx_golden_palm.png")
-const RING_SHADER := preload("res://shaders/ground_ring_hdr.gdshader")
+const FX := preload("res://vfx/spell_volume.gd")
+
 
 const AERIAL_CLEARANCE := 3.6
 const GROUND_QI_REGEN_PER_SEC := 22.0
@@ -42,7 +41,6 @@ var _exhaust_timer: float = 0.0
 var _hover_bob_t: float = 0.0
 var _meditate_pulse_t: float = 0.0
 var _combo_idx: int = 0
-var _ring_mat: ShaderMaterial = null
 var _model_root: Node3D = null
 var _zone_meditation_mult: float = 1.0
 var _zone_cosmic_flight: bool = false
@@ -186,15 +184,9 @@ func apply_zone_rules(zdict: Dictionary) -> void:
 			stance = Stance.GROUND
 
 func _setup_ground_ring() -> void:
-	var q := QuadMesh.new()
-	q.size = Vector2(2.2, 2.2)
-	ground_ring.mesh = q
-	ground_ring.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	_ring_mat = ShaderMaterial.new()
-	_ring_mat.shader = RING_SHADER
-	_ring_mat.set_shader_parameter("ring_color", Color(0.35, 0.95, 1.0, 1.0))
-	_ring_mat.set_shader_parameter("hdr_intensity", 1.6)
-	ground_ring.material_override = _ring_mat
+	ground_ring.mesh = FX.ring_mesh(0.88, 0.026)
+	ground_ring.rotation = Vector3.ZERO
+	ground_ring.material_override = FX.material(Color("#63ebeb"))
 	ground_ring.visible = false
 
 func _on_air_step_planted(foot_world_pos: Vector3) -> void:
@@ -527,9 +519,8 @@ func _update_visuals_and_camera(delta: float) -> void:
 	if ground_ring.visible:
 		ground_ring.global_position = Vector3(global_position.x, gnd_y + 0.08, global_position.z)
 		var ring_s := 1.25 if is_meditating else clampf(1.0 - alt * 0.05, 0.55, 1.05)
-		ground_ring.scale = Vector3(ring_s, ring_s, 1.0)
-		if _ring_mat:
-			_ring_mat.set_shader_parameter("alpha_scale", 0.90 if is_meditating else clampf(0.82 - alt * 0.06, 0.30, 0.85))
+		ground_ring.scale = Vector3.ONE * ring_s
+		ground_ring.transparency = 0.1 if is_meditating else clampf(0.18 + alt * 0.06, 0.18, 0.7)
 
 func _perform_ground_attack() -> void:
 	var spd_m := GameState.player_stats.get_attack_speed_mult()
@@ -541,9 +532,10 @@ func _perform_ground_attack() -> void:
 
 	var sr := get_tree().current_scene
 	if sr:
-		var vfx_tex := TEX_GOLDEN_PALM if is_palm else TEX_SURGE
+
 		var vfx_col: Color = Color(1.0, 0.85, 0.35) if is_palm else (ElementalResonance.ELEMENT_COLORS[GameState.ground_element] as Color)
-		FlipbookBurst3D.spawn(sr, global_position + _facing * 2.1 + Vector3(0, 1.15, 0), vfx_tex, 3.4 if _combo_idx < 2 else 4.2, 0.36, vfx_col, 2.2, true, false, 0.72, 1.20, 1, false, 1.6)
+		var strike := FX.spawn(sr, global_position + _facing * 2.1 + Vector3(0, 1.15, 0), FX.Shape.PALM if is_palm else FX.Shape.SLASH, 3.4 if _combo_idx < 2 else 4.2, 0.36, vfx_col)
+		strike.rotation.y = atan2(-_facing.x, -_facing.z)
 
 	var hit_any := false
 	for body in attack_area.get_overlapping_bodies():
@@ -562,9 +554,10 @@ func _perform_aerial_attack() -> void:
 	var is_palm := (GameState.builder != null and GameState.builder.uses_palm_basic_attacks())
 	var sr := get_tree().current_scene
 	if sr:
-		var vfx_tex := TEX_GOLDEN_PALM if is_palm else TEX_SURGE
+
 		var vfx_col: Color = Color(1.0, 0.85, 0.35) if is_palm else (ElementalResonance.ELEMENT_COLORS[GameState.aerial_element] as Color)
-		FlipbookBurst3D.spawn(sr, global_position + _facing * 2.5 + Vector3(0, 0.95, 0), vfx_tex, 4.0, 0.38, vfx_col, 2.5, true, false, 0.8, 1.25, 1, false, 1.8)
+		var strike := FX.spawn(sr, global_position + _facing * 2.5 + Vector3(0, 0.95, 0), FX.Shape.PALM if is_palm else FX.Shape.SLASH, 4.0, 0.38, vfx_col)
+		strike.rotation.y = atan2(-_facing.x, -_facing.z)
 
 	var hit_any := false
 	for node in get_tree().get_nodes_in_group("enemy"):

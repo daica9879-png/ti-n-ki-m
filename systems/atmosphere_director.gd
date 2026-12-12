@@ -94,13 +94,14 @@ func _build_weather_nodes() -> void:
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = Vector3(32.0, 6.0, 32.0)
 	_weather_particles.process_material = pm
-	var qm := QuadMesh.new()
-	qm.size = Vector2(0.14, 0.14)
+	var qm := SphereMesh.new()
+	qm.radial_segments = 6
+	qm.rings = 3
+	qm.radius = 0.14 * 0.5
+	qm.height = 0.14
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.vertex_color_use_as_albedo = true
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	sm.billboard_keep_scale = true
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	qm.material = sm
 	_weather_particles.draw_pass_1 = qm
@@ -122,13 +123,14 @@ func _build_weather_nodes() -> void:
 	fpm.gravity = Vector3.ZERO
 	fpm.color = Color(0.85, 1.0, 0.42, 0.92)
 	_fireflies.process_material = fpm
-	var fqm := QuadMesh.new()
-	fqm.size = Vector2(0.18, 0.18)
+	var fqm := SphereMesh.new()
+	fqm.radial_segments = 6
+	fqm.rings = 3
+	fqm.radius = 0.18 * 0.5
+	fqm.height = 0.18
 	var fsm := StandardMaterial3D.new()
 	fsm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fsm.vertex_color_use_as_albedo = true
-	fsm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	fsm.billboard_keep_scale = true
 	fsm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fsm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	fsm.albedo_color = Color(1.6, 1.9, 0.75, 0.95)
@@ -207,7 +209,7 @@ func apply_atmosphere() -> void:
 	# 2. Apply Dynamic Weather Particles & Fog Shift
 	if _weather_particles != null:
 		var pm := _weather_particles.process_material as ParticleProcessMaterial
-		var qm := _weather_particles.draw_pass_1 as QuadMesh
+		var qm := _weather_particles.draw_pass_1 as SphereMesh
 		var sm := qm.material as StandardMaterial3D
 		match weather:
 			"clear":
@@ -218,7 +220,8 @@ func apply_atmosphere() -> void:
 				pm.initial_velocity_min = 0.5; pm.initial_velocity_max = 1.4
 				pm.gravity = Vector3.ZERO
 				pm.color = Color(0.58, 0.98, 0.92, 0.72)
-				qm.size = Vector2(0.24, 0.24)
+				qm.radius = 0.24 * 0.5
+				qm.height = 0.24
 				sm.albedo_color = Color(0.85, 1.5, 1.4, 0.75)
 				if not is_space: env.fog_density = maxf(env.fog_density, 0.0068)
 			"storm":
@@ -227,7 +230,8 @@ func apply_atmosphere() -> void:
 				pm.initial_velocity_min = 20.0; pm.initial_velocity_max = 28.0
 				pm.gravity = Vector3(0.0, -8.0, 0.0)
 				pm.color = Color(0.72, 0.84, 0.96, 0.55)
-				qm.size = Vector2(0.05, 1.25)
+				qm.radius = 0.05 * 0.5
+				qm.height = 1.25
 				sm.albedo_color = Color(0.9, 1.0, 1.2, 0.55)
 			"snow":
 				_weather_particles.emitting = true
@@ -235,7 +239,8 @@ func apply_atmosphere() -> void:
 				pm.initial_velocity_min = 2.2; pm.initial_velocity_max = 4.6
 				pm.gravity = Vector3(0.0, -0.8, 0.0)
 				pm.color = Color(0.94, 0.98, 1.0, 0.92)
-				qm.size = Vector2(0.20, 0.20)
+				qm.radius = 0.20 * 0.5
+				qm.height = 0.20
 				sm.albedo_color = Color(1.2, 1.3, 1.4, 0.92)
 			"petals":
 				_weather_particles.emitting = true
@@ -243,7 +248,8 @@ func apply_atmosphere() -> void:
 				pm.initial_velocity_min = 1.6; pm.initial_velocity_max = 3.2
 				pm.gravity = Vector3(0.0, -0.35, 0.0)
 				pm.color = Color(1.0, 0.70, 0.82, 0.95)
-				qm.size = Vector2(0.22, 0.16)
+				qm.radius = 0.22 * 0.5
+				qm.height = 0.16
 				sm.albedo_color = Color(1.3, 0.88, 1.05, 0.95)
 
 func _restore_base_lighting(smat: ProceduralSkyMaterial, env: Environment) -> void:

@@ -1,16 +1,10 @@
 class_name AerialSkills
 extends Node
-## 20 COMPLETELY UNIQUE 3D COMBAT SKILLS ENGINE (5 Supreme Sects x 4 Exclusive Skills — ZERO Duplicates!)
+
+const FX := preload("res://vfx/spell_volume.gd")
+## 24 combat skills across six sects.
 ## Every single skill has its own distinct 3D geometry/models, trajectory, animation, & gameplay mechanic!
 
-const TEX_SURGE := preload("res://assets/vfx/vfx_aero_surge.png")
-const TEX_SEAL := preload("res://assets/vfx/vfx_sky_seal_array.png")
-const TEX_PLUNGE := preload("res://assets/vfx/vfx_plunge_shatter.png")
-const TEX_DRAGON := preload("res://assets/vfx/vfx_ink_dragon_coil.png")
-const TEX_GOLDEN_PALM := preload("res://assets/vfx/vfx_golden_palm.png")
-const TEX_YIN_YANG := preload("res://assets/vfx/vfx_yin_yang_palm.png")
-const SPATIAL_RIFT_SHADER := preload("res://shaders/spatial_rift_portal.gdshader")
-const RING_SHADER := preload("res://shaders/ground_ring_hdr.gdshader")
 
 var world_spec: WorldSpec = null
 var cooldowns: Dictionary = {"dash": 0.0, "q": 0.0, "e": 0.0}
@@ -60,7 +54,7 @@ func _consume_cd_and_qi(slot: String) -> Dictionary:
 	return d
 
 # ==============================================================================
-# UNIFIED 4-SLOT DISPATCHERS (ROUTE TO ALL 20 UNIQUE SKILLS!)
+# UNIFIED 4-SLOT DISPATCHERS (ROUTE TO ALL 24 UNIQUE SKILLS!)
 # ==============================================================================
 func cast_slot_dash(dir: Vector3) -> String:
 	var id := GameState.builder.slot_dash_id if GameState.builder else "ngu_kiem_xung_tieu"
@@ -70,6 +64,14 @@ func cast_slot_dash(dir: Vector3) -> String:
 	var flat := Vector3(dir.x, 0.0, dir.z).normalized()
 	if flat.length_squared() < 0.01:
 		flat = Vector3.RIGHT
+	var aura := [0.4, 0.9, 1.0]
+	for sect: Dictionary in GameState.builder.get_supreme_sects():
+		if sect.id == d.get("sect", ""):
+			aura = sect.outfit.aura_col
+			break
+	var wake := FX.spawn(get_tree().current_scene, _player.global_position + Vector3.UP, FX.Shape.SLASH, 3.4, 0.42, Color(aura[0], aura[1], aura[2]))
+	wake.rotation.y = atan2(-flat.x,-flat.z)
+	wake.create_tween().tween_property(wake,"global_position",wake.global_position + flat * 6.0,0.32)
 	match id:
 		"ngu_kiem_xung_tieu": _fx_ngu_kiem_xung_tieu(flat)
 		"toai_thach_tan_bo": _fx_toai_thach_tan_bo(flat)
@@ -124,7 +126,6 @@ func cast_slot_r(facing: Vector3) -> bool:
 	var flat := Vector3(facing.x, 0.0, facing.z).normalized()
 	if flat.length_squared() < 0.01:
 		flat = Vector3.RIGHT
-	preload("res://vfx/sect_apparition.gd").summon(get_tree().current_scene, _player, id, flat)
 	match id:
 		"thai_thanh_kiem_vuc":
 			Events.calligraphy_ultimate_triggered.emit("THÁI THANH KIẾM VỰC", "Vạn Kiếm Quy Tông · Trảm Tuyệt Thương Khung", Color(0.42, 0.96, 1.0))
@@ -203,7 +204,7 @@ func _fx_ngu_kiem_xung_tieu(dir: Vector3) -> void:
 	Events.camera_trauma_requested.emit(0.26)
 	var sr := get_tree().current_scene
 	if sr:
-		FlipbookBurst3D.spawn(sr, _player.global_position + dir * 2.5 + Vector3(0, 1.0, 0), TEX_SURGE, 5.2, 0.50, Color(0.45, 0.98, 1.0), 2.6, true, false, 0.85, 1.45, 1, true, 2.6)
+		FX.spawn(sr, _player.global_position + dir * 2.5 + Vector3(0, 1.0, 0), FX.Shape.SLASH, 5.2, 0.50, Color(0.45, 0.98, 1.0))
 	if _hit_line(_player.global_position, dir, 11.5, 2.6, 1.35, 18.0, ElementalResonance.Element.LIGHTNING) > 0:
 		GameState.add_pressure(12.0)
 
@@ -215,7 +216,7 @@ func _fx_cuu_tieu_kiem_vu() -> void:
 	var sr := get_tree().current_scene
 	if sr == null:
 		return
-	FlipbookBurst3D.spawn(sr, _player.global_position + Vector3(0, 1.4, -0.5), TEX_SEAL, 5.2, 1.05, Color(1.0, 0.92, 0.55), 2.5, true, false, 0.75, 1.25, 1, true, 2.8, _player, Vector3(0, 1.4, -0.45))
+	FX.spawn(_player, _player.global_position + Vector3(0, 1.4, -0.45), FX.Shape.SEAL, 5.2, 1.05, Color(1.0, 0.92, 0.55))
 	var enemies := _get_nearest_enemies(24.0)
 	var count := 8 + (GameState.builder.get_extra_sword_blades() if GameState.builder else 0)
 	for i in range(count):
@@ -266,7 +267,7 @@ func _fx_van_kiem_quy_trung(dir: Vector3) -> void:
 
 	Events.camera_trauma_requested.emit(0.75)
 	Events.hitstop_requested.emit(0.055, 0.06)
-	FlipbookBurst3D.spawn(sr, c_gnd + Vector3(0, 0.18, 0), TEX_PLUNGE, 10.2, 0.80, Color(0.45, 0.98, 1.0), 3.0, false, true, 0.6, 1.35, 1, true, 4.5)
+	FX.spawn(sr, c_gnd + Vector3(0, 0.18, 0), FX.Shape.IMPACT, 10.2, 0.80, Color(0.45, 0.98, 1.0))
 	if _hit_aoe(c_gnd, 5.4, 2.35, 58.0, ElementalResonance.Element.LIGHTNING, DamagePipeline.PLANE_K_PLUNGE) > 0:
 		GameState.add_pressure(18.0)
 
@@ -288,8 +289,11 @@ func _fx_thai_thanh_kiem_vuc() -> void:
 	var c := _player.global_position
 	var gy := _sample_ground(c.x, c.z)
 	var cg := Vector3(c.x, gy, c.z)
-	FlipbookBurst3D.spawn(sr, cg + Vector3(0, 0.18, 0), TEX_SEAL, 15.5, 1.1, Color(0.45, 0.98, 1.0), 2.5, false, true, 0.85, 1.1, 4, false, 3.8)
+	FX.spawn(sr, cg + Vector3(0, 0.18, 0), FX.Shape.SEAL, 15.5, 1.1 * 4, Color(0.45, 0.98, 1.0))
 
+	var blade := FX.spawn(sr, cg + Vector3(0,5,-2), FX.Shape.SWORD, 9.0, 3.6, Color("#189cca"))
+	var descent := blade.create_tween()
+	descent.tween_property(blade, "global_position:y", gy, 0.26).set_delay(0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	for i in range(22):
 		if sr == null:
 			break
@@ -313,7 +317,7 @@ func _drop_domain_sword(sr: Node, gpos: Vector3) -> void:
 	var tw := sw.create_tween()
 	tw.tween_property(sw, "global_position:y", gpos.y + 2.6, 0.18).set_ease(Tween.EASE_IN)
 	await tw.finished
-	FlipbookBurst3D.spawn(sr, gpos + Vector3(0, 0.16, 0), TEX_SEAL, 2.8, 0.40, Color(0.55, 0.98, 1.0), 2.4, false, true, 0.6, 1.2, 1, false, 1.5)
+	FX.spawn(sr, gpos + Vector3(0, 0.16, 0), FX.Shape.SEAL, 2.8, 0.40, Color(0.55, 0.98, 1.0))
 	await get_tree().create_timer(0.65).timeout
 	if is_instance_valid(sw):
 		sw.queue_free()
@@ -327,7 +331,7 @@ func _fx_toai_thach_tan_bo(dir: Vector3) -> void:
 		_player.animator.play_action("palm_double_thrust", 0.42, false)
 	var sr := get_tree().current_scene
 	if sr:
-		FlipbookBurst3D.spawn(sr, _player.global_position + dir * 2.2 + Vector3(0, 1.0, 0), TEX_GOLDEN_PALM, 4.4, 0.45, Color(1.0, 0.78, 0.25), 2.8, true, false, 0.7, 1.4, 1, true, 3.0)
+		FX.spawn(sr, _player.global_position + dir * 2.2 + Vector3(0, 1.0, 0), FX.Shape.PALM, 4.4, 0.45, Color(1.0, 0.78, 0.25))
 	if _hit_line(_player.global_position, dir, 7.5, 3.0, 1.45, 32.0, ElementalResonance.Element.FIRE, 2.8) > 0:
 		GameState.add_pressure(14.0)
 
@@ -339,7 +343,8 @@ func _fx_phien_thien_kim_chuong(fwd: Vector3) -> void:
 	var sr := get_tree().current_scene
 	var start_pos := _player.global_position
 	if sr:
-		var palm_fx := FlipbookBurst3D.spawn(sr, start_pos + fwd * 2.2 + Vector3(0, 1.35, 0), TEX_GOLDEN_PALM, 6.4, 0.75, Color(1.0, 0.88, 0.35), 3.0, true, false, 0.65, 1.55, 1, true, 4.2)
+		var palm_fx := FX.spawn(sr, start_pos + fwd * 2.2 + Vector3(0, 1.35, 0), FX.Shape.PALM, 6.4, 0.75, Color(1.0, 0.88, 0.35))
+		palm_fx.rotation.y = atan2(-fwd.x, -fwd.z)
 		var tw := palm_fx.create_tween()
 		tw.tween_property(palm_fx, "global_position", start_pos + fwd * 9.0 + Vector3(0, 1.35, 0), 0.52).set_ease(Tween.EASE_OUT)
 	if _hit_line(start_pos, fwd, 10.5, 3.6, 2.15, 48.0, ElementalResonance.Element.FIRE, 2.2) > 0:
@@ -355,8 +360,8 @@ func _fx_thai_cuc_luong_nghi(fwd: Vector3) -> void:
 	var center := _player.global_position + fwd * 4.0
 	var gy := _sample_ground(center.x, center.z)
 	if sr:
-		FlipbookBurst3D.spawn(sr, Vector3(center.x, maxf(center.y, gy + 0.3) + 1.1, center.z), TEX_YIN_YANG, 6.8, 0.90, Color(0.75, 0.96, 1.0), 2.8, true, false, 0.55, 1.45, 1, true, 3.6)
-		FlipbookBurst3D.spawn(sr, Vector3(center.x, gy + 0.16, center.z), TEX_YIN_YANG, 7.8, 0.90, Color(0.55, 0.85, 1.0), 2.4, false, true, 0.65, 1.35, 1, false, 2.2)
+		FX.spawn(sr, Vector3(center.x, maxf(center.y, gy + 0.3) + 1.1, center.z), FX.Shape.ORBIT, 6.8, 0.90, Color(0.75, 0.96, 1.0))
+		FX.spawn(sr, Vector3(center.x, gy + 0.16, center.z), FX.Shape.ORBIT, 7.8, 0.90, Color(0.55, 0.85, 1.0))
 	var hit_c := 0
 	for node in get_tree().get_nodes_in_group("enemy"):
 		if node is Node3D and is_instance_valid(node):
@@ -383,16 +388,17 @@ func _fx_nhu_lai_thien_giang(fwd: Vector3) -> void:
 	var gy := _sample_ground(center.x, center.z)
 	var cg := Vector3(center.x, gy, center.z)
 	# Warning golden celestial seal on ground
-	FlipbookBurst3D.spawn(sr, cg + Vector3(0, 0.18, 0), TEX_SEAL, 11.5, 0.65, Color(1.0, 0.82, 0.25), 2.8, false, true, 0.5, 1.2, 1, false, 4.0)
+	FX.spawn(sr, cg + Vector3(0, 0.18, 0), FX.Shape.SEAL, 11.5, 0.65, Color(1.0, 0.82, 0.25))
 	# Giant golden palm descending from Y+14m to ground!
-	var sky_palm := FlipbookBurst3D.spawn(sr, cg + Vector3(0, 14.0, 0), TEX_GOLDEN_PALM, 11.5, 0.95, Color(1.0, 0.85, 0.25), 3.4, false, true, 1.1, 1.3, 1, true, 5.5)
+	var sky_palm := FX.spawn(sr, cg + Vector3(0, 14.0, 0), FX.Shape.PALM, 11.5, 0.95, Color(1.0, 0.85, 0.25))
+	sky_palm.rotation = Vector3(-PI / 2, PI / 2, 0)
 	var tw := sky_palm.create_tween()
 	tw.tween_property(sky_palm, "global_position:y", gy + 0.30, 0.42).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO)
 	await tw.finished
 
 	Events.camera_trauma_requested.emit(0.95)
 	Events.hitstop_requested.emit(0.07, 0.05)
-	FlipbookBurst3D.spawn(sr, cg + Vector3(0, 0.22, 0), TEX_PLUNGE, 14.5, 0.95, Color(1.0, 0.80, 0.22), 3.4, false, true, 0.6, 1.5, 1, true, 6.0)
+	FX.spawn(sr, cg + Vector3(0, 0.22, 0), FX.Shape.IMPACT, 14.5, 0.95, Color(1.0, 0.80, 0.22))
 	_hit_aoe(cg, 8.8, 4.20, 140.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE)
 	_ult_active = false
 
@@ -413,14 +419,7 @@ func _fx_hu_khong_liet_tram(fwd: Vector3) -> void:
 	for i in range(5):
 		var p := start + fwd * (2.6 + float(i) * 2.2)
 		p.y = maxf(p.y, _sample_ground(p.x, p.z) + 1.1)
-		var mi := MeshInstance3D.new()
-		var q := QuadMesh.new(); q.size = Vector2(1.8, 3.2)
-		mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := ShaderMaterial.new(); mat.shader = SPATIAL_RIFT_SHADER
-		mat.set_shader_parameter("open_amount", 1.0); mat.set_shader_parameter("hdr_intensity", 3.4)
-		mi.material_override = mat
-		sr.add_child(mi)
-		mi.global_position = p
+		var mi := FX.spawn(sr, p, FX.Shape.RIFT, 3.2, 0.7, Color("#ad62ff"))
 		mi.rotation = Vector3(0.0, yaw + deg_to_rad(30.0), deg_to_rad(randf_range(-24.0, 24.0)))
 		rifts.append(mi)
 		await get_tree().create_timer(0.06).timeout
@@ -434,7 +433,7 @@ func _fx_hu_khong_liet_tram(fwd: Vector3) -> void:
 	GameState.player_stats.armor_pen = old_pen
 	for r in rifts:
 		if is_instance_valid(r):
-			FlipbookBurst3D.spawn(sr, r.global_position, TEX_SURGE, 3.2, 0.35, Color(0.62, 0.48, 1.0), 2.8, true, false, 0.7, 1.3, 1, false, 2.0)
+			FX.spawn(sr, r.global_position, FX.Shape.SLASH, 3.2, 0.35, Color(0.62, 0.48, 1.0))
 			r.queue_free()
 
 func _fx_hac_uyen_thon_phe(fwd: Vector3) -> void:
@@ -486,7 +485,7 @@ func _fx_hac_uyen_thon_phe(fwd: Vector3) -> void:
 		await get_tree().create_timer(0.18).timeout
 
 	Events.camera_trauma_requested.emit(0.58)
-	FlipbookBurst3D.spawn(sr, target, TEX_PLUNGE, 9.0, 0.72, Color(0.58, 0.40, 1.0), 3.2, true, false, 0.5, 1.4, 1, true, 4.5)
+	FX.spawn(sr, target, FX.Shape.IMPACT, 9.0, 0.72, Color(0.58, 0.40, 1.0))
 	if _hit_aoe(target, 6.2, 2.45, 44.0, ElementalResonance.Element.WIND) > 0:
 		GameState.add_pressure(18.0)
 	if is_instance_valid(hole):
@@ -499,36 +498,41 @@ func _fx_thap_nhi_anh_sat() -> void:
 	if sr == null:
 		_ult_active = false
 		return
+	FX.spawn(sr, _player.global_position + Vector3(0, 4, -2), FX.Shape.EYE, 7.2, 1.65, Color("#bd6aff"))
 	var enemies := _get_nearest_enemies(22.0)
 	for i in range(12):
-		var tgt_pos := enemies[i % enemies.size()].global_position if not enemies.is_empty() else (_player.global_position + Vector3(randf_range(-5, 5), 1.5, randf_range(-5, 5)))
+		var tgt_pos := enemies[i % enemies.size()].global_position if not enemies.is_empty() and is_instance_valid(enemies[i % enemies.size()]) else (_player.global_position + Vector3(randf_range(-5, 5), 1.5, randf_range(-5, 5)))
 		var ang := randf() * TAU
 		var a := tgt_pos + Vector3(cos(ang) * 4.5, randf_range(-0.4, 2.0), sin(ang) * 4.5)
 		var b := tgt_pos - Vector3(cos(ang) * 4.5, randf_range(-0.4, 1.2), sin(ang) * 4.5)
 		_spawn_slash_beam(sr, a, b, Color(0.70, 0.45, 1.0))
-		FlipbookBurst3D.spawn(sr, tgt_pos + Vector3(0, 1.0, 0), TEX_SURGE, 4.2, 0.34, Color(0.75, 0.52, 1.0), 3.0, true, false, 0.8, 1.3, 1, false, 2.4)
+		FX.spawn(sr, tgt_pos + Vector3(0, 1.0, 0), FX.Shape.SLASH, 4.2, 0.34, Color(0.75, 0.52, 1.0))
 		_hit_aoe(tgt_pos, 3.6, 0.65, 8.0, ElementalResonance.Element.WIND)
 		Events.camera_trauma_requested.emit(0.18)
 		await get_tree().create_timer(0.11).timeout
 	_ult_active = false
 
 func _spawn_slash_beam(sr: Node, a: Vector3, b: Vector3, col: Color) -> void:
-	var dist := a.distance_to(b)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new(); bm.size = Vector3(0.14, 0.14, maxf(0.5, dist))
-	mi.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = col.lerp(Color.WHITE, 0.5)
-	mat.emission_enabled = true; mat.emission = col; mat.emission_energy_multiplier = 4.0
-	mi.material_override = mat
-	sr.add_child(mi)
-	mi.global_position = (a + b) * 0.5
-	if dist > 0.05:
-		mi.look_at(b, Vector3.RIGHT if absf((b - a).normalized().y) > 0.99 else Vector3.UP)
-	var tw := mi.create_tween()
-	tw.tween_property(mi, "scale", Vector3(0.05, 0.05, 1.0), 0.28)
-	tw.tween_callback(mi.queue_free)
+	var bolt := Node3D.new()
+	sr.add_child(bolt)
+	bolt.global_position = a
+	var ray := b - a
+	var side := ray.cross(Vector3.RIGHT if absf(ray.normalized().y) > 0.9 else Vector3.UP).normalized()
+	var previous := Vector3.ZERO
+	for i in range(1, 11):
+		var t := i / 10.0
+		var bend := sin(i * 8.1 + a.x) * 0.064 if col.g > 0.6 else 0.085
+		var point := ray * t + side * bend * ray.length() * sin(PI * t)
+		FX.rod(bolt, previous, point, 0.095, col, 0.78)
+		if i in [3, 7] and col.g > 0.6:
+			FX.rod(bolt, point, point + side * sin(i * 1.7) * 1.6 + ray * 0.2, 0.055, Color.WHITE)
+		previous = point
+	var tween := bolt.create_tween()
+	tween.tween_method(func(t: float):
+		for segment in bolt.get_children():
+			segment.scale = Vector3(1.0 - t, 1.0, 1.0 - t)
+	,0.0,0.98,0.28)
+	tween.tween_callback(bolt.queue_free)
 
 # ==============================================================================
 # SECT 4: VẠN MỘC ĐAN CỐC (4 EXCLUSIVE WOOD / ALCHEMY ARTS)
@@ -540,7 +544,7 @@ func _fx_thanh_dang_bo(dir: Vector3) -> void:
 		for i in range(3):
 			var p := _player.global_position + dir * (float(i) * 2.2)
 			p.y = _sample_ground(p.x, p.z) + 0.16
-			FlipbookBurst3D.spawn(sr, p, TEX_SEAL, 3.4, 0.65, Color(0.35, 1.0, 0.55), 2.4, false, true, 0.6, 1.25, 1, false, 1.8)
+			FX.spawn(sr, p, FX.Shape.SEAL, 3.4, 0.65, Color(0.35, 1.0, 0.55))
 	_hit_line(_player.global_position, dir, 8.5, 2.8, 1.15, 20.0, ElementalResonance.Element.WOOD)
 
 func _fx_van_dang_phuoc_yeu(fwd: Vector3) -> void:
@@ -599,11 +603,11 @@ func _fx_cuu_chuyen_dan_lo(fwd: Vector3) -> void:
 	await tw.finished
 
 	Events.camera_trauma_requested.emit(0.45)
-	FlipbookBurst3D.spawn(sr, gp + Vector3(0, 0.16, 0), TEX_SEAL, 8.5, 1.0, Color(0.40, 1.0, 0.65), 2.2, false, true, 0.7, 1.1, 3, false, 3.0)
+	FX.spawn(sr, gp + Vector3(0, 0.16, 0), FX.Shape.SEAL, 8.5, 1.0 * 3, Color(0.40, 1.0, 0.65))
 	for _tick in range(4):
 		GameState.heal_pct(0.05)
 		_hit_aoe(gp, 6.5, 0.85, 12.0, ElementalResonance.Element.FIRE)
-		FlipbookBurst3D.spawn(sr, gp + Vector3(randf_range(-2.5, 2.5), 1.8, randf_range(-2.5, 2.5)), TEX_PLUNGE, 3.6, 0.45, Color(1.0, 0.55, 0.22), 2.8, true, false, 0.6, 1.2, 1, false, 2.2)
+		FX.spawn(sr, gp + Vector3(randf_range(-2.5, 2.5), 1.8, randf_range(-2.5, 2.5)), FX.Shape.IMPACT, 3.6, 0.45, Color(1.0, 0.55, 0.22))
 		await get_tree().create_timer(0.65).timeout
 
 	if is_instance_valid(caul):
@@ -619,8 +623,9 @@ func _fx_co_thu_than_lam() -> void:
 	var gy := _sample_ground(_player.global_position.x, _player.global_position.z)
 	var gp := Vector3(_player.global_position.x, gy, _player.global_position.z)
 
+	FX.spawn(sr, gp, FX.Shape.TREE, 9.0, 3.1, Color("#4ef7a4"))
 	GameState.heal_pct(0.35)
-	FlipbookBurst3D.spawn(sr, gp + Vector3(0, 0.20, 0), TEX_YIN_YANG, 14.5, 1.1, Color(0.38, 1.0, 0.58), 2.8, false, true, 0.6, 1.35, 3, true, 5.0)
+	FX.spawn(sr, gp + Vector3(0, 0.20, 0), FX.Shape.ORBIT, 14.5, 1.1 * 3, Color(0.38, 1.0, 0.58))
 	for _p in range(6):
 		_hit_aoe(gp, 9.2, 0.95, 14.0, ElementalResonance.Element.WOOD)
 		await get_tree().create_timer(0.45).timeout
@@ -636,7 +641,7 @@ func _fx_loi_thiem_doan_khong(dir: Vector3) -> void:
 		var a := _player.global_position + Vector3(0, 1.0, 0)
 		var b := a + dir * 10.5
 		_spawn_slash_beam(sr, a, b, Color(0.50, 0.85, 1.0))
-		FlipbookBurst3D.spawn(sr, b, TEX_PLUNGE, 4.4, 0.45, Color(0.55, 0.88, 1.0), 3.0, true, false, 0.6, 1.3, 1, true, 3.2)
+		FX.spawn(sr, b, FX.Shape.IMPACT, 4.4, 0.45, Color(0.55, 0.88, 1.0))
 	if _hit_line(_player.global_position, dir, 11.0, 2.8, 1.40, 26.0, ElementalResonance.Element.LIGHTNING) > 0:
 		GameState.add_pressure(14.0)
 
@@ -650,11 +655,11 @@ func _fx_cuu_tieu_loi_tru(fwd: Vector3) -> void:
 		return
 	var enemies := _get_nearest_enemies(18.0)
 	for i in range(6):
-		var pos := enemies[i % enemies.size()].global_position if not enemies.is_empty() else (_player.global_position + fwd * (3.0 + float(i) * 1.8))
+		var pos := enemies[i % enemies.size()].global_position if not enemies.is_empty() and is_instance_valid(enemies[i % enemies.size()]) else (_player.global_position + fwd * (3.0 + float(i) * 1.8))
 		var gy := _sample_ground(pos.x, pos.z)
 		var gp := Vector3(pos.x, gy, pos.z)
 		_spawn_slash_beam(sr, gp + Vector3(0, 16.0, 0), gp, Color(0.52, 0.86, 1.0))
-		FlipbookBurst3D.spawn(sr, gp + Vector3(0, 0.18, 0), TEX_PLUNGE, 5.2, 0.50, Color(0.58, 0.90, 1.0), 3.2, false, true, 0.6, 1.3, 1, true, 3.8)
+		FX.spawn(sr, gp + Vector3(0, 0.18, 0), FX.Shape.IMPACT, 5.2, 0.50, Color(0.58, 0.90, 1.0))
 		Events.camera_trauma_requested.emit(0.24)
 		_hit_aoe(gp, 3.4, 0.92, 16.0, ElementalResonance.Element.LIGHTNING)
 		await get_tree().create_timer(0.14).timeout
@@ -685,19 +690,19 @@ func _fx_loi_cuong_ho_the() -> void:
 		sphere.queue_free()
 	if _player and is_instance_valid(_player):
 		Events.camera_trauma_requested.emit(0.55)
-		FlipbookBurst3D.spawn(sr, _player.global_position + Vector3(0, 0.4, 0), TEX_PLUNGE, 9.2, 0.72, Color(0.52, 0.90, 1.0), 3.2, false, true, 0.6, 1.4, 1, true, 4.5)
+		FX.spawn(sr, _player.global_position + Vector3(0, 0.4, 0), FX.Shape.IMPACT, 9.2, 0.72, Color(0.52, 0.90, 1.0))
 		if _hit_aoe(_player.global_position, 6.2, 2.25, 62.0, ElementalResonance.Element.LIGHTNING, DamagePipeline.PLANE_K_PLUNGE) > 0:
 			GameState.add_pressure(18.0)
 
 func _fx_bat_hoang_loi_long() -> void:
-	# ULTIMATE: Golden-Thunder Spirit Dragon coiling around the hero while dropping thunderbolts!
+	# ULTIMATE: Azure Thunder Spirit Dragon coiling around the hero while dropping thunderbolts!
 	Events.notification_pushed.emit("TUYỆT KỸ · BÁT HOANG LÔI LONG GIÁNG THẾ!")
 	Events.camera_trauma_requested.emit(0.55)
 	var sr := get_tree().current_scene
 	if sr == null:
 		_ult_active = false
 		return
-	FlipbookBurst3D.spawn(sr, _player.global_position + Vector3(0, 2.2, 0), TEX_DRAGON, 8.2, 0.95, Color(0.75, 0.92, 1.0), 3.2, true, false, 0.95, 1.25, 4, true, 4.8, _player, Vector3(0, 2.1, -0.2))
+	_player.add_child(preload("res://vfx/thunder_dragon.gd").new())
 	for _p in range(8):
 		if _player == null or not is_instance_valid(_player):
 			break
@@ -715,7 +720,7 @@ func _fx_tinh_khong_xung_kich(dir: Vector3) -> void:
 	Events.notification_pushed.emit("CỔ THẦN · TINH KHÔNG XUNG KÍCH!")
 	var sr := get_tree().current_scene
 	if sr:
-		FlipbookBurst3D.spawn(sr, _player.global_position + dir * 2.5 + Vector3(0, 1.0, 0), TEX_PLUNGE, 5.4, 0.48, Color(1.0, 0.56, 0.18), 2.8, true, false, 0.7, 1.35, 1, true, 3.0)
+		FX.spawn(sr, _player.global_position + dir * 2.5 + Vector3(0, 1.0, 0), FX.Shape.IMPACT, 5.4, 0.48, Color(1.0, 0.56, 0.18))
 	if _hit_line(_player.global_position, dir, 12.5, 3.2, 1.55, 34.0, ElementalResonance.Element.FIRE, 2.2) > 0:
 		GameState.add_pressure(16.0)
 
@@ -727,7 +732,7 @@ func _fx_co_than_ba_quyen(fwd: Vector3) -> void:
 	for i in range(3):
 		var cp := _player.global_position + fwd * (3.2 + float(i) * 3.2)
 		cp.y = _sample_ground(cp.x, cp.z) + 0.16
-		FlipbookBurst3D.spawn(sr, cp, TEX_PLUNGE, 5.2 + float(i) * 1.4, 0.50, Color(1.0, 0.64, 0.18), 3.0, false, true, 0.6, 1.4, 1, true, 3.6)
+		FX.spawn(sr, cp, FX.Shape.IMPACT, 5.2 + float(i) * 1.4, 0.50, Color(1.0, 0.64, 0.18))
 		Events.camera_trauma_requested.emit(0.28)
 		_hit_aoe(cp, 4.0 + float(i) * 0.6, 1.25, 28.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE)
 		await get_tree().create_timer(0.16).timeout
@@ -740,8 +745,8 @@ func _fx_co_than_tran_thien_chuong(fwd: Vector3) -> void:
 		return
 	var target := _player.global_position + fwd * 6.0
 	target.y = _sample_ground(target.x, target.z) + 0.22
-	FlipbookBurst3D.spawn(sr, target + Vector3(0, 2.2, 0), TEX_GOLDEN_PALM, 9.5, 0.68, Color(1.0, 0.58, 0.16), 3.2, true, false, 0.8, 1.3, 1, true, 4.4)
-	FlipbookBurst3D.spawn(sr, target, TEX_PLUNGE, 8.8, 0.65, Color(1.0, 0.42, 0.14), 3.0, false, true, 0.6, 1.4, 1, true, 4.2)
+	FX.spawn(sr, target + Vector3(0, 2.2, 0), FX.Shape.FIST, 9.5, 0.68, Color(1.0, 0.58, 0.16))
+	FX.spawn(sr, target, FX.Shape.IMPACT, 8.8, 0.65, Color(1.0, 0.42, 0.14))
 	Events.camera_trauma_requested.emit(0.50)
 	if _hit_aoe(target, 6.8, 2.35, 72.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE) > 0:
 		GameState.add_pressure(22.0)
@@ -755,6 +760,7 @@ func _fx_co_than_chan_than() -> void:
 	if pivot:
 		var tw := _player.create_tween()
 		tw.tween_property(pivot, "scale", Vector3.ONE * 2.15, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	FX.spawn(_player, _player.global_position + Vector3(0,0,-2), FX.Shape.TITAN, 7.7, 4.6, Color("#fb6425"))
 	shield_dr_timer = 7.5
 	for _i in range(4):
 		if _player == null or not is_instance_valid(_player):
@@ -762,7 +768,7 @@ func _fx_co_than_chan_than() -> void:
 		if sr:
 			var gp := _player.global_position
 			gp.y = _sample_ground(gp.x, gp.z) + 0.18
-			FlipbookBurst3D.spawn(sr, gp, TEX_PLUNGE, 11.5, 0.72, Color(1.0, 0.54, 0.16), 3.4, false, true, 0.6, 1.45, 1, true, 4.8)
+			FX.spawn(sr, gp, FX.Shape.IMPACT, 11.5, 0.72, Color(1.0, 0.54, 0.16))
 		_hit_aoe(_player.global_position, 9.5, 1.75, 45.0, ElementalResonance.Element.FIRE, DamagePipeline.PLANE_K_PLUNGE)
 		Events.camera_trauma_requested.emit(0.36)
 		await get_tree().create_timer(1.15).timeout
