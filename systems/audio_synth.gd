@@ -10,6 +10,12 @@ var _pool_idx: int = 0
 var _sfx: Dictionary = {}
 
 func _ready() -> void:
+	# A headless run and the dummy mixer have no output device. The driver
+	# accessor is unavailable on 4.3, which still tears down its pool below.
+	if DisplayServer.get_name() == "headless":
+		return
+	if AudioServer.has_method("get_driver_name") and AudioServer.call("get_driver_name") == "Dummy":
+		return
 	for _i in range(8):
 		var ap := AudioStreamPlayer.new()
 		ap.volume_db = -10.0
@@ -76,3 +82,10 @@ func play_sfx(key: String, pitch: float = 1.0, vol_db: float = -10.0) -> void:
 	ap.pitch_scale = clampf(pitch + randf_range(-0.05, 0.05), 0.25, 3.0)
 	ap.volume_db = vol_db
 	ap.play()
+
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _pool:
+		player.stop()
+		player.stream = null
+	_pool.clear()
+	_sfx.clear()

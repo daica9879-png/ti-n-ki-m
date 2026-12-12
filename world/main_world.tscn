@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://world/main_world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
@@ -8,19 +8,8 @@
 [ext_resource type="Script" path="res://core/juice_controller.gd" id="6_juice"]
 [ext_resource type="Script" path="res://systems/aerial_skills.gd" id="7_skills"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
-sky_top_color = Color(0.10, 0.24, 0.44, 1)
-sky_horizon_color = Color(0.92, 0.78, 0.62, 1)
-ground_bottom_color = Color(0.24, 0.42, 0.54, 1)
-ground_horizon_color = Color(0.84, 0.74, 0.62, 1)
-sun_angle_max = 28.0
-
-[sub_resource type="Sky" id="Sky_bonglai"]
-sky_material = SubResource("ProceduralSkyMaterial_1")
-
 [sub_resource type="Environment" id="Environment_bonglai"]
 background_mode = 2
-sky = SubResource("Sky_bonglai")
 ambient_light_source = 2
 ambient_light_color = Color(0.231, 0.4, 0.627, 1)
 ambient_light_energy = 0.44

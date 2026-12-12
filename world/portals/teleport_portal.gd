@@ -105,6 +105,8 @@ func _process(delta: float) -> void:
 		_spin_ring.position.y = sin(_t * 1.4) * 0.25
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Events.menu_active:
+		return
 	if not _player_inside:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:

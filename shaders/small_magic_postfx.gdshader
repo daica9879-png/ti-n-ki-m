@@ -1,6 +1,10 @@
 shader_type canvas_item;
 render_mode unshaded;
+#ifdef GL_WORLD_FRAME
+uniform sampler2D screen_texture : repeat_disable, filter_linear;
+#else
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
+#endif
 uniform vec2 center;
 uniform vec3 ink;
 uniform vec3 paper;

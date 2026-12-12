@@ -46,6 +46,7 @@ static func spawn(
 	var blade_holder := Node3D.new()
 	if ResourceLoader.exists(spath):
 		var sw := (ResourceLoader.load(spath) as PackedScene).instantiate() as Node3D
+		FX.ink_blade(sw)
 		sw.rotation_degrees = Vector3(-90.0, 0.0, 0.0) # Point blade tip along -Z (look_at forward)
 		sw.scale = Vector3.ONE * 0.92
 		blade_holder.add_child(sw)

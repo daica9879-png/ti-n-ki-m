@@ -16,7 +16,7 @@ void vertex() {
 	vec2 push = displacement(p.xz);
 	float wind = sin(TIME * 1.8 + dot(p.xz,vec2(0.51,0.37))) * 0.09 + sin(TIME * 3.3 + p.z * 1.48) * 0.035;
 	float bend = clamp(length(push) + paint.a,0.0,1.0);
-	VERTEX.xz += mix(INV_VIEW_MATRIX[0].xz,MODEL_MATRIX[0].xz,0.22) * UV.x * 0.096;
+	VERTEX.xz += mix(INV_VIEW_MATRIX[0].xz,MODEL_MATRIX[0].xz,0.22) * UV.x * 0.085;
 	VERTEX.xz += (vec2(wind,wind * 0.48) + push * 0.36 + vec2(paint.a * 0.21,0.0)) * h * h;
 	VERTEX.y = mix(p.y,VERTEX.y,(1.0 - bend * 0.72) * (1.0 - paint.r * 0.75));
 	VERTEX = mix(p,VERTEX,lod);
@@ -24,7 +24,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 grass = mix(root_tint,tip_tint,smoothstep(0.05,0.95,UV.y)) * (0.75 + seed.z * 0.4);
+	vec3 grass = mix(root_tint,tip_tint,smoothstep(0.05,0.95,UV.y)) * (0.74 + seed.z * 0.35);
 	if (seed.x > 0.96 && UV.y > 0.72) {
 		grass = seed.z > 0.66 ? vec3(1.0,0.94,0.78) : (seed.z > 0.33 ? vec3(1.0,0.63,0.09) : vec3(1.0,0.48,0.54));
 	}

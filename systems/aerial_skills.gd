@@ -173,6 +173,8 @@ func _spawn_glb(slot: StringName, scale_v: float = 1.0) -> Node3D:
 	var path := String(ModelCatalog.SLOT_PATHS.get(slot, ""))
 	if path != "" and ResourceLoader.exists(path):
 		var inst := (ResourceLoader.load(path) as PackedScene).instantiate() as Node3D
+		if slot == &"sword_thanh_lien":
+			FX.ink_blade(inst)
 		inst.scale = Vector3.ONE * scale_v
 		return inst
 	return Node3D.new()
@@ -263,6 +265,7 @@ func _fx_van_kiem_quy_trung(dir: Vector3) -> void:
 	var gy := _sample_ground(center.x, center.z)
 	var c_gnd := Vector3(center.x, gy, center.z)
 
+	Events.skill_focus_requested.emit(c_gnd, 1.65)
 	var ring_swords: Array[Node3D] = []
 	for i in range(14):
 		var a := (TAU / 14.0) * float(i)

@@ -12,7 +12,7 @@ func bind_world(p_spec: WorldSpec, p_catalog: ModelCatalog) -> void:
 	catalog = p_catalog
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("trigger_beast_tide") and not _tide_active:
+	if not Events.menu_active and Input.is_action_just_pressed("trigger_beast_tide") and not _tide_active:
 		start_beast_tide()
 
 func start_beast_tide() -> void:

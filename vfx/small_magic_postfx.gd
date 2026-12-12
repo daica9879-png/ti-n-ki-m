@@ -26,7 +26,7 @@ func _ready() -> void:
 		_mirror = Camera3D.new()
 		_frame.add_child(_mirror)
 		var gl_shader := Shader.new()
-		gl_shader.code = _mat.shader.code.replace("hint_screen_texture, ", "")
+		gl_shader.code = "#define GL_WORLD_FRAME\n" + _mat.shader.code
 		_mat.shader = gl_shader
 		_mat.set_shader_parameter("screen_texture",_frame.get_texture())
 	add_child(_screen)

@@ -173,12 +173,12 @@ static func add_ink_horizon_ring(parent: Node3D) -> void:
 		var cm := CylinderMesh.new()
 		cm.top_radius = radius
 		cm.bottom_radius = radius
-		cm.height = radius * (0.24 + 0.115 * i)
+		cm.height = radius * (0.24 + 0.115 * i + 0.67)
 		cm.radial_segments = 120
 		cm.cap_top = false
 		cm.cap_bottom = false
 		ring.mesh = cm
-		ring.position.y = cm.height * 0.5 - radius * 0.092
+		ring.position.y = cm.height * 0.5 - radius * 0.762
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var sm := ShaderMaterial.new()
 		sm.shader = HORIZON_SHADER
@@ -390,12 +390,12 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	br.position = Vector3(17.0, 0.0, -10.0)
 	parent.add_child(br)
 	var boat := catalog.spawn_raw(&"sampan_boat", 1.05)
-	boat.position = Vector3(26.5, spec.water_level + 0.08, -6.5)
+	boat.position = Vector3(26.5, spec.water_level - 0.06, -6.5)
 	boat.rotation_degrees.y = -38.0
 	parent.add_child(boat)
 
 	for lpos in [Vector2(21.5, -16.5), Vector2(28.5, -13.5), Vector2(22.5, -4.5)]:
-		var lot := catalog.spawn_raw(&"jade_lotus", 0.72)
+		var lot := catalog.spawn_raw(&"jade_lotus", 0.38)
 		lot.position = Vector3(lpos.x, spec.water_level + 0.04, lpos.y)
 		parent.add_child(lot)
 
@@ -491,7 +491,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 		parent.add_child(boat)
 
 	for lpos in [Vector2(6.0, 14.0), Vector2(4.2, -16.0), Vector2(7.5, 34.0), Vector2(5.0, -48.0), Vector2(6.8, -28.0)]:
-		var lot := catalog.spawn_raw(&"jade_lotus", 0.72)
+		var lot := catalog.spawn_raw(&"jade_lotus", 0.38)
 		lot.position = Vector3(lpos.x, spec.water_level + 0.04, lpos.y)
 		parent.add_child(lot)
 

@@ -77,6 +77,7 @@ static func enhance_node(root: Node, theme: String = "arch") -> void:
 					if mi.mesh is ArrayMesh and not (mi.mesh.surface_get_format(si) & Mesh.ARRAY_FORMAT_TANGENT):
 						dup.normal_enabled = false
 						dup.normal_texture = null
+						dup.uv1_triplanar = false
 					mi.set_surface_override_material(si, dup)
 	for c in root.get_children():
 		enhance_node(c, theme)
@@ -132,3 +133,29 @@ static func _apply_pbr_by_color(mat: StandardMaterial3D, theme: String) -> void:
 		mat.roughness_texture = RGH_STONE
 		mat.albedo_color = Color(clampf(c.r + 0.32, 0.45, 0.96), clampf(c.g + 0.32, 0.45, 0.98), clampf(c.b + 0.32, 0.45, 0.96))
 		mat.uv1_scale = Vector3(0.32, 0.32, 0.32)
+
+## Preserve imported skinning and per-sect dyes. Only the bundled rig uses
+## these named surfaces, so player-supplied models keep their own materials.
+static func dress_cultivator(root: Node3D) -> void:
+	for instance in root.find_children("*","MeshInstance3D",true,false):
+		var mi := instance as MeshInstance3D
+		if not mi.mesh:
+			continue
+		for index in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(index) as StandardMaterial3D
+			if mat == null:
+				continue
+			var part := mat.resource_name
+			if part not in ["RobeSilk","InnerRobe","GoldTrim","Hair","ArmorBoot","SteelBlade","ScarfRibbon","Skin","BananaFace"]:
+				continue
+			var paint := ShaderMaterial.new()
+			paint.shader = preload("res://shaders/sect_silk.gdshader")
+			paint.set_shader_parameter("pigment",mat.albedo_color)
+			paint.set_shader_parameter("brocade",part == "RobeSilk")
+			paint.set_shader_parameter("trim",part == "GoldTrim")
+			paint.set_shader_parameter("hair",part == "Hair")
+			paint.set_shader_parameter("face",part == "BananaFace")
+			paint.set_shader_parameter("steel",part == "SteelBlade")
+			if mat.albedo_texture:
+				paint.set_shader_parameter("silk",mat.albedo_texture)
+			mi.set_surface_override_material(index,paint)

@@ -31,7 +31,7 @@ var cinematic_orbit: bool = false
 var _cam_yaw_deg: float = 0.0
 
 var _facing: Vector3 = Vector3(0.75, 0.0, -0.66).normalized()
-var _facing_yaw: float = 0.0
+var _facing_yaw: float = atan2(_facing.x, _facing.z)
 var _attack_cd: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_cd: float = 0.0
@@ -47,8 +47,19 @@ var _zone_cosmic_flight: bool = false
 var _zone_gravity_mult: float = 1.0
 
 var _summon_time := 0.0
+var _focus_time := 0.0
+var _focus_point := Vector3.ZERO
 
 func _ready() -> void:
+	visual_pivot.rotation.y = _facing_yaw
+	Events.skill_focus_requested.connect(func(point: Vector3, duration: float):
+		_focus_point = point
+		_focus_time = duration
+	)
+	Events.zone_changed.connect(func(_id,_zone):
+		_focus_time = 0.0
+		_summon_time = 0.0
+	)
 	Events.calligraphy_ultimate_triggered.connect(func(_title: String, _subtitle: String, _color: Color): _summon_time = 3.5)
 	add_to_group("player")
 	_setup_ground_ring()
@@ -95,6 +106,7 @@ func rebuild_hero_visual() -> void:
 		var ps := catalog.resolve_scene(slot)
 		if ps != null:
 			_model_root = ps.instantiate() as Node3D
+			PbrMaterialEnhancer.dress_cultivator(_model_root)
 			used_aaa_or_24bone = (_model_root != null)
 
 	if used_aaa_or_24bone and _model_root != null:
@@ -481,8 +493,13 @@ func _update_visuals_and_camera(delta: float) -> void:
 
 	# 4-Mode AAA Hybrid Camera Controller ([V] Persp / Ortho / 360 OTS + [F7] Cinematic Orbit)!
 	_summon_time = maxf(0.0, _summon_time - delta)
-	var framing := smoothstep(0.0, 0.65, _summon_time)
-	cam_pivot.position.y = lerpf(cam_pivot.position.y, 1.1 + framing * 2.0, minf(delta * 6.0, 1.0))
+	_focus_time = maxf(0.0, _focus_time - delta)
+	var focus := smoothstep(0.0,0.55,_focus_time)
+	var framing := maxf(focus,smoothstep(0.0,0.65,_summon_time))
+	# Centre the sword tomb between actor and target while keeping the movement basis.
+	var target := Vector3.UP * (1.1 + framing * 2.0)
+	target += (_focus_point - global_position).limit_length(16.0) * (0.86 * focus)
+	cam_pivot.position = cam_pivot.position.lerp(target,1.0 - exp(-delta*7.4))
 	if cinematic_orbit:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		_cam_yaw_deg += delta * 18.0

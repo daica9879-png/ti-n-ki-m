@@ -259,7 +259,7 @@ func _place_player_for_zone(zdict: Dictionary, arrival_portal_id: String) -> voi
 func _apply_environment(ecfg: Dictionary) -> void:
 	if world_env != null and world_env.environment != null:
 		var env := world_env.environment
-		var sky := Sky.new()
+		var sky := env.sky if env.sky else Sky.new()
 		var sky_type := String(ecfg.get("sky_type", "procedural"))
 		if sky_type == "panorama":
 			var smat_cos := ShaderMaterial.new()
@@ -275,7 +275,6 @@ func _apply_environment(ecfg: Dictionary) -> void:
 			smat.set_shader_parameter("u_cloud_blow", 0.0)
 			sky.sky_material = smat
 			sky.radiance_size = Sky.RADIANCE_SIZE_256
-
 
 		env.background_mode = Environment.BG_SKY
 		env.sky = sky

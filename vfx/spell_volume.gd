@@ -12,6 +12,22 @@ static func material(color: Color) -> ShaderMaterial:
 	mat.set_shader_parameter("pigment", color)
 	return mat
 
+static func ink_blade(root: Node3D) -> void:
+	# Preserve the imported geometry and assign the same opaque palette as the summoned sword.
+	for part in root.find_children("*","MeshInstance3D",true,false):
+		var mesh := part as MeshInstance3D
+		var source := mesh.get_active_material(0) as StandardMaterial3D
+		if not source:
+			continue
+		var tint := source.albedo_color
+		if source.emission_enabled:
+			tint = Color("#36D6E9") if tint.r < 0.81 else Color("#1E6598")
+		elif tint.r>tint.b:
+			tint = GOLD
+		else:
+			tint = INK
+		mesh.material_override = material(tint)
+
 static func ring_mesh(radius: float, tube: float) -> TorusMesh:
 	var torus := TorusMesh.new()
 	torus.inner_radius = radius - tube
