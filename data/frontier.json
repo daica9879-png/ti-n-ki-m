@@ -430,5 +430,545 @@
       "yaw": 0,
       "fallback": "dan_lo"
     }
+  },
+  {
+    "id": "bach_van",
+    "short": "Bạch Vân",
+    "name": "Bạch Vân Tiên Đỉnh",
+    "climate": "snow",
+    "layout": "sect",
+    "tree": "cliff_pine",
+    "boss": "kiem_ma_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["nine_tails", "white_ghost", "frost_wolf", "harpy"],
+    "npc": "npc_master",
+    "resource": "Vân Tinh",
+    "gate": "",
+    "tier": 4,
+    "color": "#9CBAD4",
+    "relief": 93,
+    "landmark": {
+      "file": "bach_van.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "son_mon_co_lau"
+    }
+  },
+  {
+    "id": "han_ngoc",
+    "short": "Hàn Ngọc",
+    "name": "Hàn Ngọc Thiên Trì",
+    "climate": "snow",
+    "layout": "lake",
+    "tree": "cliff_pine",
+    "boss": "truc_vuong",
+    "mob": "truc_yeu_lang",
+    "fauna": ["river_dragon", "frost_wolf", "crab", "river_wraith"],
+    "npc": "npc_alchemist",
+    "resource": "Băng Liên",
+    "gate": "",
+    "tier": 3,
+    "color": "#77B5C1",
+    "relief": 82,
+    "landmark": {
+      "file": "han_ngoc.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "cuc_quang",
+    "short": "Cực Quang",
+    "name": "Cực Quang Tinh Các",
+    "climate": "mist",
+    "layout": "tower",
+    "tree": "cliff_pine",
+    "boss": "tinh_hoang_boss",
+    "mob": "phi_yeu",
+    "fauna": ["shade", "harpy", "cave_imp", "winged_fiend"],
+    "npc": "npc_master",
+    "resource": "Tinh Lộ",
+    "gate": "",
+    "tier": 8,
+    "color": "#8178B5",
+    "relief": 108,
+    "landmark": {
+      "file": "cuc_quang.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "van_hai",
+    "short": "Vân Hải",
+    "name": "Vân Hải Phù Sơn",
+    "climate": "mist",
+    "layout": "isle",
+    "tree": "cliff_pine",
+    "boss": "tinh_hoang_boss",
+    "mob": "phi_yeu",
+    "fauna": ["hydra", "green_serpent", "rock_guard", "harpy"],
+    "npc": "npc_blacksmith",
+    "resource": "Vân Châu",
+    "gate": "",
+    "tier": 7,
+    "color": "#577FA7",
+    "relief": 127,
+    "landmark": {
+      "file": "van_hai.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "star_void_gate"
+    }
+  },
+  {
+    "id": "tuyet_lien",
+    "short": "Tuyết Liên",
+    "name": "Tuyết Liên Đạo Viện",
+    "climate": "snow",
+    "layout": "sect",
+    "tree": "cliff_pine",
+    "boss": "kiem_ma_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["nine_tails", "white_ghost", "frost_wolf", "harpy"],
+    "npc": "npc_master",
+    "resource": "Tuyết Liên",
+    "gate": "",
+    "tier": 4,
+    "color": "#9CBAD4",
+    "relief": 102,
+    "landmark": {
+      "file": "tuyet_lien.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "son_mon_co_lau"
+    }
+  },
+  {
+    "id": "huyen_bang",
+    "short": "Huyền Băng",
+    "name": "Huyền Băng Thạch Quật",
+    "climate": "snow",
+    "layout": "grotto",
+    "tree": "cliff_pine",
+    "boss": "tinh_hoang_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["nine_tails", "white_ghost", "frost_wolf", "harpy"],
+    "npc": "npc_alchemist",
+    "resource": "Huyền Tủy",
+    "gate": "",
+    "tier": 7,
+    "color": "#87BFDA",
+    "relief": 94,
+    "landmark": {
+      "file": "huyen_bang.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "dan_lo"
+    }
+  },
+  {
+    "id": "kim_dinh",
+    "short": "Kim Đỉnh",
+    "name": "Kim Đỉnh Đan Lô",
+    "climate": "gold",
+    "layout": "grotto",
+    "tree": "peach_tree",
+    "boss": "truc_vuong",
+    "mob": "truc_yeu_lang",
+    "fauna": ["jade_toad", "cobra", "cave_imp", "willow_ghost"],
+    "npc": "npc_alchemist",
+    "resource": "Kim Chi",
+    "gate": "",
+    "tier": 1,
+    "color": "#ADAA52",
+    "relief": 110,
+    "landmark": {
+      "file": "kim_dinh.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "dan_lo"
+    }
+  },
+  {
+    "id": "thien_tru",
+    "short": "Thiên Trụ",
+    "name": "Thiên Trụ Ngọc Đài",
+    "climate": "jade",
+    "layout": "tower",
+    "tree": "bamboo_cluster",
+    "boss": "truc_vuong",
+    "mob": "phi_yeu",
+    "fauna": ["river_dragon", "river_wraith", "crab", "carp"],
+    "npc": "npc_merchant",
+    "resource": "Ngọc Phách",
+    "gate": "",
+    "tier": 3,
+    "color": "#478E98",
+    "relief": 124,
+    "landmark": {
+      "file": "thien_tru.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "ngoc_hu",
+    "short": "Ngọc Hư",
+    "name": "Ngọc Hư Tiên Sơn",
+    "climate": "jade",
+    "layout": "sect",
+    "tree": "bamboo_cluster",
+    "boss": "yeu_soai",
+    "mob": "yeu_binh",
+    "fauna": ["old_ent", "tiger", "boar", "harpy"],
+    "npc": "npc_master",
+    "resource": "Linh Lan",
+    "gate": "",
+    "tier": 1,
+    "color": "#36896B",
+    "relief": 118,
+    "landmark": {
+      "file": "ngoc_hu.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "son_mon_co_lau"
+    }
+  },
+  {
+    "id": "phi_ha",
+    "short": "Phi Hà",
+    "name": "Phi Hà Vân Đảo",
+    "climate": "mist",
+    "layout": "isle",
+    "tree": "peach_tree",
+    "boss": "tran_gioi_boss",
+    "mob": "phi_yeu",
+    "fauna": ["rock_guard", "winged_fiend", "spider", "green_serpent"],
+    "npc": "npc_auctioneer",
+    "resource": "Hà Quang",
+    "gate": "",
+    "tier": 2,
+    "color": "#729EAE",
+    "relief": 92,
+    "landmark": {
+      "file": "phi_ha.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "star_void_gate"
+    }
+  },
+  {
+    "id": "lien_hoa",
+    "short": "Liên Hoa",
+    "name": "Liên Hoa Tiên Trạch",
+    "climate": "bloom",
+    "layout": "lake",
+    "tree": "peach_tree",
+    "boss": "yeu_soai",
+    "mob": "phi_yeu",
+    "fauna": ["nine_tails", "carp", "jade_toad", "willow_ghost"],
+    "npc": "npc_stable",
+    "resource": "Liên Tâm",
+    "gate": "",
+    "tier": 1,
+    "color": "#CA8493",
+    "relief": 78,
+    "landmark": {
+      "file": "lien_hoa.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "linh_son",
+    "short": "Linh Sơn",
+    "name": "Linh Sơn Trúc Viện",
+    "climate": "jade",
+    "layout": "market",
+    "tree": "bamboo_cluster",
+    "boss": "truc_vuong",
+    "mob": "truc_yeu_lang",
+    "fauna": ["old_ent", "tree_spirit", "boar", "willow_ghost"],
+    "npc": "npc_merchant",
+    "resource": "Trúc Tủy",
+    "gate": "",
+    "tier": 1,
+    "color": "#549861",
+    "relief": 114,
+    "landmark": {
+      "file": "linh_son.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "ancient_house"
+    }
+  },
+  {
+    "id": "co_nham",
+    "short": "Cổ Nham",
+    "name": "Cổ Nham Di Tích",
+    "climate": "sand",
+    "layout": "ruin",
+    "tree": "cliff_pine",
+    "boss": "tran_gioi_boss",
+    "mob": "yeu_binh",
+    "fauna": ["hydra", "night_snake", "cobra", "winged_fiend"],
+    "npc": "npc_banker",
+    "resource": "Nham Tâm",
+    "gate": "",
+    "tier": 5,
+    "color": "#C19753",
+    "relief": 95,
+    "landmark": {
+      "file": "co_nham.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "cosmic_ruin"
+    }
+  },
+  {
+    "id": "chu_tuoc",
+    "short": "Chu Tước",
+    "name": "Chu Tước Hỏa Đài",
+    "climate": "ember",
+    "layout": "arena",
+    "tree": "cliff_pine",
+    "boss": "kiem_ma_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["green_serpent", "winged_fiend", "ogre", "shade"],
+    "npc": "npc_blacksmith",
+    "resource": "Hỏa Vũ",
+    "gate": "",
+    "tier": 6,
+    "color": "#AC5443",
+    "relief": 105,
+    "landmark": {
+      "file": "chu_tuoc.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "colossus_sword"
+    }
+  },
+  {
+    "id": "sa_hai",
+    "short": "Sa Hải",
+    "name": "Sa Hải Kiếm Đàn",
+    "climate": "sand",
+    "layout": "arena",
+    "tree": "cliff_pine",
+    "boss": "kiem_ma_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["shade", "white_ghost", "night_snake", "river_wraith"],
+    "npc": "npc_blacksmith",
+    "resource": "Sa Tinh",
+    "gate": "",
+    "tier": 3,
+    "color": "#B59470",
+    "relief": 86,
+    "landmark": {
+      "file": "sa_hai.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "colossus_sword"
+    }
+  },
+  {
+    "id": "luu_kim",
+    "short": "Lưu Kim",
+    "name": "Lưu Kim Cổ Thành",
+    "climate": "sand",
+    "layout": "town",
+    "tree": "cliff_pine",
+    "boss": "yeu_soai",
+    "mob": "yeu_binh",
+    "fauna": ["ogre", "night_snake", "spider", "winged_fiend"],
+    "npc": "npc_merchant",
+    "resource": "Kim Sa",
+    "gate": "",
+    "tier": 2,
+    "color": "#D3A75C",
+    "relief": 74,
+    "landmark": {
+      "file": "luu_kim.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "son_mon_co_lau"
+    }
+  },
+  {
+    "id": "bich_thuy",
+    "short": "Bích Thủy",
+    "name": "Bích Thủy Dao Trì",
+    "climate": "bloom",
+    "layout": "lake",
+    "tree": "peach_tree",
+    "boss": "yeu_soai",
+    "mob": "phi_yeu",
+    "fauna": ["nine_tails", "carp", "jade_toad", "willow_ghost"],
+    "npc": "npc_stable",
+    "resource": "Bích Liên",
+    "gate": "",
+    "tier": 1,
+    "color": "#CA8493",
+    "relief": 89,
+    "landmark": {
+      "file": "bich_thuy.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "thanh_van",
+    "short": "Thanh Vân",
+    "name": "Thanh Vân Sơn Môn",
+    "climate": "jade",
+    "layout": "sect",
+    "tree": "bamboo_cluster",
+    "boss": "yeu_soai",
+    "mob": "yeu_binh",
+    "fauna": ["old_ent", "tiger", "boar", "harpy"],
+    "npc": "npc_master",
+    "resource": "Vân Thảo",
+    "gate": "",
+    "tier": 1,
+    "color": "#36896B",
+    "relief": 130,
+    "landmark": {
+      "file": "thanh_van.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "son_mon_co_lau"
+    }
+  },
+  {
+    "id": "thien_ha",
+    "short": "Thiên Hà",
+    "name": "Thiên Hà Quan Tinh",
+    "climate": "mist",
+    "layout": "tower",
+    "tree": "cliff_pine",
+    "boss": "tinh_hoang_boss",
+    "mob": "phi_yeu",
+    "fauna": ["shade", "harpy", "cave_imp", "winged_fiend"],
+    "npc": "npc_master",
+    "resource": "Tinh Trần",
+    "gate": "",
+    "tier": 8,
+    "color": "#8178B5",
+    "relief": 112,
+    "landmark": {
+      "file": "thien_ha.glb",
+      "height": 24,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "hex_pavilion"
+    }
+  },
+  {
+    "id": "hong_lien",
+    "short": "Hồng Liên",
+    "name": "Hồng Liên Địa Cung",
+    "climate": "ember",
+    "layout": "grotto",
+    "tree": "cliff_pine",
+    "boss": "tinh_hoang_boss",
+    "mob": "huyet_kiem_linh",
+    "fauna": ["shade", "white_ghost", "spider", "winged_fiend"],
+    "npc": "npc_alchemist",
+    "resource": "Huyết Ngọc",
+    "gate": "",
+    "tier": 7,
+    "color": "#88678F",
+    "relief": 90,
+    "landmark": {
+      "file": "hong_lien.glb",
+      "height": 13,
+      "offset": [
+        0,
+        -26
+      ],
+      "yaw": 0,
+      "fallback": "dan_lo"
+    }
   }
 ]

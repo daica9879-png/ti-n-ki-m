@@ -8,11 +8,11 @@ uniform bool frontier = false;
 uniform float green_ground = 1.0;
 
 uniform float water_level = -0.35;
-uniform sampler2D ground_albedo : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D ground_normal : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D cliff_albedo : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D cliff_normal : hint_normal, filter_linear_mipmap, repeat_enable;
-uniform sampler2D path_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D ground_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ground_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cliff_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D cliff_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D path_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float use_path_albedo = 0.0;
 uniform float normal_strength = 0.85;
 uniform vec3 stone_path_col : source_color = vec3(0.50, 0.52, 0.48);
@@ -64,7 +64,9 @@ void fragment() {
 		vec3 ink = v_col.gba;
 		ink = OUTPUT_IS_SRGB ? ink * 0.77 : pow(ink,vec3(2.12));
 		grass = ink * (0.62 + 0.50*light_pool + 0.16*mid_n);
-		grass *= 0.84 + dot(local+broad,vec3(0.10,0.15,0.04));
+		vec3 detail = texture(ground_albedo, xz*0.43 + mid_n*0.057).rgb;
+		grass *= 0.62 + dot(local+broad,vec3(0.10,0.21,0.04)) + 0.58*detail.g;
+		grass += detail*vec3(0.069,0.105,0.026);
 	}
 
 	// Ancient flagstone mountain path OR Nano Banana 3 hand-painted courtyard flagstone texture!
@@ -86,6 +88,15 @@ void fragment() {
 	vec3 rock_side = texture(cliff_albedo, vec2((xz.x + xz.y) * 0.09, height * 0.14)).rgb;
 	vec3 rock = mix(rock_side, rock_xz, slope * 0.55) * mix(0.82, 1.16, macro_n);
 
+	if (frontier) {
+		vec3 weight = pow(abs(v_world_norm),vec3(4.0));
+		weight /= max(0.001,dot(weight,vec3(1.0)));
+		rock = texture(cliff_albedo,v_world_pos.zy*0.17).rgb*weight.x
+			+ texture(cliff_albedo,v_world_pos.xy*0.17).rgb*weight.z + rock_xz*weight.y;
+		float band = sin(height*1.46+xz.x*0.37+xz.y*0.18+2.8*mid_n);
+		rock *= 0.53+0.31*mid_n+0.16*macro_n+0.10*band;
+		rock = mix(rock,grass*0.61,smoothstep(0.44,0.73,slope+0.22*mid_n)*0.73);
+	}
 	rock = mix(rock * vec3(0.72,0.85,1.0),vec3(0.24,0.32,0.41),0.29);
 	rock += vec3(0.036,0.047,0.009) * (1.0 - slope);
 	rock = mix(rock,glade,smoothstep(0.68,0.84,slope) * mid_n);
@@ -111,7 +122,7 @@ void fragment() {
 	vec3 gn = texture(ground_normal, xz * 0.14).rgb;
 	vec3 cn = texture(cliff_normal, xz * 0.10).rgb;
 	NORMAL_MAP = mix(gn, cn, rock_mask);
-	NORMAL_MAP_DEPTH = normal_strength * 0.24;
+	NORMAL_MAP_DEPTH = normal_strength * (frontier ? mix(0.57,0.33,path_mask) : 0.24);
 	float wet_gloss = clamp(wet_rim + sub_mask * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.86, 0.68, rock_mask), 0.24, wet_gloss);
 	SPECULAR = mix(0.22, 0.56, wet_gloss + rock_mask * 0.28);

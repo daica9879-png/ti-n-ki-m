@@ -235,7 +235,7 @@ func toggle_cloud_peaks_expansion() -> void:
 		var expanded := _streamer.toggle_expanded_world()
 		Events.notification_pushed.emit("Quần Đảo Vân Tiêu Streaming 3×3 (512m)" if expanded else "Thu gọn lõi Vân Tiêu 1-Chunk")
 	else:
-		Events.notification_pushed.emit("[N] Giới Đồ   ·   16 châu Đại Hoang và 8 bí cảnh")
+		Events.notification_pushed.emit("[N] Giới Đồ   ·   36 châu Đại Hoang và 8 bí cảnh")
 
 func hot_reload_aaa_models() -> int:
 	var n := model_catalog.hot_reload_aaa_drops() if model_catalog else 0

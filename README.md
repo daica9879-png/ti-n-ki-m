@@ -8,8 +8,9 @@ Siêu dự án hợp nhất toàn diện (thay thế các bản dựng cũ thàn
 
 [Bộ Đại Việt](assets/models/dai_viet/README.md) có sẵn 65 mẫu trong 13 gói GLB. Xem chợ và nhà sàn tại Linh Khê, hồ sen ở Đào Nguyên và Băng Hồ, thạch trụ tại Đan Cốc và U Minh. Mỗi châu có quái riêng. Năm mẫu kiếm từ thư mục gốc dùng được cả trên tay và khi ngự kiếm. Chỉ cần mở dự án để dùng bộ này.
 
-Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **8 × 8 km**. Mười sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để bay, giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
+Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **12 × 12 km**. Ba mươi sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để bay, giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
 
+- **20 châu ngoại vi** bao quanh 16 châu cũ. Nhấn **N** và chọn Thanh Vân để ngự kiếm qua núi đá, Liên Hoa để ngắm hồ sen hoặc Vân Hải để thăm các đảo nổi. Tìm hoa ngọc, bướm và chuồn chuồn ven quảng trường.
 - Trên la bàn, màu ngọc đánh dấu trung tâm châu, tím đánh dấu điểm thu thập gần đó và vàng đánh dấu thủ lĩnh. Từ trung tâm đi về bắc 200 m để tới linh mạch. Dùng **G** cạnh tài nguyên, NPC hoặc cổng dịch chuyển. Tài nguyên hồi sau 90 giây trong phiên chơi.
 - Trên máy có thư mục model, bấm **Ctrl+O** hoặc **U → Chọn kho 3D**. Chọn thư mục đã giải nén, xem gợi ý theo tên và chọn lại tệp cho từng vị trí nếu cần. Bấm **Áp dụng**. Phím **O** nạp lại khi sửa tệp. Chọn **Dùng model dự án** để bỏ các liên kết ngoài.
 - Kho nhận **GLB** và quét cả thư mục con. Hãy nhúng texture vào GLB khi xuất. Game lưu đường dẫn trên máy trong `user://local_models.json`. Thư mục gốc được giữ nguyên. Khi chuyển sang máy khác, chọn lại thư mục hoặc đưa tệp vào `assets/aaa_drops/`. Mỗi lần áp dụng sẽ thay danh sách đã lưu.
@@ -45,7 +46,7 @@ Thả file `.glb` chuẩn PBR vào `assets/aaa_drops/<nhóm>/<tên_slot>.glb` (x
 | :---: | :--- |
 | **`WASD` · `Space` · `Shift`** | Di chuyển · Ngự Kiếm / Đạp Không · Lướt / Xé Không Gian (`12m–48m`) |
 | **`LClick / J` · `Q` · `E` · `R`** | Đánh thường (Vệt Kiếm 3D) · 24 Chiêu Độc Bản · Tuyệt Kỹ Thư Pháp `[R]` |
-| **`N` · `G` · `U` · `K`** | Giới Đồ **16 châu và 8 thế giới** · Cổng Truyền Tống / Gặp NPC · Tiên Phủ (Rèn/Đan/Tháp/Lưu) · Vạn Đạo |
+| **`N` · `G` · `U` · `K`** | Giới Đồ **36 châu và 8 thế giới** · Cổng Truyền Tống / Gặp NPC · Tiên Phủ (Rèn/Đan/Tháp/Lưu) · Vạn Đạo |
 | **`V` · `F7` · `F8`** | Đổi 3 Góc Camera (2.5D / Ortho / 360° OTS) · Cinematic Orbit · Đồ họa HH3D Cân Bằng / Ultra |
 | **`F9` · `F10` · `H` · `O`** | Chu kỳ Ngày/Đêm · Thời Tiết · Cưỡi Tọa Kỵ · **Hot-Reload Model `.glb` AAA** |
 | **`F1–F6` · `1–9, 0, -, =`** | Chuyển nhanh 6 Thế Lực · Chuyển nhanh 12 Đại Cảnh Giới |
