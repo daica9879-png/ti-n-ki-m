@@ -6,6 +6,7 @@ extends Node3D
 var npc_id: String = "npc_master"
 var npc_name: String = "Chưởng Môn Trưởng Lão"
 var npc_role: String = "tower"
+var _sign: Label3D
 var _player_near: bool = false
 var _adapter: AAARigAdapter = null
 
@@ -22,7 +23,9 @@ func setup(id: String, display_name: String, role: String, slot: StringName, cat
 	_adapter.bind_model(rig)
 
 	var lbl := Label3D.new()
-	lbl.text = "✦ %s ✦\n[G] Trò Chuyện" % npc_name
+	_sign = lbl
+	lbl.text = npc_name
+	lbl.visible = false
 	lbl.position = Vector3(0.0, 2.35, 0.0)
 	lbl.pixel_size = 0.0068
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -44,7 +47,7 @@ func setup(id: String, display_name: String, role: String, slot: StringName, cat
 	area.body_exited.connect(_on_exit)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _player_near:
+	if Events.menu_active or not _player_near:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if (event as InputEventKey).keycode == KEY_G:
@@ -53,9 +56,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_enter(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player_near = true
+		_sign.show()
 		Events.portal_prompt_changed.emit(true, "[G] Gặp %s" % npc_name, self)
 
 func _on_exit(body: Node) -> void:
 	if body.is_in_group("player"):
 		_player_near = false
+		_sign.hide()
 		Events.portal_prompt_changed.emit(false, "", self)

@@ -41,13 +41,12 @@ func _ready() -> void:
 	if hud and hud.has_method("bind_world_manager"):
 		hud.bind_world_manager(world_manager, player)
 
-	var calligraphy := CalligraphyDistortionFX.new()
-	calligraphy.name = "CalligraphyDistortionFX"
-	add_child(calligraphy)
-
+	Events.tower_challenge_requested.connect(beast_tide.start_beast_tide)
 	world_manager.load_zone_immediate(world_manager.get_default_zone_id(), "")
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Events.menu_active:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if kc == KEY_M and world_manager != null:

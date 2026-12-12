@@ -1,117 +1,61 @@
 class_name MinimapRadar
 extends Control
-## La Bàn Tiên Giới (Circular 2.5D Radar Mini-Map) in top-right corner!
-## Plots live Teleport Portals (cyan), Spirit Veins / Bosses (gold), Monster Camps & Active Enemies (red),
-## and displays current Sub-Region POI name + Active Enemy Count + [F8] Graphics Preset!
-
-const RADAR_RADIUS := 68.0
-const WORLD_SCAN_RANGE := 135.0
-
-var _world_manager: Node = null
-var _player: Node3D = null
-var _subregion_lbl: Label = null
-var _stats_lbl: Label = null
-var _high_quality: bool = false
+const Kit := preload("res://ui/small_magic_theme.gd")
+const RADIUS := 48.0
+var _player: Node3D
+var _world: Node
+var _poi := ""
+var _quality := ""
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(168, 198)
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_build_labels()
-	Events.subregion_changed.connect(_on_subregion)
-	Events.graphics_quality_changed.connect(func(hq: bool): _high_quality = hq; _refresh_stats())
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	Events.subregion_changed.connect(func(poi): _poi = poi)
+	Events.graphics_quality_changed.connect(func(high): _quality = "Cao" if high else "Trung bình")
 
-func bind(wm: Node, p: Node3D) -> void:
-	_world_manager = wm
-	_player = p
+func bind(wm: Node, player: Node3D) -> void:
+	_player = player
+	_world = wm
 
-func _build_labels() -> void:
-	_subregion_lbl = Label.new()
-	_subregion_lbl.position = Vector2(0, 148)
-	_subregion_lbl.size = Vector2(168, 22)
-	_subregion_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subregion_lbl.add_theme_font_size_override("font_size", 12)
-	_subregion_lbl.add_theme_color_override("font_color", Color(0.96, 0.88, 0.56))
-	_subregion_lbl.text = "◈ Khu Trung Tâm ◈"
-	add_child(_subregion_lbl)
-
-	_stats_lbl = Label.new()
-	_stats_lbl.position = Vector2(0, 168)
-	_stats_lbl.size = Vector2(168, 22)
-	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_lbl.add_theme_font_size_override("font_size", 11)
-	_stats_lbl.add_theme_color_override("font_color", Color(0.70, 0.88, 0.92))
-	_stats_lbl.text = "Quái: 0 | [F8] HH3D Cao"
-	add_child(_stats_lbl)
-
-func _on_subregion(poi_name: String) -> void:
-	if _subregion_lbl:
-		_subregion_lbl.text = "◈ %s ◈" % poi_name
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		Events.world_atlas_toggle_requested.emit()
+		accept_event()
 
 func _process(_delta: float) -> void:
-	queue_redraw()
-	_refresh_stats()
+	if is_visible_in_tree() and is_instance_valid(_world):
+		tooltip_text = "%s   ·   %d địch   ·   %s [F8]" % [_poi,_world.get_active_enemy_count(),_quality]
+		queue_redraw()
 
-func _refresh_stats() -> void:
-	if _stats_lbl == null:
-		return
-	var active_n := 0
-	if _world_manager != null and _world_manager.has_method("get_active_enemy_count"):
-		active_n = int(_world_manager.call("get_active_enemy_count"))
-	var q_txt := "HH3D Cao" if _high_quality else "Trung Bình"
-	_stats_lbl.text = "Quái gần: %d | [F8] %s" % [active_n, q_txt]
+func _offset(pos: Vector3) -> Vector2:
+	var delta := pos - _player.global_position
+	return (Vector2(delta.x,delta.z)*0.85).limit_length(RADIUS-7)
 
 func _draw() -> void:
-	var center := Vector2(84.0, 76.0)
-	# Deep jade-indigo compass backdrop + ornate golden rim
-	draw_circle(center, RADAR_RADIUS + 3.0, Color(0.86, 0.72, 0.34, 0.85))
-	draw_circle(center, RADAR_RADIUS, Color(0.04, 0.07, 0.12, 0.84))
-	draw_arc(center, RADAR_RADIUS * 0.55, 0.0, TAU, 36, Color(0.32, 0.56, 0.62, 0.28), 1.0)
-	draw_line(center - Vector2(RADAR_RADIUS, 0), center + Vector2(RADAR_RADIUS, 0), Color(0.32, 0.56, 0.62, 0.20), 1.0)
-	draw_line(center - Vector2(0, RADAR_RADIUS), center + Vector2(0, RADAR_RADIUS), Color(0.32, 0.56, 0.62, 0.20), 1.0)
-
-	if _player == null or not is_instance_valid(_player) or _world_manager == null:
+	var c := size*0.5
+	draw_circle(c,RADIUS,Color(Kit.INK,0.57))
+	draw_arc(c,RADIUS,0,TAU,80,Kit.GOLD,1.3,true)
+	draw_arc(c,RADIUS*0.5,0,TAU,56,Color(Kit.DIM,0.26),1.0,true)
+	for i in 32:
+		var d := Vector2.UP.rotated(i*TAU/32.0)
+		draw_line(c+d*(41 if i%8==0 else 45),c+d*48,Kit.GOLD,1.0,true)
+	draw_colored_polygon(PackedVector2Array([c+Vector2(-4,-42),c+Vector2(4,-42),c+Vector2(0,-51)]),Kit.LIGHT)
+	if not is_instance_valid(_player) or not is_instance_valid(_world):
 		return
-	var ppos := _player.global_position
-	var scale_f := (RADAR_RADIUS - 8.0) / WORLD_SCAN_RANGE
-
-	# 1. Draw Monster Camps & Spirit Vein Shrines
-	var ed: WorldEncounterDirector = _world_manager.get("encounter_director") as WorldEncounterDirector
-	if ed != null:
-		for c in ed.camps:
-			var cp: Vector3 = c["pos"] as Vector3
-			var rel := Vector2(cp.x - ppos.x, cp.z - ppos.z) * scale_f
-			if rel.length() > RADAR_RADIUS - 6.0:
-				rel = rel.normalized() * (RADAR_RADIUS - 6.0)
-			var pt := center + rel
-			var is_boss := "boss" in String(c["id"])
-			if is_boss:
-				draw_circle(pt, 5.2, Color(1.0, 0.78, 0.22, 0.96))
-				draw_circle(pt, 2.8, Color(1.0, 0.24, 0.28, 1.0))
-			elif bool(c["vein"]):
-				draw_circle(pt, 4.0, Color(0.35, 1.0, 0.80, 0.90))
-			elif not bool(c["cleared"]):
-				draw_circle(pt, 2.8, Color(0.96, 0.36, 0.38, 0.78))
-
-	# 2. Draw Live Active Enemies nearby (crisp red specks!)
-	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is Node3D and is_instance_valid(e):
-			var ep := (e as Node3D).global_position
-			var rel := Vector2(ep.x - ppos.x, ep.z - ppos.z) * scale_f
-			if rel.length() <= RADAR_RADIUS - 4.0:
-				draw_circle(center + rel, 2.0, Color(1.0, 0.32, 0.34, 0.95))
-
-	# 3. Draw 3D Teleport Portals (glowing cyan diamonds!)
-	var zdict: Dictionary = _world_manager.get("current_zone_dict") as Dictionary
-	for pcfg in zdict.get("portals", []):
-		if pcfg is Dictionary:
-			var pa: Array = pcfg.get("pos", [0.0, 0.0])
-			var rel := Vector2(float(pa[0]) - ppos.x, float(pa[1]) - ppos.z) * scale_f
-			if rel.length() > RADAR_RADIUS - 6.0:
-				rel = rel.normalized() * (RADAR_RADIUS - 6.0)
-			var pt := center + rel
-			var col := Color(0.75, 0.48, 1.0) if String(pcfg.get("style", "")) == "star_void" else Color(0.32, 0.98, 1.0)
-			draw_colored_polygon(PackedVector2Array([pt + Vector2(0, -5), pt + Vector2(5, 0), pt + Vector2(0, 5), pt + Vector2(-5, 0)]), col)
-
-	# 4. Draw Player Sovereign Arrow at exact compass center!
-	draw_circle(center, 4.2, Color(1.0, 0.96, 0.78, 1.0))
-	draw_circle(center, 2.2, Color(0.28, 0.92, 1.0, 1.0))
+	var director := _world.encounter_director as WorldEncounterDirector
+	if director:
+		for camp in director.camps:
+			var at := c+_offset(camp.pos)
+			if "boss" in str(camp.id):
+				Kit.polygon(self,at,4,5,Kit.GOLD)
+			elif camp.vein:
+				draw_circle(at,3,Kit.JADE)
+			elif not camp.cleared:
+				draw_circle(at,2,Kit.CINNABAR)
+	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if enemy is Node3D and _player.global_position.distance_to(enemy.global_position)<51:
+			draw_circle(c+_offset(enemy.global_position),2.2,Kit.CINNABAR)
+	for portal in _world.current_zone_dict.get("portals",[]):
+		var pt := c+_offset(Vector3(portal.pos[0],0,portal.pos[1]))
+		Kit.polygon(self,pt,4,4,Kit.ELEMENTS[0])
+	draw_circle(c,4,Kit.PAPER)
+	draw_circle(c,2,Kit.JADE)

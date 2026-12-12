@@ -158,11 +158,6 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "") -> boo
 
 	Events.portal_prompt_changed.emit(false, "", null)
 	Events.zone_changed.emit(zone_id, zdict)
-	Events.notification_pushed.emit("✦ %s [%s] — %d Ổ Quái & Linh Mạch ✦" % [
-		String(zdict.get("name", zone_id)),
-		String(zdict.get("size_label", "")),
-		encounter_director.get_camp_count() if encounter_director else 0
-	])
 	return true
 
 func travel_to_zone(zone_id: String, arrival_portal_id: String = "", min_realm_req: int = 0) -> void:

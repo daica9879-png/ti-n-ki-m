@@ -36,3 +36,6 @@ signal sky_gust(strength: float)
 
 signal art_charge(slot: String, school: String, point: Vector3, duration: float)
 signal art_impact(slot: String, school: String, point: Vector3)
+
+signal tower_challenge_requested()
+var menu_active := false

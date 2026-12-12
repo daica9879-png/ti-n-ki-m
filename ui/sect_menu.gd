@@ -1,137 +1,95 @@
 class_name SectCultivationMenu
-extends PanelContainer
-## Interactive Combinatorial Cultivation Menu ([K] / [Tab]):
-## Freely combine 5 Supreme Sects + 20 COMPLETELY UNIQUE Skills (5 Dash x 5 Q x 5 E x 5 R)
-## + 6 Dao Paths + 6 Constitutions + 8 Core Manuals + 4 Methods = 7,920,000+ Playable Paths!
+extends Control
 
-var _vbox: VBoxContainer = null
-var _summary_lbl: Label = null
-var _sect_row: HBoxContainer = null
-var _path_opt: OptionButton = null
-var _const_opt: OptionButton = null
-var _manual_opt: OptionButton = null
-var _dash_opt: OptionButton = null
-var _q_opt: OptionButton = null
-var _e_opt: OptionButton = null
-var _r_opt: OptionButton = null
+const Kit := preload("res://ui/small_magic_theme.gd")
+const AXES := ["dao_path","constitution","manual","slot_dash","slot_q","slot_e","slot_r"]
+const LISTS := ["dao_paths","constitutions","core_manuals","dash_skills","q_skills","e_skills","r_skills"]
+const HEADINGS := ["Đạo lộ","Căn cốt","Tâm pháp","Shift","Q","E","R"]
+var _cards: Array[Button] = []
+var _options: Array[OptionButton] = []
+var _stamps: Array[Control] = []
+var _stats: Label
+var _outfit: Label
+var _page: Control
 
 func _ready() -> void:
-	visible = false
-	anchors_preset = Control.PRESET_CENTER_RIGHT
-	offset_left = -465.0
-	offset_top = -310.0
-	offset_right = -16.0
-	offset_bottom = 300.0
+	_page = Kit.folio(self,"Bí Tịch","CÔNG PHÁP    /    LỤC ĐẠI TÔNG MÔN")
+	var sects := GameState.builder.get_supreme_sects()
+	for i in sects.size():
+		_card(i,sects[i])
+	Kit.line(_page,Rect2(536,296,1,236))
+	Kit.label(_page,"Đạo tu hành",Rect2(42,284,290,38),21,Kit.LIGHT,false,true)
+	Kit.label(_page,"Chiêu thức",Rect2(572,284,290,38),21,Kit.LIGHT,false,true)
+	for i in AXES.size():
+		_selector(i)
+	_outfit = Kit.label(_page,"",Rect2(44,486,467,38),15,Kit.JADE)
+	Kit.line(_page,Rect2(40,539,998,1))
+	_stats = Kit.label(_page,"",Rect2(40,545,998,34),15,Kit.PAPER,true)
+	Events.build_changed.connect(func(_sect,_summary): refresh())
+	refresh()
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.08, 0.12, 0.92)
-	style.border_color = Color(0.92, 0.78, 0.36, 0.96)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	add_theme_stylebox_override("panel", style)
-
-	_vbox = VBoxContainer.new()
-	_vbox.add_theme_constant_override("separation", 6)
-	add_child(_vbox)
-
-	var title := Label.new()
-	title.text = "✦ VẠN ĐẠO QUY NGUYÊN — 5 THẾ LỰC & 20 CHIÊU RIÊNG ([K] Đóng) ✦"
-	title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.48))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_vbox.add_child(title)
-
-	_summary_lbl = Label.new()
-	_summary_lbl.add_theme_font_size_override("font_size", 11)
-	_summary_lbl.add_theme_color_override("font_color", Color(0.55, 0.96, 1.0))
-	_summary_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	_vbox.add_child(_summary_lbl)
-
-	var sect_lbl := Label.new()
-	sect_lbl.text = "1. NGŨ ĐẠI ĐỈNH CẤP THẾ LỰC (Đổi Ngoại Hình 3D + Phi Kiếm + 4 Chiêu Riêng):"
-	sect_lbl.add_theme_font_size_override("font_size", 11)
-	_vbox.add_child(sect_lbl)
-
-	_sect_row = HBoxContainer.new()
-	_sect_row.add_theme_constant_override("separation", 4)
-	_vbox.add_child(_sect_row)
-
-	var b := GameState.builder
-	if b != null:
-		var sects := b.get_supreme_sects()
-		for i in range(sects.size()):
-			var s: Dictionary = sects[i]
-			var btn := Button.new()
-			var sp := String(s.get("name", "")).split(" ")
-			btn.text = sp[0] + " " + (sp[1] if sp.size() > 1 else "")
-			btn.add_theme_font_size_override("font_size", 11)
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			var idx := i
-			btn.pressed.connect(func() -> void:
-				GameState.switch_supreme_sect(idx)
-				refresh_from_state()
-			)
-			_sect_row.add_child(btn)
-
-		_path_opt = _add_selector("2. Đạo Lộ Tu Hành:", b.techs_data.get("dao_paths", []), "dao_path")
-		_const_opt = _add_selector("3. Linh Mạch & Căn Cốt:", b.techs_data.get("constitutions", []), "constitution")
-		_manual_opt = _add_selector("4. Tâm Pháp Chủ Tu:", b.techs_data.get("core_manuals", []), "manual")
-		_dash_opt = _add_selector("5. Chiêu Thân Pháp [Shift/RClick] (5 Chiêu Riêng):", b.techs_data.get("dash_skills", []), "slot_dash")
-		_q_opt = _add_selector("6. Chiêu Công Kích [Q] (5 Chiêu Riêng):", b.techs_data.get("q_skills", []), "slot_q")
-		_e_opt = _add_selector("7. Chiêu Bí Thuật [E] (5 Chiêu Riêng):", b.techs_data.get("e_skills", []), "slot_e")
-		_r_opt = _add_selector("8. Tuyệt Kỹ Trấn Phái [R] (5 Chiêu Riêng):", b.techs_data.get("r_skills", []), "slot_r")
-
-	Events.build_changed.connect(func(_s: Dictionary, _sum: String) -> void: refresh_from_state())
-	refresh_from_state()
-
-func _add_selector(label_text: String, items: Array, axis: String) -> OptionButton:
-	var l := Label.new()
-	l.text = label_text
-	l.add_theme_font_size_override("font_size", 11)
-	_vbox.add_child(l)
-
-	var opt := OptionButton.new()
-	for idx in range(items.size()):
-		var it: Dictionary = items[idx]
-		opt.add_item(String(it.get("name", it.get("id", ""))), idx)
-		opt.set_item_metadata(idx, String(it.get("id", "")))
-	opt.item_selected.connect(func(sel: int) -> void:
-		GameState.customize_build(axis, String(opt.get_item_metadata(sel)))
+func _card(i: int, sect: Dictionary) -> void:
+	var btn := Kit.button(_page,"",Rect2(41+i*168,100,156,167),GameState.switch_supreme_sect.bind(i))
+	btn.tooltip_text = sect.name
+	var art := TextureRect.new()
+	art.texture = load("res://assets/tienkiem/portraits/%s.jpg" % Kit.PORTRAITS[i])
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Kit.place(btn,art,Rect2(4,4,148,123))
+	Kit.label(btn,Kit.TITLES[i],Rect2(3,128,150,34),17,Kit.PAPER,true,true)
+	var seal := Control.new()
+	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Kit.place(btn,seal,Rect2(5,95,32,32))
+	seal.draw.connect(func():
+		seal.draw_circle(Vector2(16,16),15,Kit.WASH)
+		Kit.sigil(seal,Vector2(16,16),i,i%4,13,Kit.ELEMENTS[i])
 	)
-	_vbox.add_child(opt)
-	return opt
+	_cards.append(btn)
 
-func refresh_from_state() -> void:
+func _selector(i: int) -> void:
+	var origin := Vector2(44,332+52*i) if i<3 else Vector2(575,332+(i-3)*50)
+	if i>=3:
+		var stamp := Control.new()
+		Kit.place(_page,stamp,Rect2(origin,Vector2(40,40)))
+		stamp.draw.connect(func():
+			var skill := GameState.builder.get_skill_dict(AXES[i].trim_prefix("slot_"))
+			var family := maxi(0,Kit.SECTS.find(skill.sect))
+			Kit.sigil(stamp,Vector2(20,20),family,i-3,17,Kit.ELEMENTS[family])
+		)
+		_stamps.append(stamp)
+	var left := 47 if i>=3 else 0
+	Kit.label(_page,HEADINGS[i],Rect2(origin+Vector2(left,0),Vector2(102-left,40)),15,Kit.GOLD)
+	var opt := OptionButton.new()
+	opt.fit_to_longest_item = false
+	opt.clip_text = true
+	for item in GameState.builder.techs_data.get(LISTS[i],[]):
+		opt.add_item(item.name)
+		opt.set_item_metadata(opt.item_count-1,item.id)
+		opt.get_popup().set_item_tooltip(opt.item_count-1,item.get("desc",""))
+	opt.item_selected.connect(func(index): GameState.customize_build(AXES[i],str(opt.get_item_metadata(index))))
+	Kit.place(_page,opt,Rect2(origin+Vector2(104,0),Vector2(355,39)))
+	_options.append(opt)
+
+func refresh() -> void:
 	var b := GameState.builder
 	if b == null:
 		return
-	var sect := b.get_current_sect()
-	_summary_lbl.text = "%s (%s) · %d Chiêu Độc Lập | %d+ Nhánh Phối Ghép\nHP %d · ATK %d · Giáp %d · Phá Thế %.0f%% · Độn %.0fm" % [
-		String(sect.get("name", "")),
-		String(sect.get("outfit", {}).get("name", "")),
-		b.get_total_unique_skills(),
-		b.get_total_build_permutations(),
-		int(GameState.get_max_hp()),
-		int(GameState.get_atk()),
-		int(GameState.player_stats.armor),
-		GameState.player_stats.posture_pwr * 100.0,
-		GameState.player_stats.blink_range
-	]
-	_select_by_meta(_path_opt, b.dao_path_id)
-	_select_by_meta(_const_opt, b.constitution_id)
-	_select_by_meta(_manual_opt, b.core_manual_id)
-	_select_by_meta(_dash_opt, b.slot_dash_id)
-	_select_by_meta(_q_opt, b.slot_q_id)
-	_select_by_meta(_e_opt, b.slot_e_id)
-	_select_by_meta(_r_opt, b.slot_r_id)
-
-func _select_by_meta(opt: OptionButton, target_id: String) -> void:
-	if opt == null:
-		return
-	for i in range(opt.item_count):
-		if String(opt.get_item_metadata(i)) == target_id:
-			opt.select(i)
-			return
+	for i in _cards.size():
+		var selected: bool = b.sect_id == b.get_supreme_sects()[i].id
+		_cards[i].add_theme_stylebox_override("normal",Kit.box(Kit.BRONZE if selected else Kit.INK,Kit.LIGHT if selected else Kit.BRONZE))
+		_cards[i].modulate = Color.WHITE if selected else Color(0.79,0.82,0.89)
+	for i in _options.size():
+		var opt := _options[i]
+		var id: String = b.get("core_manual_id" if i==2 else AXES[i]+"_id")
+		for index in opt.item_count:
+			if opt.get_item_metadata(index) == id:
+				opt.select(index)
+				opt.tooltip_text = opt.get_popup().get_item_tooltip(index)
+				break
+	for stamp in _stamps:
+		stamp.queue_redraw()
+	_outfit.text = "%s   ·   %s" % [b.get_current_sect().name,b.get_current_sect().outfit.name]
+	_stats.text = "Sinh mệnh  %d      ·      Công  %d      ·      Giáp  %d      ·      Phá thế  %.0f%%      ·      Lướt  %.1f m      ·      Tu vi  %.0f / %.0f" % [
+		GameState.get_max_hp(),GameState.get_atk(),GameState.player_stats.armor,
+		GameState.player_stats.posture_pwr*100,GameState.player_stats.blink_range,GameState.current_qi,GameState.get_qi_need()]

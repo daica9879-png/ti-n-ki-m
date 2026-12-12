@@ -94,6 +94,8 @@ func _update_frame() -> void:
 		if camera:
 			_frame.size = Vector2i(get_viewport().get_texture().get_size())
 			_mirror.global_transform = camera.global_transform
+			_mirror.projection = camera.projection
+			_mirror.size = camera.size
 			_mirror.fov = camera.fov
 			_mirror.far = camera.far
 			_mirror.near = camera.near

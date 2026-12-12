@@ -218,6 +218,8 @@ func set_meditating(enable: bool) -> void:
 	Events.meditation_changed.emit(is_meditating)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Events.menu_active:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).keycode
 		if kc >= KEY_1 and kc <= KEY_9:
@@ -253,7 +255,7 @@ func _physics_process(delta: float) -> void:
 		if _exhaust_timer <= 0.0:
 			GameState.set_flight_exhausted(false)
 
-	var input_vec := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var input_vec := Vector2.ZERO if Events.menu_active else Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var cam_basis := cam_pivot.global_transform.basis
 	var cam_fwd := Vector3(cam_basis.z.x, 0.0, cam_basis.z.z).normalized()
 	var cam_right := Vector3(cam_basis.x.x, 0.0, cam_basis.x.z).normalized()
@@ -278,7 +280,7 @@ func _physics_process(delta: float) -> void:
 				flight_vfx.spawn_air_step_ripple(global_position + Vector3(0, 0.12, 0), maxi(3, GameState.realm_tier))
 
 	# Flight Toggle (Space / F)
-	if Input.is_action_just_pressed("fly_toggle") and stance != Stance.PLUNGING:
+	if not Events.menu_active and Input.is_action_just_pressed("fly_toggle") and stance != Stance.PLUNGING:
 		set_meditating(false)
 		if is_aerial():
 			_descend_to_ground(false)
@@ -287,18 +289,18 @@ func _physics_process(delta: float) -> void:
 
 	# Active Combat Skills (Q / E / R) — All 20 Unique Skills across 5 Supreme Sects!
 	if stance != Stance.PLUNGING and aerial_skills != null:
-		if Input.is_action_just_pressed("skill_q"):
+		if not Events.menu_active and Input.is_action_just_pressed("skill_q"):
 			set_meditating(false)
 			aerial_skills.cast_slot_q(_facing)
-		elif Input.is_action_just_pressed("skill_e"):
+		elif not Events.menu_active and Input.is_action_just_pressed("skill_e"):
 			set_meditating(false)
 			aerial_skills.cast_slot_e(_facing)
-		elif Input.is_action_just_pressed("skill_r"):
+		elif not Events.menu_active and Input.is_action_just_pressed("skill_r"):
 			set_meditating(false)
 			aerial_skills.cast_slot_r(_facing)
 
 	# Traversal / Dash Skill (Shift / Right Click — 5 Unique Sect Dash/Blink Skills!)
-	if Input.is_action_just_pressed("dash") and stance != Stance.PLUNGING:
+	if not Events.menu_active and Input.is_action_just_pressed("dash") and stance != Stance.PLUNGING:
 		set_meditating(false)
 		var d_dir := move_dir if move_dir.length_squared() > 0.01 else _facing
 		var stats := GameState.player_stats
@@ -319,7 +321,7 @@ func _physics_process(delta: float) -> void:
 			_invulnerable_timer = 0.24
 
 	# Basic Attack (Left Click / J)
-	if Input.is_action_just_pressed("attack") and _attack_cd <= 0.0 and stance != Stance.PLUNGING:
+	if not Events.menu_active and Input.is_action_just_pressed("attack") and _attack_cd <= 0.0 and stance != Stance.PLUNGING:
 		set_meditating(false)
 		if animator:
 			animator.play_attack()
@@ -500,7 +502,7 @@ func _update_visuals_and_camera(delta: float) -> void:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		camera.fov = lerpf(camera.fov, 54.0 if is_aerial() else 48.0, delta * 5.0)
 		camera.position.z = lerpf(camera.position.z, (9.2 if is_aerial() else 6.8) + 7.0 * framing, delta * 5.0)
-		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, -16.0, delta * 5.0)
+		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, -11.0, delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerp_angle(deg_to_rad(cam_pivot.rotation_degrees.y), deg_to_rad(_cam_yaw_deg), delta * 7.0) * (180.0 / PI)
 	else:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
