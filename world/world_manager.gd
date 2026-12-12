@@ -87,6 +87,9 @@ func _load_zones_json() -> void:
 			var pos := Atlas.center(i) + Atlas.GATE_OFFSET
 			mainland.portals.append({"id":"gate_" + province.id, "target_zone":target.id,
 				"label":target.name, "pos":[pos.x,pos.y], "min_realm":target.recommended_realm})
+	for realm_zone in RealmZones.zones():
+		zones_by_id[realm_zone.id] = realm_zone
+	mainland.portals.append(RealmZones.mainland_portal(Atlas.center(Atlas.START)))
 	zones_by_id[Atlas.ID] = mainland
 
 # The eight instanced realms are a separate page of the atlas.
@@ -378,6 +381,8 @@ func _apply_environment(ecfg: Dictionary) -> void:
 			float(ecfg.get("sun_yaw", 42.0)),
 			0.0
 		)
+	if world_env != null:
+		RealmZones.apply_environment(world_env.environment, sun_light, ecfg, high_graphics_preset)
 
 static func _arr_col(arr: Variant) -> Color:
 	if arr is Array and arr.size() >= 3:

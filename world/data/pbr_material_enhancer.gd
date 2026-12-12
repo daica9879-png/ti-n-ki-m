@@ -115,7 +115,7 @@ static func _texture_set(kind: String) -> Array:
 		"cosmic": maps = [TEX_COSMIC, NRM_COSMIC, RGH_COSMIC]
 	if maps.is_empty():
 		return maps
-	return [_mipmapped(maps[0], false), _mipmapped(maps[1], true), _mipmapped(maps[2], false)]
+	return [mipmapped(maps[0], false), mipmapped(maps[1], true), mipmapped(maps[2], false)]
 
 static var _mip_cache: Dictionary = {}
 
@@ -123,7 +123,7 @@ static var _mip_cache: Dictionary = {}
 ## shimmer and moire at any distance. Build a mipmapped copy in memory once
 ## (the imported assets are left untouched); fall back to the original when the
 ## renderer cannot read the image back (e.g. headless).
-static func _mipmapped(tex: Texture2D, is_normal: bool) -> Texture2D:
+static func mipmapped(tex: Texture2D, is_normal: bool = false) -> Texture2D:
 	if tex == null:
 		return tex
 	if _mip_cache.has(tex):

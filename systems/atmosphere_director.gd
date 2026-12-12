@@ -21,11 +21,14 @@ const WEATHER_NAMES := {
 	"petals": "Mưa Hoa Đào Tiên",
 }
 
+## Zones with their own sky, which the time-of-day cycle must leave alone.
+const FIXED_SKY_BIOMES := ["cosmic_battlefield", "celestial_realm", "demon_realm"]
+
 var _gust: Tween
 
 func _open_clouds(strength: float) -> void:
 	var sky := _world_env.environment.sky
-	if current_biome == "cosmic_battlefield" or sky == null:
+	if current_biome in FIXED_SKY_BIOMES or sky == null:
 		return
 	var material := sky.sky_material as ShaderMaterial
 	if material == null:
@@ -70,7 +73,7 @@ func on_zone_loaded(zdict: Dictionary) -> void:
 		weather_idx = 1
 	elif current_biome == "sword_graveyard":
 		weather_idx = 2 # storm rain
-	elif current_biome == "cloud_peaks":
+	elif current_biome == "cloud_peaks" or current_biome == "celestial_realm":
 		weather_idx = 4 # petals
 	else:
 		if tod_idx == 3:
@@ -165,7 +168,7 @@ func apply_atmosphere() -> void:
 	var tod: String = TOD_ORDER[tod_idx]
 	var weather: String = WEATHER_ORDER[weather_idx]
 	var env := _world_env.environment
-	var is_space := (current_biome == "cosmic_battlefield")
+	var is_space: bool = current_biome in FIXED_SKY_BIOMES
 
 	# 1. Apply Time-of-Day sky & sun curves (preserve 360° Cosmic Nebula sky in Outer Space!)
 	var lantern_boost := 1.0

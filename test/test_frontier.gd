@@ -26,7 +26,7 @@ func _run() -> void:
 	var spec = game.world_spec
 	check(spec.biome=="frontier" and spec.half_extent==4000.0,"mainland bounds")
 	check(stream.region_index==Atlas.START,"Linh Khe spawn")
-	check(world.get_all_zones().size()==8 and world.current_zone_dict.portals.size()==8,"legacy portals")
+	check(world.get_all_zones().size()==8 and world.current_zone_dict.portals.filter(func(p): return str(p.id).begins_with("gate_") and p.id != "gate_thien_gioi").size()==8,"legacy portals")
 	for portal in world.current_zone_dict.portals:
 		check(world.zones_by_id.has(portal.target_zone),"gate "+portal.id)
 	var camps: Array = world.encounter_director.camps

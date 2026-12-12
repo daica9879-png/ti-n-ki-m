@@ -40,6 +40,8 @@ static func build_zone(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catal
 			_build_ancient_ruins(parent, zdict, spec, catalog)
 		"cosmic_battlefield":
 			_build_cosmic_battlefield(parent, spec, catalog)
+		"celestial_realm", "demon_realm":
+			RealmBuilder.build(parent, zdict, catalog)
 
 # ==============================================================================
 # SHARED HH3D TERRAIN, INK HORIZON, WATERFALL, GOD-RAY & MIST RIBBON HELPERS

@@ -7,6 +7,7 @@ extends Resource
 ##   - cloud_peaks        (512x512m Quần Đảo Bồng Lai: Connected Sky Peaks over Sea of Clouds!)
 ##   - sword_graveyard    (280x280m Thái Cổ Kiếm Mộ: Undulating Battle Valleys + Central Arena!)
 ##   - cosmic_battlefield (640x640m Tinh Vực Vũ Trụ: 16 Shattered Continents + Starlight Bridges!)
+##   - celestial_realm / demon_realm (1320x1320m Thiên Giới & Ma Giới, delegated to RealmLayout)
 
 @export var seed_value: int = 8888
 @export var zone_id: String = "van_tieu_tien_canh"
@@ -24,6 +25,8 @@ var cosmic_islands: Array[Dictionary] = []
 var starlight_bridges: Array[Dictionary] = []
 
 var frontier := preload("res://world/frontier/atlas.gd").new()
+## Floating-continent layout while in Thiên Giới / Ma Giới (see world/continents).
+var realm: RealmLayout = null
 var _noise: FastNoiseLite
 
 func configure_for_zone(zdict: Dictionary) -> void:
@@ -32,6 +35,7 @@ func configure_for_zone(zdict: Dictionary) -> void:
 	half_extent = float(zdict.get("half_extent", 128.0))
 	cosmic_islands.clear()
 	starlight_bridges.clear()
+	realm = null
 	match biome:
 		"frontier":
 			water_level = frontier.SEA
@@ -61,6 +65,11 @@ func configure_for_zone(zdict: Dictionary) -> void:
 			water_level = -40.0
 			chunk_radius = 0
 			_init_cosmic_continents()
+		"celestial_realm", "demon_realm":
+			water_level = RealmLayout.VOID_Y
+			chunk_radius = 0
+			realm = RealmLayout.for_side(RealmZones.side_of(biome))
+			cosmic_islands = realm.rescue_points()
 
 func _init_cosmic_continents() -> void:
 	# 16 Monumental Shattered Continents & Cosmic Ruins spanning 320m+ diameter!
@@ -105,6 +114,8 @@ func get_bound_radius() -> float:
 func sample_height(wx: float, wz: float) -> float:
 	if biome == "frontier":
 		return frontier.height(wx, wz)
+	if realm != null:
+		return realm.height(wx, wz)
 	_ensure_noise()
 	match biome:
 		"bamboo_courtyard":
@@ -125,6 +136,8 @@ func sample_height(wx: float, wz: float) -> float:
 			return _sample_cloud_peaks(wx, wz)
 
 func sample_walkable_height(wx: float, wz: float) -> float:
+	if realm != null:
+		return realm.walkable(wx, wz)
 	var h := sample_height(wx, wz)
 	if biome == "cloud_peaks":
 		if Vector2(wx + 2.5, wz).length() <= 8.5:
@@ -154,6 +167,10 @@ func sample_walkable_height(wx: float, wz: float) -> float:
 				if Vector2(wx, wz).distance_to(closest) <= float(sb["half_w"]):
 					h = maxf(h, lerpf(a.y, b.y, t))
 	return h
+
+## Zones floating over a void, where fliers hover instead of following the ground.
+func has_void() -> bool:
+	return biome == "cosmic_battlefield" or realm != null
 
 func get_nearest_cosmic_island_pos(from_pos: Vector3) -> Vector3:
 	if cosmic_islands.is_empty():

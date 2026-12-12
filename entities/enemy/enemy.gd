@@ -144,7 +144,7 @@ func _sample_ground(wx: float, wz: float) -> float:
 	if world_spec == null:
 		return 0.0
 	var h := world_spec.sample_walkable_height(wx, wz)
-	if is_flying and world_spec.biome == "cosmic_battlefield" and h < -15.0:
+	if is_flying and world_spec.has_void() and h < -15.0:
 		return 1.5 # Hover freely across outer space between shattered islands!
 	return h
 
@@ -240,7 +240,7 @@ func _physics_process(delta: float) -> void:
 func _update_ground_ring() -> void:
 	if is_flying and ground_ring.visible:
 		var raw_h := world_spec.sample_walkable_height(global_position.x, global_position.z) if world_spec else 0.0
-		if world_spec != null and world_spec.biome == "cosmic_battlefield" and raw_h < -15.0:
+		if world_spec != null and world_spec.has_void() and raw_h < -15.0:
 			ground_ring.visible = false
 			return
 		ground_ring.global_position = Vector3(global_position.x, raw_h + 0.08, global_position.z)
