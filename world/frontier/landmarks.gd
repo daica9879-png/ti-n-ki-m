@@ -7,11 +7,6 @@ const NPC_NAMES := {
 	"npc_auctioneer":"Chủ các", "npc_blacksmith":"Luyện khí sư", "npc_banker":"Chưởng quỹ",
 	"npc_stable":"Ngự thú sư"
 }
-const PORTRAITS := {
-	"npc_master":"elder", "npc_merchant":"fruit_seller", "npc_alchemist":"healer",
-	"npc_auctioneer":"weaver", "npc_blacksmith":"smith", "npc_banker":"brocade_guard",
-	"npc_stable":"hunter"
-}
 const COPSE := {"snow":"#D1E8E9","ember":"#A64129","mist":"#39746A","bloom":"#ED99AD",
 	"jade":"#467E44","sand":"#C58733","gold":"#D99B34"}
 var _spec: WorldSpec
@@ -127,8 +122,8 @@ func _hub(root: Node3D,region: Dictionary) -> void:
 		_farm(root)
 	elif region.layout == "sect":
 		_piece(root,"incense",0,-10,1.63)
-		_piece(root,"monk",2,-11,1.85,-25)
-		_piece(root,"pilgrim",-2,-10.8,1.72,32)
+
+
 	_piece(root,"archer",4.6,-5.6,1.93,-24)
 	_piece(root,"brocade_guard",-4.6,-5.6,1.9,24)
 	_piece(root,"direction",4.1,1,2.25,-26)
@@ -136,7 +131,7 @@ func _hub(root: Node3D,region: Dictionary) -> void:
 	var npc := TownNpc3D.new()
 	npc.position = Vector3(-4,4,2)
 	root.add_child(npc)
-	npc.setup(region.id,NPC_NAMES[region.npc]+" "+region.short,"frontier",StringName(region.npc),_catalog,PORTRAITS[region.npc])
+	npc.setup(region.id,NPC_NAMES[region.npc]+" "+region.short,"frontier",StringName(region.npc),_catalog)
 
 # Normalized pieces use their longest dimension in metres, with a base pivot.
 func _piece(root: Node3D,id: String,x: float,z: float,span: float,yaw := 0.0,lift := 0.0) -> MeshInstance3D:
@@ -158,7 +153,7 @@ func _market(root: Node3D,side: int) -> void:
 	_piece(root,"basket",side*5.4,5,0.92,15)
 	_piece(root,"jar",side*5.5,6.95,0.95,42)
 	_piece(root,"chest",side*6.2,3.4,1.05,-side*38)
-	_piece(root,"porter" if side>0 else "weaver",side*4.35,6.4,1.8,-side*50)
+
 	_piece(root,"toro",side*5.4,10,1.42)
 	_piece(root,"banana",side*10,8,4.6,side*40,-0.15)
 	# Hang each light from the thatch, clear of the merchant's head.
@@ -179,7 +174,7 @@ func _farm(root: Node3D) -> void:
 	_piece(root,"palm",-18,22,7.2,0,-0.21)
 	_piece(root,"buffalo",-7,21,2.7,-65)
 	_piece(root,"horse",9,19,2.78,147)
-	_piece(root,"hunter",6.5,19,1.85,-95)
+
 	_piece(root,"goat",-10,17,1.35,-32)
 	_piece(root,"rooster",-6,14,0.72,-65)
 	_piece(root,"dog",5.25,15,1.05,92)
@@ -191,7 +186,7 @@ func _pond(root: Node3D) -> void:
 	_piece(root,"willow",18,-16,9.8,-20,-0.32)
 	_piece(root,"bamboo",45,-18,5.2,31,-0.3)
 	_piece(root,"moss_rock",23,-20,2.6,33,-0.42)
-	_piece(root,"fisher",31,-17,1.82,168)
+
 	_piece(root,"turtle",26.2,-19,1.1,-90)
 	_piece(root,"kingfisher",25.2,-18,0.51,86)
 	_piece(root,"frog",28.1,-19.3,0.69,10)
@@ -224,10 +219,8 @@ func _waystation(root: Node3D,region: Dictionary,rng: RandomNumberGenerator) -> 
 			_place(root,&"market_stall",-11,-9,0.9,55)
 		else:
 			_piece(root,"stilt_house",-14,-12,8.4,40,-0.36)
-		_piece(root,"woodcutter",-8,-8,1.8,25)
+
 		_piece(root,"dog",-7,-6,0.91,-70)
-	else:
-		_piece(root,"traveler",6,5,1.78,-40)
 
 # A single low-poly instanced stand fills the distance. The hero trees near
 # roads and buildings keep their full models and support GLB substitutions.

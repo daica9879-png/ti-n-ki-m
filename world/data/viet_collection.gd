@@ -5,8 +5,8 @@ const ROOT := "res://assets/models/dai_viet/"
 const PACKS := {
 	"highland":["brocade_guard"],
 	"ranger":["archer"],
-	"village":["elder","porter","healer","monk","pilgrim","smith"],
-	"market":["woodcutter","hunter","fisher","weaver","traveler","fruit_seller"],
+
+
 	"marsh":["river_wraith","jade_toad","night_snake","winged_fiend","cave_imp","frost_wolf"],
 	"grove":["boar","tree_spirit","willow_ghost","tiger","spider","cobra"],
 	"wilds":["carp","nine_tails","old_ent","green_serpent","ogre","rock_guard"],

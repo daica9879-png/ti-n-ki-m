@@ -40,7 +40,7 @@ func _run() -> void:
 				var mat := part.get_active_material(0) as StandardMaterial3D
 				check(mat != null and mat.albedo_texture != null and mat.normal_texture != null,"textures "+piece)
 			part.free()
-	check(all.size()==77 and Viet.PACKS.size()==15,"complete collection")
+	check(all.size()==65 and Viet.PACKS.size()==13,"complete collection")
 
 	var spawned := {}
 	for i in 16:
@@ -48,10 +48,11 @@ func _run() -> void:
 		await process_frame
 		var plaza: Node = stream.chunks[Atlas.cell_for(Atlas.center(i))]
 		check(plaza.find_child("Viet_archer",true,false)!=null,"guard "+str(i))
+		check(plaza.find_child("NpcModel3D",true,false)!=null,"interactive NPC "+str(i))
 		if i == 10:
 			check(stream.find_child("Viet_lotus",true,false)!=null,"lotus pond")
 		if i == 9:
-			check(plaza.find_child("Viet_stall",true,false)!=null and plaza.find_child("Viet_elder",true,false)!=null,"market and NPC")
+			check(plaza.find_child("Viet_stall",true,false)!=null,"market")
 		# Visit both the nearest patrol and the vein so every skin is equipped
 		# on a live combat actor, including the region's leader.
 		for destination in [Atlas.spawn(i),Atlas.center(i)+Atlas.BOSS_OFFSET]:
