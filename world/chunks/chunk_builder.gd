@@ -12,10 +12,18 @@ const NRM_CLIFF := preload("res://assets/textures/tex_xianxia_cliff_normal.png")
 const TEX_JADE_ALTAR := preload("res://assets/textures/tex_jade_altar.png")
 
 static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog, lod_dist: int = 0) -> Node3D:
-	var chunk_root := Node3D.new()
-	chunk_root.name = "CloudPeakChunk_%d_%d" % [cx, cz]
-	var size_m := spec.chunk_size_m
 	var divs := spec.chunk_subdivisions if lod_dist == 0 else 20
+	var chunk_root := terrain(cx,cz,spec,spec.chunk_size_m,divs,ground_material(spec))
+	if cx == 0 and cz == 0:
+		_build_cloud_sanctuary_core(chunk_root, spec, catalog)
+	else:
+		_spawn_outer_peak_props(chunk_root, cx, cz, spec, catalog)
+
+	return chunk_root
+
+static func terrain(cx: int, cz: int, spec: WorldSpec, size_m: float, divs: int, material: ShaderMaterial) -> Node3D:
+	var chunk_root := Node3D.new()
+	chunk_root.name = "Terrain_%d_%d" % [cx, cz]
 	var step := size_m / float(divs)
 	var center_wx := float(cx) * size_m
 	var center_wz := float(cz) * size_m
@@ -51,15 +59,15 @@ static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog
 			verts[idx] = Vector3(lx, h, lz)
 			uvs[idx] = Vector2(float(gx) / float(divs), float(gz) / float(divs))
 
-			var hx0 := spec.sample_height(wx - step, wz)
-			var hx1 := spec.sample_height(wx + step, wz)
-			var hz0 := spec.sample_height(wx, wz - step)
-			var hz1 := spec.sample_height(wx, wz + step)
+			var hx0 := height_samples[idx-1] if gx>0 else spec.sample_height(wx - step, wz)
+			var hx1 := height_samples[idx+1] if gx<divs else spec.sample_height(wx + step, wz)
+			var hz0 := height_samples[idx-rows] if gz>0 else spec.sample_height(wx, wz - step)
+			var hz1 := height_samples[idx+rows] if gz<divs else spec.sample_height(wx, wz + step)
 			norms[idx] = Vector3(hx0 - hx1, 2.0 * step, hz0 - hz1).normalized()
 
 			var trail_w := spec.sample_path_weight(wx, wz)
 			var lush_w := clampf((h - 1.0) * 0.35, 0.0, 1.0)
-			cols[idx] = Color(trail_w, 0.0, lush_w, 1.0)
+			cols[idx] = spec.frontier.pigment(Vector2(wx,wz),trail_w) if spec.biome == "frontier" else Color(trail_w, 0.0, lush_w, 1.0)
 
 	var indices := PackedInt32Array()
 	indices.resize(divs * divs * 6)
@@ -96,21 +104,13 @@ static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog
 
 	var terrain_mesh := ArrayMesh.new()
 	terrain_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var t_mat := ShaderMaterial.new()
-	t_mat.shader = TERRAIN_SHADER
-	t_mat.set_shader_parameter("water_level", spec.water_level)
-	t_mat.set_shader_parameter("ground_albedo", TEX_GROUND)
-	t_mat.set_shader_parameter("ground_normal", NRM_GROUND)
-	t_mat.set_shader_parameter("cliff_albedo", TEX_CLIFF)
-	t_mat.set_shader_parameter("cliff_normal", NRM_CLIFF)
-	t_mat.set_shader_parameter("normal_strength", 0.92)
-	Events.surface_created.emit(t_mat, spec.half_extent)
-	terrain_mesh.surface_set_material(0, t_mat)
+	terrain_mesh.surface_set_material(0, material)
 
 	var mesh_inst := MeshInstance3D.new()
 	mesh_inst.name = "JadeCliffMesh"
 	mesh_inst.mesh = terrain_mesh
 	chunk_root.add_child(mesh_inst)
+	chunk_root.set_meta("min_height",terrain_mesh.get_aabb().position.y)
 
 	var terrain_body := StaticBody3D.new()
 	terrain_body.collision_layer = 1
@@ -120,18 +120,32 @@ static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog
 	var h_shape := HeightMapShape3D.new()
 	h_shape.map_width = rows
 	h_shape.map_depth = rows
+	# HeightMapShape3D expects uniform scale on both Jolt and Godot Physics.
+	for i in height_samples.size():
+		height_samples[i] /= step
 	h_shape.map_data = height_samples
 	var cs := CollisionShape3D.new()
 	cs.shape = h_shape
-	cs.scale = Vector3(step, 1.0, step)
+	cs.scale = Vector3.ONE * step
 	terrain_body.add_child(cs)
 
-	if cx == 0 and cz == 0:
-		_build_cloud_sanctuary_core(chunk_root, spec, catalog)
-	else:
-		_spawn_outer_peak_props(chunk_root, cx, cz, spec, catalog)
-
 	return chunk_root
+
+static func ground_material(spec: WorldSpec) -> ShaderMaterial:
+	var t_mat := ShaderMaterial.new()
+	t_mat.shader = TERRAIN_SHADER
+	t_mat.set_shader_parameter("water_level", spec.water_level)
+	t_mat.set_shader_parameter("ground_albedo", TEX_GROUND)
+	t_mat.set_shader_parameter("ground_normal", NRM_GROUND)
+	t_mat.set_shader_parameter("cliff_albedo", TEX_CLIFF)
+	t_mat.set_shader_parameter("cliff_normal", NRM_CLIFF)
+	t_mat.set_shader_parameter("normal_strength", 0.92)
+	if spec.biome == "frontier":
+		t_mat.set_shader_parameter("frontier",true)
+		t_mat.set_shader_parameter("use_path_albedo",1.0)
+		t_mat.set_shader_parameter("path_albedo",preload("res://assets/textures/tex_courtyard_stone.png"))
+	Events.surface_created.emit(t_mat, spec.half_extent)
+	return t_mat
 
 static func _build_cloud_sanctuary_core(chunk_root: Node3D, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	var lm := Node3D.new()

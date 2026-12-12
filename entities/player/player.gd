@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Relic := preload("res://vfx/relic_aura.gd")
 const FX := preload("res://vfx/spell_volume.gd")
 
 
@@ -98,10 +99,12 @@ func rebuild_hero_visual() -> void:
 	# PRIORITY 2: High-Poly 24-Bone ti-n-ki-m Sect Rig (12k–16k tris, 9 embedded animations!)
 	# PRIORITY 3: Classic Procedural Cultivator Rig
 	var used_aaa_or_24bone := false
+	var custom_hero := false
 	if AssetDropRegistry.has_drop(&"player"):
 		_model_root = AssetDropRegistry.try_spawn_drop(&"player", 1.0)
 		used_aaa_or_24bone = (_model_root != null)
-	elif GameState.use_highpoly_24bone_rig and GameState.builder != null:
+		custom_hero = used_aaa_or_24bone
+	if not used_aaa_or_24bone and GameState.use_highpoly_24bone_rig and GameState.builder != null:
 		var slot := ModelCatalog.sect_rig_slot(GameState.builder.sect_id)
 		var ps := catalog.resolve_scene(slot)
 		if ps != null:
@@ -116,6 +119,7 @@ func rebuild_hero_visual() -> void:
 		rig_adapter.name = "AAARigAdapter"
 		add_child(rig_adapter)
 		rig_adapter.bind_model(_model_root)
+		Relic.bind_hero(_model_root,rig_adapter,GameState.builder.sect_id,not custom_hero)
 	else:
 		_model_root = catalog.spawn_normalized(&"player", 1.0)
 		_model_root.name = "Hero3DRig"
@@ -342,6 +346,7 @@ func _physics_process(delta: float) -> void:
 		if ribbon_trail:
 			var sc: Color = ElementalResonance.ELEMENT_COLORS[GameState.aerial_element if is_aerial() else GameState.ground_element] as Color
 			ribbon_trail.pulse_swing(sc, 0.38, 0.36)
+		Events.weapon_swing.emit()
 		AudioSynth.play_sfx("slash")
 		if is_aerial():
 			_perform_aerial_attack()
@@ -360,7 +365,9 @@ func _perform_spatial_rift_step(dir_xz: Vector3, stats: StatSheet) -> void:
 	var entry_pos := global_position
 	var limit := _get_world_bound_radius()
 	var dest_xz := Vector2(entry_pos.x + dir_xz.x * stats.blink_range, entry_pos.z + dir_xz.z * stats.blink_range)
-	if dest_xz.length() > limit:
+	if world_spec and world_spec.biome == "frontier":
+		dest_xz = dest_xz.clamp(-Vector2.ONE*limit,Vector2.ONE*limit)
+	elif dest_xz.length() > limit:
 		dest_xz = dest_xz.normalized() * limit
 	var dest_y := maxf(sample_ground_y(dest_xz.x, dest_xz.y) + AERIAL_CLEARANCE, entry_pos.y)
 	var exit_pos := Vector3(dest_xz.x, dest_y, dest_xz.y)
@@ -425,6 +432,10 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 	var spd_gnd := (stats.speed_ground if stats else 7.2) * (1.45 if is_mounted else 1.0)
 	var spd_air := (stats.speed_air if stats else 10.5) * (1.35 if _zone_cosmic_flight else 1.0)
 	var drain := 0.0 if _zone_cosmic_flight else (stats.flight_drain if stats else 10.0)
+	var cruising: bool = world_spec != null and world_spec.biome=="frontier" and not Events.menu_active and Input.is_key_pressed(KEY_CTRL)
+	if cruising:
+		spd_air = maxf(spd_air,54.0)
+		drain = 0.0
 
 	if is_aerial():
 		if drain > 0.001:
@@ -442,8 +453,11 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 		var gnd_y := sample_ground_y(global_position.x, global_position.z)
 		# Over empty outer-space void between asteroid islands, maintain heroic celestial cruise altitude!
 		var base_alt := maxf(gnd_y, 1.8) if (_zone_cosmic_flight and gnd_y < -15.0) else gnd_y
-		var desired_y := base_alt + AERIAL_CLEARANCE + sin(_hover_bob_t) * 0.16
-		var vy := clampf((desired_y - global_position.y) * 7.5, -14.0, 14.0)
+		if cruising:
+			var ahead := global_position + move_dir*22.0
+			base_alt = maxf(base_alt,sample_ground_y(ahead.x,ahead.z))
+		var desired_y := base_alt + (24.0 if cruising else AERIAL_CLEARANCE) + sin(_hover_bob_t) * 0.16
+		var vy := clampf((desired_y - global_position.y) * 7.5, -23.0 if cruising else -14.0, 55.0 if cruising else 14.0)
 		velocity = Vector3(horiz.x, vy, horiz.z)
 		move_and_slide()
 	else:
@@ -459,6 +473,12 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 		else:
 			velocity.y = 0.0
 		move_and_slide()
+
+	if world_spec and world_spec.biome == "frontier":
+		var ground := sample_ground_y(global_position.x,global_position.z)
+		if global_position.y < ground-0.6:
+			global_position.y = ground+0.1
+			velocity.y = maxf(0,velocity.y)
 
 	# Outer-Space Void Safety Rescue: Spatial Rift warps player cleanly back onto nearest asteroid!
 	if _zone_cosmic_flight and global_position.y < -14.0 and world_spec != null:
@@ -616,5 +636,10 @@ func take_damage(raw_amount: float) -> void:
 	if GameState.current_hp <= 0.0:
 		GameState.rebuild_player_stats(true)
 		_descend_to_ground(false)
-		global_position = Vector3(0.0, sample_ground_y(0.0, 2.0) + 0.2, 2.0)
+		var home := Vector2(0,2)
+		if world_spec and world_spec.biome == "frontier":
+			var region: int = world_spec.frontier.region_at(Vector2(global_position.x,global_position.z))
+			home = world_spec.frontier.spawn(region)
+		global_position = Vector3(home.x,sample_ground_y(home.x,home.y)+0.25,home.y)
+		velocity = Vector3.ZERO
 		Events.notification_pushed.emit("Trọng thương! Hồi sinh tại Linh Đài.")

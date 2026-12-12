@@ -22,6 +22,9 @@ var current_subregion: String = ""
 var _shrines_root: Node3D = null
 var _enemies_root: Node3D = null
 var _tick_accum: float = 0.0
+var _frontier := false
+var _respawning: Array[Dictionary] = []
+var _cleared_until := {}
 
 func setup(p_spec: WorldSpec, p_catalog: ModelCatalog, p_player: Node3D) -> void:
 	world_spec = p_spec
@@ -37,6 +40,7 @@ func setup(p_spec: WorldSpec, p_catalog: ModelCatalog, p_player: Node3D) -> void
 		add_child(_enemies_root)
 
 func clear_zone() -> void:
+	_respawning.clear()
 	camps.clear()
 	pois.clear()
 	current_subregion = ""
@@ -49,6 +53,7 @@ func clear_zone() -> void:
 
 func configure_zone(zdict: Dictionary) -> void:
 	clear_zone()
+	_frontier = zdict.get("biome") == "frontier"
 	for p in zdict.get("pois", []):
 		if p is Dictionary:
 			pois.append(p)
@@ -65,22 +70,26 @@ func configure_zone(zdict: Dictionary) -> void:
 
 		var has_vein := bool(c_raw.get("vein", false))
 		var shrine_node: Node3D = null
-		if has_vein and catalog != null:
+		if has_vein and catalog != null and not _frontier:
 			shrine_node = _spawn_spirit_vein_shrine(Vector3(cx, cy, cz), String(c_raw.get("name", "Linh Mạch")))
 
+		var id := String(c_raw.get("id","camp"))
+		var remaining := maxf(0.0,(float(_cleared_until.get(id,0))-Time.get_ticks_msec())/1000.0)
 		camps.append({
-			"id": String(c_raw.get("id", "camp")),
+			"id": id,
 			"name": String(c_raw.get("name", "Ổ Quái")),
 			"pos": Vector3(cx, cy, cz),
 			"roles": c_raw.get("roles", ["yeu_binh", "yeu_binh"]),
 			"respawn_dur": float(c_raw.get("respawn", 40.0)),
-			"respawn_timer": 0.0,
-			"cleared": false,
+			"respawn_timer": remaining,
+			"cleared": remaining > 0.0,
 			"active": false,
 			"vein": has_vein,
 			"shrine": shrine_node,
 			"members": [],
 		})
+		if remaining>0.0:
+			_respawning.append(camps.back())
 
 	# Immediately populate camps inside starting radius so the world is alive on frame 1!
 	_update_spatial_camps(0.0)
@@ -115,11 +124,13 @@ func _spawn_spirit_vein_shrine(pos: Vector3, camp_name: String) -> Node3D:
 func _process(delta: float) -> void:
 	if camps.is_empty():
 		return
-	for c in camps:
-		if bool(c["cleared"]):
-			c["respawn_timer"] = maxf(0.0, float(c["respawn_timer"]) - delta)
-			if float(c["respawn_timer"]) <= 0.0:
-				c["cleared"] = false
+	for i in range(_respawning.size()-1,-1,-1):
+		var camp := _respawning[i]
+		camp.respawn_timer = maxf(0.0,float(camp.respawn_timer)-delta)
+		if camp.respawn_timer <= 0.0:
+			camp.cleared = false
+			_cleared_until.erase(camp.id)
+			_respawning.remove_at(i)
 
 	_tick_accum += delta
 	if _tick_accum >= 0.45:
@@ -136,6 +147,16 @@ func _update_spatial_camps(_delta: float) -> void:
 	for c in camps:
 		var cpos: Vector3 = c["pos"] as Vector3
 		var dist := Vector2(ppos.x - cpos.x, ppos.z - cpos.z).length()
+
+		if _frontier:
+			if c.vein:
+				if dist <= SLEEP_RADIUS and not is_instance_valid(c.shrine):
+					c.shrine = _spawn_spirit_vein_shrine(cpos,c.name)
+				elif dist > SLEEP_RADIUS and is_instance_valid(c.shrine):
+					c.shrine.queue_free()
+					c.shrine = null
+			if dist > SLEEP_RADIUS and not c.active:
+				continue
 
 		# Clean dead references
 		var alive: Array = []
@@ -182,6 +203,8 @@ func _activate_camp(c: Dictionary) -> void:
 		enemy.enemy_defeated.connect(_on_camp_enemy_defeated)
 		spawned.append(enemy)
 
+	if _frontier and c.vein:
+		Events.notification_pushed.emit("Tranh đoạt linh mạch "+str(c.name)+"   ·   Hạ thủ lĩnh và hộ vệ")
 	c["members"] = spawned
 	c["active"] = true
 
@@ -198,6 +221,9 @@ func _on_camp_enemy_defeated(enemy: Node, cid: String) -> void:
 			c["active"] = false
 			c["cleared"] = true
 			c["respawn_timer"] = float(c["respawn_dur"])
+			_respawning.append(c)
+			if _frontier:
+				_cleared_until[cid] = Time.get_ticks_msec()+int(float(c.respawn_dur)*1000)
 			if bool(c["vein"]):
 				# Spirit Vein Captured Reward!
 				GameState.add_qi(180.0)

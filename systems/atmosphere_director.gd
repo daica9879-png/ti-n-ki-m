@@ -52,7 +52,12 @@ func setup(p_env: WorldEnvironment, p_sun: DirectionalLight3D, p_player: Node3D)
 	_sun = p_sun
 	_player = p_player
 	_build_weather_nodes()
+	Events.province_entered.connect(_province)
 	Events.sky_gust.connect(_open_clouds)
+
+func _province(_index: int, region: Dictionary) -> void:
+	weather_idx = {"snow":3,"bloom":4,"mist":1}.get(region.climate,0)
+	apply_atmosphere()
 
 func on_zone_loaded(zdict: Dictionary) -> void:
 	current_biome = String(zdict.get("biome", "bamboo_courtyard"))

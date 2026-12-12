@@ -9,10 +9,21 @@ const DROP_BASE := "res://assets/aaa_drops/"
 
 ## Maps ModelCatalog slots -> {path: relative .glb under aaa_drops, target_h: float meters, fit_axis: "y"|"max"}
 const DROP_MAP := {
+	&"frontier_crystal": {"file":"frontier/crystal.glb","target_h":3.0,"axis":"y"},
+	&"npc_blacksmith": {"file":"npcs/npc_blacksmith.glb","target_h":1.88,"axis":"y"},
+	&"npc_alchemist": {"file":"npcs/npc_alchemist.glb","target_h":1.78,"axis":"y"},
+	&"npc_auctioneer": {"file":"npcs/npc_auctioneer.glb","target_h":1.78,"axis":"y"},
+	&"npc_banker": {"file":"npcs/npc_banker.glb","target_h":1.78,"axis":"y"},
+	&"npc_stable": {"file":"npcs/npc_stable.glb","target_h":1.85,"axis":"y"},
+	&"npc_merchant": {"file":"npcs/npc_merchant.glb","target_h":1.78,"axis":"y"},
 	# P0 Core Characters, Weapons, Architecture & Flora
 	&"player": {"file": "chars/hero_male_sword.glb", "target_h": 1.82, "axis": "y"},
 	&"player_female": {"file": "chars/hero_female_immortal.glb", "target_h": 1.72, "axis": "y"},
-	&"sword_thanh_lien": {"file": "weapons/flying_sword_legend.glb", "target_h": 1.65, "axis": "max"},
+	&"sword_thanh_lien": {"file":"weapons/flying_sword_legend.glb","target_h":2.2,"axis":"max"},
+	&"sword_xich_viem": {"file":"weapons/sword_xich_viem.glb","target_h":2.2,"axis":"max"},
+	&"sword_u_minh": {"file":"weapons/sword_u_minh.glb","target_h":2.2,"axis":"max"},
+	&"sword_van_moc": {"file":"weapons/sword_van_moc.glb","target_h":2.2,"axis":"max"},
+	&"sword_thien_loi": {"file":"weapons/sword_thien_loi.glb","target_h":2.2,"axis":"max"},
 	&"son_mon_co_lau": {"file": "arch/son_mon_gate.glb", "target_h": 12.5, "axis": "y"},
 	&"ancient_house": {"file": "arch/courtyard_hall.glb", "target_h": 8.5, "axis": "y"},
 	&"town_shop": {"file": "arch/town_shop_house.glb", "target_h": 7.5, "axis": "y"},
@@ -48,28 +59,60 @@ const DROP_MAP := {
 
 static var _runtime_gltf_cache: Dictionary = {} # res_path -> PackedScene or Node3D template
 static var _active_overrides: Array[String] = []
+static var _invalid := {}
+static var _selection: Dictionary = {}
+static var _landmarks: Array[String] = []
 
-static func clear_cache() -> void:
+static func setup_selection(selection: Dictionary, regions: Array) -> void:
+	_selection = selection
+	_landmarks.clear()
+	for r in regions:
+		_landmarks.append("frontier/" + str(r.landmark.file))
+	clear_cache()
+
+static func targets() -> Array[String]:
+	var paths: Array[String] = []
+	for cfg in DROP_MAP.values():
+		if cfg.file not in paths:
+			paths.append(cfg.file)
+	paths.append_array(_landmarks)
+	return paths
+
+static func _path(file: String) -> String:
+	var external := str(_selection.get(file,""))
+	if external.is_absolute_path() and external.get_extension().to_lower()=="glb" and FileAccess.file_exists(external):
+		return external
+	return DROP_BASE + file
+
+static func _exists(path: String) -> bool:
+	return FileAccess.file_exists(path) or (path.begins_with("res://") and ResourceLoader.exists(path))
+
+static func release_cache() -> void:
 	for v in _runtime_gltf_cache.values():
 		if v is Node and is_instance_valid(v):
 			(v as Node).free()
 	_runtime_gltf_cache.clear()
+	_invalid.clear()
+
+static func clear_cache() -> void:
+	release_cache()
 	scan_available_drops()
 
 static func scan_available_drops() -> Array[String]:
 	_active_overrides.clear()
 	for slot in DROP_MAP.keys():
 		var cfg: Dictionary = DROP_MAP[slot]
-		var full_res := DROP_BASE + String(cfg["file"])
-		if FileAccess.file_exists(full_res) or ResourceLoader.exists(full_res):
+		if _exists(_path(cfg.file)):
 			_active_overrides.append(String(slot))
+	for landmark in _landmarks:
+		if _exists(_path(landmark)):
+			_active_overrides.append(landmark)
 	return _active_overrides
 
 static func has_drop(slot: StringName) -> bool:
 	if not DROP_MAP.has(slot):
 		return false
-	var full_res := DROP_BASE + String(DROP_MAP[slot]["file"])
-	return FileAccess.file_exists(full_res) or ResourceLoader.exists(full_res)
+	return _exists(_path(DROP_MAP[slot].file))
 
 static func get_active_drop_count() -> int:
 	return _active_overrides.size()
@@ -79,18 +122,7 @@ static func try_spawn_drop(slot: StringName, scale_mul: float = 1.0) -> Node3D:
 	if not has_drop(slot):
 		return null
 	var cfg: Dictionary = DROP_MAP[slot]
-	var res_path := DROP_BASE + String(cfg["file"])
-	var raw_node: Node3D = null
-
-	if ResourceLoader.exists(res_path):
-		var res := ResourceLoader.load(res_path)
-		if res is PackedScene:
-			raw_node = (res as PackedScene).instantiate() as Node3D
-
-	# Live unimported GLB runtime loader (user dropped .glb in Explorer & hit [O]!)
-	if raw_node == null and FileAccess.file_exists(res_path):
-		raw_node = _load_unimported_glb(res_path)
-
+	var raw_node := _read_glb(_path(cfg.file))
 	if raw_node == null:
 		return null
 
@@ -102,21 +134,77 @@ static func try_spawn_drop(slot: StringName, scale_mul: float = 1.0) -> Node3D:
 		holder.scale = Vector3.ONE * scale_mul
 	return holder
 
+static func bounds_of(model: Node3D) -> AABB:
+	return _compute_merged_aabb(model,Transform3D.IDENTITY)
+
+static func weapon(slot: StringName) -> Node3D:
+	var model := try_spawn_drop(slot)
+	if model == null:
+		return null
+	# The source can have its longest axis along positive X, Y or Z.
+	var bounds := bounds_of(model)
+	if bounds.size.length_squared() < 0.0001:
+		model.free()
+		return null
+	match bounds.size.max_axis_index():
+		Vector3.AXIS_X: model.rotation.z = PI*0.5
+		Vector3.AXIS_Z: model.rotation.x = -PI*0.5
+	bounds = bounds_of(model)
+	var grip := Node3D.new()
+	grip.name = "Relic_" + String(slot)
+	model.position -= Vector3(bounds.get_center().x,bounds.position.y+0.54,bounds.get_center().z)
+	grip.add_child(model)
+	return grip
+
+## Per-province landmark. Prefer the actual file on disk for editor hot reload,
+## even if an older imported scene of the same name still exists.
+static func frontier_landmark(entry: Dictionary) -> Node3D:
+	var file := str(entry.get("file",""))
+	if file != file.get_file() or file.get_extension().to_lower() != "glb":
+		return null
+	var model := _read_glb(_path("frontier/" + file))
+	if not model:
+		return null
+	var root := Node3D.new()
+	root.name = "Landmark_" + file.get_basename()
+	root.add_child(model)
+	_normalize_to_spec(model,clampf(float(entry.height),0.5,120.0),"y")
+	return root
+
+static func _read_glb(path: String) -> Node3D:
+	if not path.begins_with("res://") or (OS.has_feature("editor") and FileAccess.file_exists(path)):
+		return _load_unimported_glb(path)
+	if ResourceLoader.exists(path):
+		var scene := ResourceLoader.load(path) as PackedScene
+		if scene:
+			return scene.instantiate() as Node3D
+	return _load_unimported_glb(path) if FileAccess.file_exists(path) else null
+
 static func _load_unimported_glb(res_path: String) -> Node3D:
+	if _invalid.has(res_path):
+		return null
 	if _runtime_gltf_cache.has(res_path):
 		var tmpl: Node = _runtime_gltf_cache[res_path] as Node
 		if tmpl != null and is_instance_valid(tmpl):
 			return tmpl.duplicate() as Node3D
-	var abs_path := ProjectSettings.globalize_path(res_path)
+	var abs_path := ProjectSettings.globalize_path(res_path) if res_path.begins_with("res://") else res_path
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	var err := doc.append_from_file(abs_path, state)
 	if err != OK:
+		_invalid[res_path] = true
 		push_warning("AssetDropRegistry: Failed GLTFDocument load for %s (err=%d)" % [res_path, err])
 		return null
 	var gen := doc.generate_scene(state) as Node3D
-	if gen == null:
+	if gen == null or bounds_of(gen).size.length_squared() < 0.00001:
+		if gen:
+			gen.free()
+		_invalid[res_path] = true
 		return null
+	# Art drops should never switch the game camera or import a studio lighting rig.
+	for child in gen.find_children("*","Camera3D",true,false) + gen.find_children("*","Light3D",true,false):
+		if is_instance_valid(child):
+			child.free()
 	_runtime_gltf_cache[res_path] = gen
 	return gen.duplicate() as Node3D
 
@@ -133,7 +221,7 @@ static func _normalize_to_spec(model: Node3D, target_size: float, axis: String) 
 	var center_x := (bounds.position.x + bounds.size.x * 0.5) * sf
 	var center_z := (bounds.position.z + bounds.size.z * 0.5) * sf
 	var min_y := bounds.position.y * sf
-	model.position = Vector3(-center_x, -min_y, -center_z)
+	model.position = model.position*sf - Vector3(center_x,min_y,center_z)
 
 static func _compute_merged_aabb(node: Node, parent_xf: Transform3D) -> AABB:
 	var xf := parent_xf

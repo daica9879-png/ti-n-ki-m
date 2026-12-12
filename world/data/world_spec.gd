@@ -23,6 +23,7 @@ var cosmic_islands: Array[Dictionary] = []
 ## Starlight bridges connecting cosmic islands: Array of {a: Vector3, b: Vector3, half_w: float}
 var starlight_bridges: Array[Dictionary] = []
 
+var frontier := preload("res://world/frontier/atlas.gd").new()
 var _noise: FastNoiseLite
 
 func configure_for_zone(zdict: Dictionary) -> void:
@@ -32,6 +33,9 @@ func configure_for_zone(zdict: Dictionary) -> void:
 	cosmic_islands.clear()
 	starlight_bridges.clear()
 	match biome:
+		"frontier":
+			water_level = frontier.SEA
+			chunk_radius = 3
 		"bamboo_courtyard":
 			water_level = -0.35
 			chunk_radius = 0
@@ -99,6 +103,8 @@ func get_bound_radius() -> float:
 	return maxf(24.0, half_extent - 4.0)
 
 func sample_height(wx: float, wz: float) -> float:
+	if biome == "frontier":
+		return frontier.height(wx, wz)
 	_ensure_noise()
 	match biome:
 		"bamboo_courtyard":
@@ -316,6 +322,8 @@ func _sample_cloud_peaks(wx: float, wz: float) -> float:
 	return h
 
 func sample_path_weight(wx: float, wz: float) -> float:
+	if biome == "frontier":
+		return frontier.path_weight(wx, wz)
 	match biome:
 		"bamboo_courtyard":
 			var yard := (1.0 - smoothstep(7.5, 9.8, absf(wx))) * (1.0 - smoothstep(8.0, 10.8, absf(wz + 1.0)))

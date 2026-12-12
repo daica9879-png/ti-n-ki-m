@@ -66,6 +66,7 @@ func setup(cfg: Dictionary, catalog: ModelCatalog) -> void:
 
 	# Floating 3D Destination Signpost above the gate
 	_label_3d = Label3D.new()
+	_label_3d.visibility_range_end = 66.0
 	var realm_hint := ""
 	if min_realm >= 4:
 		realm_hint = "\n★ Đề Xuất: Thông Huyền / Vấn Đạo · [G] Vào ★"

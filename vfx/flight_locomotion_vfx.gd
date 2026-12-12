@@ -10,7 +10,6 @@ const FX := preload("res://vfx/spell_volume.gd")
 
 var _underfoot_sword: Node3D = null
 var _sword_mesh_holder: Node3D = null
-var _sword_glow_light: OmniLight3D = null
 var _wind_trail: GPUParticles3D = null
 var _dao_halo: MeshInstance3D = null
 var _current_sword_slot: StringName = &""
@@ -23,7 +22,7 @@ func _ready() -> void:
 
 func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:
 	var sid := String(sect_dict.get("id", "thai_thanh_kiem_cac"))
-	_swap_underfoot_sword_model(ModelCatalog.weapon_slot_for_sect(sid), sect_dict)
+	_swap_underfoot_sword_model(ModelCatalog.weapon_slot_for_sect(sid))
 
 func _build_underfoot_flying_sword() -> void:
 	_underfoot_sword = Node3D.new()
@@ -33,37 +32,24 @@ func _build_underfoot_flying_sword() -> void:
 	_sword_mesh_holder = Node3D.new()
 	_underfoot_sword.add_child(_sword_mesh_holder)
 
-	_sword_glow_light = OmniLight3D.new()
-	_sword_glow_light.light_color = Color(0.38, 0.96, 1.0)
-	_sword_glow_light.light_energy = 1.9
-	_sword_glow_light.omni_range = 5.0
-	_underfoot_sword.add_child(_sword_glow_light)
-
-	_swap_underfoot_sword_model(&"sword_thanh_lien", {})
+	reload_weapon()
 	_underfoot_sword.visible = false
 
-func _swap_underfoot_sword_model(slot: StringName, sect_dict: Dictionary) -> void:
+func reload_weapon() -> void:
+	_current_sword_slot = &""
+	_swap_underfoot_sword_model(ModelCatalog.weapon_slot_for_sect(GameState.builder.sect_id))
+
+func _swap_underfoot_sword_model(slot: StringName) -> void:
 	if _sword_mesh_holder == null or slot == _current_sword_slot:
 		return
 	_current_sword_slot = slot
-	for c in _sword_mesh_holder.get_children():
-		c.queue_free()
-
-	var path := String(ModelCatalog.SLOT_PATHS.get(slot, "res://assets/models/xianxia/sword_thanh_lien.glb"))
-	if ResourceLoader.exists(path):
-		var ps := ResourceLoader.load(path) as PackedScene
-		if ps:
-			var inst := ps.instantiate() as Node3D
-			# Sculpted sword is along +Y (handle at -0.5, tip at +1.7); lay flat forward along +Z beneath boots!
-			inst.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-			inst.position = Vector3(0.0, -0.05, -0.68)
-			inst.scale = Vector3(1.55, 1.65, 1.55)
-			_sword_mesh_holder.add_child(inst)
-
-	if _sword_glow_light and not sect_dict.is_empty():
-		var ac: Variant = sect_dict.get("outfit", {}).get("aura_col", [0.38, 0.96, 1.0])
-		if ac is Array and ac.size() >= 3:
-			_sword_glow_light.light_color = Color(float(ac[0]), float(ac[1]), float(ac[2]))
+	for child in _sword_mesh_holder.get_children():
+		child.queue_free()
+	var inst := preload("res://vfx/relic_aura.gd").sword(slot)
+	inst.rotation_degrees = Vector3(90.0,0.0,0.0)
+	inst.position = Vector3(0.0,-0.05,-0.68)
+	inst.scale = Vector3(1.55,1.65,1.55)
+	_sword_mesh_holder.add_child(inst)
 
 func _build_wind_ribbon_trail() -> void:
 	_wind_trail = GPUParticles3D.new()

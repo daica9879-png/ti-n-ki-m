@@ -48,6 +48,10 @@ void fragment() {
 	ALBEDO = col * (OUTPUT_IS_SRGB ? 0.73 : 0.94);
 	ROUGHNESS = 0.89;
 	EMISSION = col*vec3(0.045,0.085,0.15) + vec3(0.18,0.15,0.08)*rim;
+	if (steel) {
+		float glint = pow(max(0.0,cos(dot(local,vec3(2.2,3.1,4.0))-TIME*4.2)),12.0);
+		EMISSION += vec3(0.045,0.47,0.74)*(0.37+glint) + vec3(0.65,0.49,0.24)*rim;
+	}
 	if (trim || steel) { EMISSION += col * (0.18 + rim*0.19); }
 }
 

@@ -15,6 +15,16 @@ func setup(spec: WorldSpec, player: Node3D) -> void:
 	_material.shader = GRASS
 	_tuft = _make_tuft()
 	Events.zone_changed.connect(_on_zone)
+	Events.province_entered.connect(_province)
+
+func _province(_i: int, province: Dictionary) -> void:
+	var palette: Array = {
+		"snow":["#3A5269","#D6F2FE"], "sand":["#814C24","#F0C66C"],
+		"ember":["#522938","#DE6734"], "gold":["#4C551E","#DEC653"],
+		"mist":["#1D4557","#88CBB2"]
+	}.get(province.get("climate",""),["#184426","#7EC242"])
+	_material.set_shader_parameter("root_tint",Color(palette[0]))
+	_material.set_shader_parameter("tip_tint",Color(palette[1]))
 
 func _make_tuft() -> ArrayMesh:
 	var st := SurfaceTool.new()
@@ -32,12 +42,13 @@ func _make_tuft() -> ArrayMesh:
 	return st.commit()
 
 func _on_zone(_id: String, zone: Dictionary) -> void:
+	_province(-1,{})
 	for tile in _tiles.values():
 		tile.queue_free()
 	_tiles.clear()
 	_center = Vector2i(9999,9999)
 	Events.surface_created.emit(_material, _spec.half_extent)
-	set_process(zone.biome in ["bamboo_courtyard", "bamboo_town", "cloud_peaks", "ancient_ruins"])
+	set_process(zone.biome in ["bamboo_courtyard", "bamboo_town", "cloud_peaks", "ancient_ruins", "frontier"])
 
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_player) or not _spec:

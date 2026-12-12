@@ -1,7 +1,9 @@
 uniform sampler2D tState : filter_linear, repeat_disable;
+global uniform vec2 surface_origin;
 uniform float state_extent = 64.0;
 
 vec4 surface_state(vec2 p) {
+	p -= surface_origin;
 	vec2 at = p / (2.0 * state_extent) + 0.5;
 	return textureLod(tState, at, 0.0) * step(max(abs(p.x), abs(p.y)), state_extent);
 }

@@ -32,7 +32,8 @@ func _ready() -> void:
 	Kit.button(page,"Khiêu chiến tầng tiếp theo",Rect2(575,200,455,45),_challenge)
 	Kit.button(page,"Gọi hoặc thu hồi linh mã    [H]",Rect2(575,258,455,45),_mount)
 	_drops = Kit.label(page,"",Rect2(575,327,455,32),14,Kit.DIM)
-	Kit.button(page,"Nạp lại mô hình    [O]",Rect2(575,365,455,45),_reload)
+	Kit.button(page,"Chọn kho 3D   [Ctrl+O]",Rect2(575,365,221,45),_choose_models)
+	Kit.button(page,"Nạp lại   [O]",Rect2(809,365,221,45),_reload)
 	Kit.button(page,"Lưu tiến trình",Rect2(575,451,221,45),_save)
 	Kit.button(page,"Nạp bản lưu",Rect2(809,451,221,45),_load_save)
 	Kit.line(page,Rect2(40,524,998,1))
@@ -71,7 +72,7 @@ func _challenge() -> void:
 	Events.notification_pushed.emit("Thông Thiên Tháp    ·    Tầng %d" % GameState.tower_current_floor)
 
 func _save() -> void:
-	var saved := SaveManager.save_game(_world.current_zone_id)
+	var saved := SaveManager.save_game(_world.current_zone_id,_world.save_destination())
 	_status.text = "Đã lưu tiến trình tu hành" if saved else "Không thể lưu tiến trình"
 
 func _load_save() -> void:
@@ -80,9 +81,13 @@ func _load_save() -> void:
 		_status.text = "Chưa có bản lưu"
 		return
 	if data.has("zone_id"):
-		_world.load_zone_immediate(data.zone_id,"")
+		_world.restore_destination(data)
 	_update()
 	_status.text = "Đã nạp bản lưu"
+
+func _choose_models() -> void:
+	hide()
+	Events.model_library_requested.emit()
 
 func _reload() -> void:
 	_world.hot_reload_aaa_models()
@@ -103,4 +108,4 @@ func _update() -> void:
 		_gear[i].text = "%s    ·    +%d công   +%d HP   +%d giáp" % [g.get("name","Trống"),g.get("atk",0),g.get("hp",0),g.get("armor",0)]
 		_gear[i].add_theme_color_override("font_color",Color(rarity.get("color",Kit.PAPER.to_html())))
 	_tower.text = "Tầng %d     ·     Kỷ lục %d     ·     Thưởng 35 linh thạch" % [GameState.tower_current_floor,GameState.tower_best_floor]
-	_drops.text = "Kho mô hình    %d / %d     ·     assets/aaa_drops" % [AssetDropRegistry.scan_available_drops().size(),AssetDropRegistry.DROP_MAP.size()]
+	_drops.text = "Kho mô hình    ·    %d vị trí có GLB" % AssetDropRegistry.scan_available_drops().size()

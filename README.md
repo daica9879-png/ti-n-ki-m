@@ -4,6 +4,16 @@ Siêu dự án hợp nhất toàn diện (thay thế các bản dựng cũ thàn
 
 ---
 
+## Đại Hoang và kho model 3D
+
+Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **8 × 8 km**. Mười sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để bay, giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
+
+- Trên la bàn, màu ngọc đánh dấu trung tâm châu, tím đánh dấu điểm thu thập gần đó và vàng đánh dấu thủ lĩnh. Từ trung tâm đi về bắc 200 m để tới linh mạch. Dùng **G** cạnh tài nguyên, NPC hoặc cổng dịch chuyển. Tài nguyên hồi sau 90 giây trong phiên chơi.
+- Trên máy có thư mục model, bấm **Ctrl+O** hoặc **U → Chọn kho 3D**. Chọn thư mục đã giải nén, xem gợi ý theo tên và chọn lại tệp cho từng vị trí nếu cần. Bấm **Áp dụng**. Phím **O** nạp lại khi sửa tệp. Chọn **Dùng model dự án** để bỏ các liên kết ngoài.
+- Kho nhận **GLB** và quét cả thư mục con. Hãy nhúng texture vào GLB khi xuất. Game lưu đường dẫn trên máy trong `user://local_models.json`. Thư mục gốc được giữ nguyên. Khi chuyển sang máy khác, chọn lại thư mục hoặc đưa tệp vào `assets/aaa_drops/`. Mỗi lần áp dụng sẽ thay danh sách đã lưu.
+- Năm dòng phi kiếm dùng màu riêng và ánh sáng thay đổi khi đánh, tụ lực hoặc xuất chiêu. Trên sáu nhân vật kèm game, model vũ khí thay thế được ghép vào tay và dùng khi ngự kiếm. Nhân vật tự nhập cần xương `WeaponSocket` hoặc xương bàn tay phải tương thích và bàn tay trống để gắn model rời.
+- Xem [quy ước GLB](assets/aaa_drops/README_THA_MODEL.txt) và [danh sách công trình](assets/aaa_drops/frontier/README.md).
+
 ## Tính Năng Cốt Lõi
 
 - **8 Thế Giới Liên Thông (`128m – 640m`) nối qua Cổ Truyền Tống Trận 3D (`[G]`) & Giới Đồ (`[N]`):**
@@ -33,7 +43,7 @@ Thả file `.glb` chuẩn PBR vào `assets/aaa_drops/<nhóm>/<tên_slot>.glb` (x
 | :---: | :--- |
 | **`WASD` · `Space` · `Shift`** | Di chuyển · Ngự Kiếm / Đạp Không · Lướt / Xé Không Gian (`12m–48m`) |
 | **`LClick / J` · `Q` · `E` · `R`** | Đánh thường (Vệt Kiếm 3D) · 24 Chiêu Độc Bản · Tuyệt Kỹ Thư Pháp `[R]` |
-| **`N` · `G` · `U` · `K`** | Giới Đồ **8 Thế Giới** · Cổng Truyền Tống / Gặp NPC · Tiên Phủ (Rèn/Đan/Tháp/Lưu) · Vạn Đạo |
+| **`N` · `G` · `U` · `K`** | Giới Đồ **16 châu và 8 thế giới** · Cổng Truyền Tống / Gặp NPC · Tiên Phủ (Rèn/Đan/Tháp/Lưu) · Vạn Đạo |
 | **`V` · `F7` · `F8`** | Đổi 3 Góc Camera (2.5D / Ortho / 360° OTS) · Cinematic Orbit · Đồ họa HH3D Cân Bằng / Ultra |
 | **`F9` · `F10` · `H` · `O`** | Chu kỳ Ngày/Đêm · Thời Tiết · Cưỡi Tọa Kỵ · **Hot-Reload Model `.glb` AAA** |
 | **`F1–F6` · `1–9, 0, -, =`** | Chuyển nhanh 6 Thế Lực · Chuyển nhanh 12 Đại Cảnh Giới |
@@ -43,7 +53,7 @@ Thả file `.glb` chuẩn PBR vào `assets/aaa_drops/<nhóm>/<tên_slot>.glb` (x
 
 ## Chạy Game & Kiểm Thử Tự Động
 
-Yêu cầu **Godot 4.7+** (Standard Edition, Windows Direct3D 12 / Vulkan Forward+):
+Dùng **Godot 4.7 Forward+** hoặc **Godot 4.3 GL Compatibility**. Mở dự án trong trình biên tập để nhập tài nguyên trước khi chạy lệnh.
 
 ```powershell
 # Mở & chạy trực tiếp
@@ -52,4 +62,7 @@ godot.exe --path .
 # Chạy kiểm thử tự động (12 Đại Cảnh Giới + 24 Chiêu + 8 Thế Giới + NPC + Save/Load + AssetDropRegistry)
 godot_console.exe --headless --path . --script res://test/test_combat_math.gd
 godot_console.exe --headless --path . res://test/test_world_transitions.tscn
+godot_console.exe --headless --fixed-fps 15 --path . --script res://test/test_frontier.gd
+godot_console.exe --headless --fixed-fps 15 --path . --script res://test/test_model_library.gd
+godot_console.exe --headless --fixed-fps 15 --path . --script res://test/test_visual_flow.gd
 ```

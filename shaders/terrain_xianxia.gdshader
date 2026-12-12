@@ -4,6 +4,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_d
 uniform vec3 glade : source_color = vec3(0.176,0.431,0.243);
 uniform vec3 meadow : source_color = vec3(0.408,0.659,0.275);
 uniform vec3 sun_patch : source_color = vec3(0.651,0.784,0.353);
+uniform bool frontier = false;
 uniform float green_ground = 1.0;
 
 uniform float water_level = -0.35;
@@ -59,6 +60,12 @@ void fragment() {
 	grass *= 0.73 + dot(local + broad,vec3(0.14,0.24,0.07));
 	if (OUTPUT_IS_SRGB) { grass *= vec3(0.66,0.73,0.64); }
 	grass = mix(mix(local,broad,0.34) * 0.72,grass,green_ground);
+	if (frontier) {
+		vec3 ink = v_col.gba;
+		ink = OUTPUT_IS_SRGB ? ink * 0.77 : pow(ink,vec3(2.12));
+		grass = ink * (0.62 + 0.50*light_pool + 0.16*mid_n);
+		grass *= 0.84 + dot(local+broad,vec3(0.10,0.15,0.04));
+	}
 
 	// Ancient flagstone mountain path OR Nano Banana 3 hand-painted courtyard flagstone texture!
 	float trail_w = clamp(v_col.r + (mid_n - 0.5) * 0.14, 0.0, 1.0);

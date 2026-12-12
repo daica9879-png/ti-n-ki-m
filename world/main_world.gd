@@ -12,13 +12,21 @@ extends Node3D
 @onready var hud: CanvasLayer = $HUD
 
 var world_manager: WorldManager = null
+const Library := preload("res://world/data/model_library.gd")
+var library_dialog := preload("res://ui/model_library_dialog.gd").new()
 
-func _ready() -> void:
+func _enter_tree() -> void:
 	if world_spec == null:
 		world_spec = WorldSpec.new()
 	if model_catalog == null:
 		model_catalog = ModelCatalog.new()
 
+	AssetDropRegistry.setup_selection(Library.read_selection(),world_spec.frontier.regions)
+
+func _ready() -> void:
+	add_child(library_dialog)
+	Events.model_library_requested.connect(library_dialog.choose)
+	library_dialog.applied.connect(_apply_library)
 	if player:
 		if player.has_method("setup_3d_rig"):
 			player.setup_3d_rig(world_spec, model_catalog, aerial_skills)
@@ -62,4 +70,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif kc == KEY_F11:
 			MmoClient.toggle_connection()
 		elif kc == KEY_O and world_manager != null:
-			world_manager.hot_reload_aaa_models()
+			if event.ctrl_pressed:
+				library_dialog.choose()
+			else:
+				world_manager.hot_reload_aaa_models()
+
+func _apply_library(selection: Dictionary) -> void:
+	AssetDropRegistry.setup_selection(selection,world_spec.frontier.regions)
+	world_manager.hot_reload_aaa_models()
+
+func _exit_tree() -> void:
+	AssetDropRegistry.release_cache()

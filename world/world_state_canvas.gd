@@ -5,6 +5,8 @@ const PUSH_NAMES := [&"u_push_0", &"u_push_1", &"u_push_2", &"u_push_3"]
 var _image := Image.create(RESOLUTION, RESOLUTION, false, Image.FORMAT_RGBA8)
 var _texture: ImageTexture
 var _extent := 64.0
+var _origin := Vector2.ZERO
+var _mobile := false
 var _active := {}
 var _clock := 0.0
 var _player: Node3D
@@ -20,21 +22,48 @@ func setup(player: Node3D) -> void:
 	Events.zone_changed.connect(_clear)
 
 func _bind(mat: ShaderMaterial, extent: float) -> void:
-	_extent = extent
+	_extent = minf(extent, 128.0) if extent > 512.0 else extent
 	mat.set_shader_parameter("tState", _texture)
-	mat.set_shader_parameter("state_extent", extent)
+	mat.set_shader_parameter("state_extent", _extent)
 
 func _clear(_id: String, zone: Dictionary) -> void:
-	_extent = float(zone.get("half_extent", 64.0))
+	_mobile = zone.get("biome") == "frontier"
+	_extent = 128.0 if _mobile else float(zone.get("half_extent", 64.0))
+	_origin = Vector2.ZERO
+	RenderingServer.global_shader_parameter_set("surface_origin",_origin)
 	_image.fill(Color(0, 0, 0, 0))
 	_texture.update(_image)
 	_active.clear()
 	_pushes.fill(Vector4.ZERO)
 	_boss = null
 
+## Shift in whole texels, retaining active marks at their world positions.
+func recenter() -> void:
+	if not _mobile:
+		return
+	var p := Vector2(_player.global_position.x,_player.global_position.z)
+	if p.distance_squared_to(_origin) < 48.0*48.0:
+		return
+	var next := p.snapped(Vector2(32,32))
+	var shift := Vector2i(_origin-next)
+	_origin = next
+	RenderingServer.global_shader_parameter_set("surface_origin",next)
+	if _active.is_empty():
+		return
+	var kept := {}
+	_image.fill(Color(0,0,0,0))
+	for key: Vector2i in _active:
+		var dest := key + shift
+		if Rect2i(0,0,RESOLUTION,RESOLUTION).has_point(dest):
+			kept[dest] = _active[key]
+			_image.set_pixelv(dest,kept[dest])
+	_active = kept
+	_texture.update(_image)
+
 func _paint(pos: Vector3, radius: float, channels: Color) -> void:
+	recenter()
 	var scale_px := RESOLUTION / (2.0 * _extent)
-	var center := Vector2(pos.x, pos.z) * scale_px + Vector2.ONE * RESOLUTION * 0.5
+	var center := (Vector2(pos.x, pos.z) - _origin) * scale_px + Vector2.ONE * RESOLUTION * 0.5
 	var reach := maxf(1.5, radius * scale_px)
 	var bounds := Rect2i(Rect2(center - Vector2.ONE * reach, Vector2.ONE * (reach * 2 + 2)))
 	bounds = bounds.intersection(Rect2i(0, 0, RESOLUTION, RESOLUTION))
@@ -56,6 +85,7 @@ func _paint(pos: Vector3, radius: float, channels: Color) -> void:
 func _process(delta: float) -> void:
 	if not is_instance_valid(_player):
 		return
+	recenter()
 	_clock += delta
 	if _clock >= 0.09:
 		var dirty := not _active.is_empty()
@@ -84,5 +114,6 @@ func _process(delta: float) -> void:
 		RenderingServer.global_shader_parameter_set(PUSH_NAMES[i + 2], _pushes[i])
 
 func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set("surface_origin",Vector2.ZERO)
 	for key in PUSH_NAMES:
 		RenderingServer.global_shader_parameter_set(key, Vector4.ZERO)

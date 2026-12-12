@@ -359,15 +359,11 @@ func _swap_hand_sculpted_weapon(slot: StringName) -> void:
 	if hand_sword != null and is_instance_valid(hand_sword):
 		hand_sword.queue_free()
 		hand_sword = null
-	var path := String(ModelCatalog.SLOT_PATHS.get(slot, "res://assets/models/xianxia/sword_thanh_lien.glb"))
-	if ResourceLoader.exists(path):
-		var ps := ResourceLoader.load(path) as PackedScene
-		if ps:
-			hand_sword = ps.instantiate() as Node3D
-			hand_sword.position = Vector3(0.0, -0.02, 0.04)
-			hand_sword.rotation_degrees = Vector3(72.0, 0.0, 0.0)
-			hand_sword.scale = Vector3.ONE * 0.72
-			_r_hand_att.add_child(hand_sword)
+	hand_sword = preload("res://vfx/relic_aura.gd").sword(slot)
+	hand_sword.position = Vector3(0.0, -0.02, 0.04)
+	hand_sword.rotation_degrees = Vector3(72.0, 0.0, 0.0)
+	hand_sword.scale = Vector3.ONE * 0.72
+	_r_hand_att.add_child(hand_sword)
 
 func _setup_foot_ik(char_root: Node3D) -> void:
 	if skeleton == null:

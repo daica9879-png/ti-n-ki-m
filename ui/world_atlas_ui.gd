@@ -1,12 +1,20 @@
 class_name WorldAtlasUI
 extends Control
 
+const Atlas := preload("res://world/frontier/atlas.gd")
+const Landmarks := preload("res://world/frontier/landmarks.gd")
 const Kit := preload("res://ui/small_magic_theme.gd")
 const SITES := [Vector2(94,338),Vector2(172,236),Vector2(284,151),Vector2(375,279),
 	Vector2(515,386),Vector2(203,53),Vector2(546,217),Vector2(502,70)]
 const NAMES := ["Thanh Trúc","Cổ Trấn","Vân Tiêu","Kiếm Mộ","Tinh Không","Hàn Phong","Huyết Hải","Phế Tích"]
 var _world: Node
 var _map: Control
+var _land: Control
+var _pins: Array[Button] = []
+var _tabs: Array[Button] = []
+var _mainland := false
+var _cursor: Control
+var _current_pos: Label
 var _zones: Array = []
 var _lock: CheckButton
 var _here: Label
@@ -18,7 +26,23 @@ var _chosen := 0
 var _buttons: Array[Button] = []
 
 func _ready() -> void:
-	var page := Kit.folio(self,"Giới Đồ","BÁT GIỚI    /    TRUYỀN TỐNG")
+	var page := Kit.folio(self,"Giới Đồ","")
+	_tabs.append(Kit.button(page,"Đại Hoang  ·  16 châu",Rect2(518,28,196,36),_page.bind(true)))
+	_tabs.append(Kit.button(page,"Bát Giới",Rect2(725,28,151,36),_page.bind(false)))
+	_land = Control.new()
+	_land.clip_contents = true
+	Kit.place(page,_land,Rect2(40,108,655,446))
+	_land.draw.connect(_paint_land)
+	for i in Atlas.SIDE*Atlas.SIDE:
+		var at := _project(Atlas.center(i))
+		var btn := Kit.button(_land,"",Rect2(at+Vector2(-64,6),Vector2(128,32)),_select.bind(i))
+		btn.add_theme_font_size_override("font_size",14)
+		_pins.append(btn)
+	_cursor = Control.new()
+	_cursor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_land.add_child(_cursor)
+	_cursor.draw.connect(_draw_pointer)
+	_current_pos = Kit.label(page,"",Rect2(720,133,320,20),13,Kit.DIM)
 	_map = Control.new()
 	_map.clip_contents = true
 	Kit.place(page,_map,Rect2(40,108,655,446))
@@ -50,14 +74,98 @@ func refresh() -> void:
 		return
 	_zones = _world.get_all_zones()
 	_lock.set_pressed_no_signal(_world.enforce_realm_gate)
-	for i in _zones.size():
-		if _zones[i].id == _world.current_zone_id:
-			_here.text = "Đang ở    " + _zones[i].name
-			_select(i)
-			break
+	_page(_world.current_zone_id == Atlas.ID)
+
+func _page(mainland: bool) -> void:
+	_mainland = mainland
+	_land.visible = mainland
+	_map.visible = not mainland
+	for j in _tabs.size():
+		_tabs[j].add_theme_stylebox_override("normal", Kit.box(Kit.BRONZE if (j==0)==mainland else Kit.WASH,Kit.GOLD,4,5))
+	var here: Dictionary = _world.current_zone_dict
+	_here.text = "Đang ở    " + here.name
+	var selected := Atlas.START if mainland else 0
+	if _world.frontier_stream:
+		var current: int = _world.frontier_stream.region_index
+		_here.text = "Đang ở    " + str(_world.world_spec.frontier.regions[current].name)
+		if mainland:
+			selected = current
+	elif not mainland:
+		selected = maxi(0,_zones.find(here))
+	_current_pos.visible = _world.frontier_stream != null
+	_cursor.visible = _current_pos.visible
+	_select(selected)
+
+func _project(point: Vector2) -> Vector2:
+	return (point/Atlas.HALF + Vector2.ONE)*0.5*_land.size
+
+func _draw_pointer() -> void:
+	_cursor.draw_circle(Vector2.ZERO,6,Kit.INK)
+	_cursor.draw_circle(Vector2.ZERO,4.5,Kit.JADE)
+	_cursor.draw_circle(Vector2.ZERO,1.8,Kit.LIGHT)
+
+func _process(_delta: float) -> void:
+	if visible and _world and _world.frontier_stream:
+		var pos: Vector3 = _world.player.global_position
+		_cursor.position = _project(Vector2(pos.x,pos.z)).clamp(Vector2.ONE*6,_land.size-Vector2.ONE*6)
+		_current_pos.text = "X  %d     Z  %d    ·    Cao %d m" % [pos.x,pos.z,pos.y]
+
+func _province(i: int) -> void:
+	var regions: Array = _world.world_spec.frontier.regions
+	var r: Dictionary = regions[i]
+	_title.text = r.name
+	var pos := Atlas.center(i)
+	var realm: Dictionary = GameState.realms_data.realms[int(r.tier)]
+	_info.text = "2 × 2 km    ·    X %d    Z %d\nĐề xuất    %s" % [pos.x,pos.y,realm.name]
+	var boss: String = GameState.realms_data.enemy_roles[r.boss].name
+	_desc.text = "%s %s\n[G]  %s   ·   Ven đường\n%s   ·   Phía bắc 200 m" % [Landmarks.NPC_NAMES[r.npc],r.short,r.resource,boss]
+	if _world.zones_by_id.has(r.gate):
+		_desc.text += "\nCổng phía đông  →  " + str(_world.zones_by_id[r.gate].name)
+	var locked: bool = _world.enforce_realm_gate and GameState.realm_tier < int(r.tier)
+	var p: Vector3 = _world.player.global_position
+	var near: bool = _world.frontier_stream != null and Vector2(p.x,p.z).distance_to(Atlas.spawn(i))<5
+	_travel.disabled = locked or near
+	_travel.text = "Đang ở đây" if near else ("Chưa đủ cảnh giới" if locked else "Đến "+str(r.short))
+	for j in regions.size():
+		_pins[j].text = regions[j].short
+		_pins[j].tooltip_text = regions[j].name
+		_pins[j].add_theme_stylebox_override("normal",Kit.box(Kit.BRONZE if i==j else Kit.WASH,Kit.GOLD if i==j else Kit.BRONZE,6,5))
+	_land.queue_redraw()
+
+func _paint_land() -> void:
+	if not _world:
+		return
+	var regions: Array = _world.world_spec.frontier.regions
+	var tile := _land.size/Atlas.SIDE
+	_land.draw_rect(Rect2(Vector2.ZERO,_land.size),Kit.PAPER)
+	for i in regions.size():
+		var pt := _project(Atlas.center(i))
+		var corner := pt - tile*0.5
+		var wash := Color(regions[i].color)
+		_land.draw_rect(Rect2(corner,tile),Color(wash,0.32))
+		for layer in 3:
+			var ridge := PackedVector2Array([corner+Vector2(0,tile.y)])
+			for k in 33:
+				var h := absf(sin(k*0.2+layer+i))*0.28 + sin(k*0.97+i)*0.05
+				ridge.append(corner+tile*Vector2(k/32.0,0.42+layer*0.21-h))
+			ridge.append(corner+tile)
+			_land.draw_colored_polygon(ridge,Color(Kit.LACQUER,0.076))
+		_land.draw_rect(Rect2(corner,tile),Color(Kit.BRONZE,0.4),false,1)
+	for i in regions.size():
+		var at := _project(Atlas.center(i))+Vector2(0,-17)
+		for j in [i+1,i+Atlas.SIDE]:
+			if j<regions.size() and Atlas.center(i).distance_to(Atlas.center(j))==Atlas.REGION:
+				_land.draw_dashed_line(at,_project(Atlas.center(j))+Vector2(0,-17),Kit.BRONZE,1.5,5)
+		Kit.polygon(_land,at,20 if _chosen==i else 15,8,Kit.TEXT)
+		if _chosen==i:
+			Kit.polygon(_land,at,18,8,Kit.BRONZE)
+		Kit.sigil(_land,at,i%6,i%4,12,Kit.LIGHT if regions[i].gate else Kit.PAPER)
 
 func _select(i: int) -> void:
 	_chosen = i
+	if _mainland:
+		_province(i)
+		return
 	var zone: Dictionary = _zones[i]
 	_title.text = zone.name
 	_info.text = "%s\nĐề xuất    %s" % [zone.size_label,zone.recommended_realm_name]
@@ -78,7 +186,10 @@ func _gate(value: bool) -> void:
 func _go() -> void:
 	if not _travel.disabled:
 		hide()
-		_world.travel_to_zone(_zones[_chosen].id,"")
+		if _mainland:
+			_world.jump_to_province(_chosen)
+		else:
+			_world.travel_to_zone(_zones[_chosen].id,"",int(_zones[_chosen].recommended_realm))
 
 func _paint() -> void:
 	_map.draw_rect(Rect2(Vector2.ZERO,_map.size),Kit.PAPER)

@@ -58,6 +58,7 @@ func _ready() -> void:
 	_title = Kit.label(_banner,"",Rect2(0,0,620,40),24,Kit.LIGHT,true,true)
 	_caption = Kit.label(_banner,"",Rect2(0,41,620,30),15,Kit.PAPER,true)
 	Events.zone_changed.connect(_arrival)
+	Events.province_entered.connect(_province)
 	Events.world_atlas_toggle_requested.connect(_toggle.bind(world_atlas))
 	Events.lobby_toggle_requested.connect(_toggle.bind(mmorpg_hub))
 	Events.npc_interaction_requested.connect(func(_id,npc,_role):
@@ -72,6 +73,10 @@ func bind_world_manager(wm: Node, player: Node3D = null) -> void:
 	world_atlas.bind_world_manager(wm)
 	mmorpg_hub.bind(wm,player)
 	minimap_radar.bind(wm,player)
+
+func _province(_index: int, province: Dictionary) -> void:
+	_zone.text = "—  %s  —" % province.name
+	_announce("✦  %s  ✦" % province.name,"Đại Hoang   ·   [N] Giới Đồ   ·   Giữ Ctrl khi bay để tăng tốc",true)
 
 func _arrival(_id: String, zone: Dictionary) -> void:
 	_zone.text = "—  %s  —" % zone.name

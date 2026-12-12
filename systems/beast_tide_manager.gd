@@ -39,8 +39,11 @@ func _spawn_enemy_at_ring(role: String, radius: float) -> void:
 	if sr == null or catalog == null:
 		return
 	var angle := randf() * TAU
-	var px := cos(angle) * radius
-	var pz := sin(angle) * radius
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if not player:
+		return
+	var px := player.global_position.x + cos(angle)*radius
+	var pz := player.global_position.z + sin(angle)*radius
 	var gy := world_spec.sample_height(px, pz) if world_spec else 0.0
 	var enemy := ENEMY_SCENE.instantiate()
 	sr.add_child(enemy)

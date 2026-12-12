@@ -4,9 +4,10 @@ extends Node
 
 const SAVE_PATH := "user://dap_thien_cuu_uyen_save.json"
 
-func save_game(current_zone_id: String = "thanh_truc_dong_phu") -> bool:
+func save_game(current_zone_id: String = "thanh_truc_dong_phu", destination: Dictionary = {}) -> bool:
 	var payload := {
-		"version": 2,
+		"version": 3,
+		"destination": destination,
 		"realm_tier": GameState.realm_tier,
 		"sub_tier": GameState.sub_tier,
 		"current_qi": GameState.current_qi,

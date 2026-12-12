@@ -5,6 +5,11 @@ extends Node3D
 ## Cinematic HH3D Lighting (Volumetric Fog + SSAO + SSIL + ACES + PSSM Shadows),
 ## and [F8] Graphics Quality Preset Switching!
 
+const Atlas := preload("res://world/frontier/atlas.gd")
+const FrontierStreamer := preload("res://world/frontier/streamer.gd")
+var frontier_stream: FrontierStreamer
+var _harvested := {}
+
 const ZONES_PATH := "res://data/zones.json"
 const COSMIC_SKY_SHADER := preload("res://shaders/cosmic_nebula_sky.gdshader")
 
@@ -73,11 +78,23 @@ func _load_zones_json() -> void:
 				if z is Dictionary and z.has("id"):
 					zones_by_id[String(z["id"])] = z
 
+	var mainland := world_spec.frontier.zone()
+	mainland.camps = world_spec.frontier.camps()
+	for i in world_spec.frontier.regions.size():
+		var province: Dictionary = world_spec.frontier.regions[i]
+		if zones_by_id.has(province.gate):
+			var target: Dictionary = zones_by_id[province.gate]
+			var pos := Atlas.center(i) + Atlas.GATE_OFFSET
+			mainland.portals.append({"id":"gate_" + province.id, "target_zone":target.id,
+				"label":target.name, "pos":[pos.x,pos.y], "min_realm":target.recommended_realm})
+	zones_by_id[Atlas.ID] = mainland
+
+# The eight instanced realms are a separate page of the atlas.
 func get_all_zones() -> Array:
 	return zones_data.get("zones", [])
 
 func get_default_zone_id() -> String:
-	return String(zones_data.get("default_zone", "thanh_truc_dong_phu"))
+	return Atlas.ID
 
 func get_active_enemy_count() -> int:
 	return encounter_director.get_active_enemy_count() if encounter_director != null else 0
@@ -115,7 +132,7 @@ func _build_transition_overlay() -> void:
 	_fade_label.add_theme_color_override("font_color", Color(0.95, 0.90, 0.62, 0.0))
 	_transition_layer.add_child(_fade_label)
 
-func load_zone_immediate(zone_id: String, arrival_portal_id: String = "") -> bool:
+func load_zone_immediate(zone_id: String, arrival_portal_id: String = "", destination: Dictionary = {}) -> bool:
 	if not zones_by_id.has(zone_id):
 		push_error("WorldManager: Unknown zone_id '%s'" % zone_id)
 		return false
@@ -144,12 +161,12 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "") -> boo
 		_streamer.name = "XianxiaWorldStreamer"
 		_zone_root.add_child(_streamer)
 		_streamer.configure(world_spec, model_catalog, player)
-	else:
+	elif biome != "frontier":
 		_streamer = null
 		ZoneBuilder.build_zone(_zone_root, zdict, world_spec, model_catalog)
 
 	_spawn_zone_portals(zdict)
-	_place_player_for_zone(zdict, arrival_portal_id)
+	_place_player_for_zone(zdict, arrival_portal_id, destination)
 
 	if encounter_director != null:
 		encounter_director.configure_zone(zdict)
@@ -158,6 +175,35 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "") -> boo
 
 	Events.portal_prompt_changed.emit(false, "", null)
 	Events.zone_changed.emit(zone_id, zdict)
+	if biome == "frontier":
+		frontier_stream = FrontierStreamer.new()
+		frontier_stream.name = "Frontier"
+		_zone_root.add_child(frontier_stream)
+		frontier_stream.setup(world_spec,model_catalog,player,_harvested,high_graphics_preset)
+	return true
+
+func save_destination() -> Dictionary:
+	if frontier_stream and player:
+		return {"x":player.global_position.x, "z":player.global_position.z}
+	return {}
+
+func restore_destination(data: Dictionary) -> bool:
+	var zone_id := str(data.get("zone_id",Atlas.ID))
+	var dest: Variant = data.get("destination",{})
+	return load_zone_immediate(zone_id if zones_by_id.has(zone_id) else Atlas.ID,"",dest if dest is Dictionary else {})
+
+func jump_to_province(index: int) -> bool:
+	if _is_transitioning or index < 0 or index >= world_spec.frontier.regions.size():
+		return false
+	if enforce_realm_gate and GameState.realm_tier < int(world_spec.frontier.regions[index].tier):
+		return false
+	var point := Atlas.spawn(index)
+	var dest := {"x":point.x, "z":point.y}
+	if not frontier_stream:
+		return load_zone_immediate(Atlas.ID,"",dest)
+	Events.portal_prompt_changed.emit(false,"",null)
+	_place_player_for_zone(current_zone_dict,"",dest)
+	frontier_stream.sync()
 	return true
 
 func travel_to_zone(zone_id: String, arrival_portal_id: String = "", min_realm_req: int = 0) -> void:
@@ -189,23 +235,26 @@ func toggle_cloud_peaks_expansion() -> void:
 		var expanded := _streamer.toggle_expanded_world()
 		Events.notification_pushed.emit("Quần Đảo Vân Tiêu Streaming 3×3 (512m)" if expanded else "Thu gọn lõi Vân Tiêu 1-Chunk")
 	else:
-		Events.notification_pushed.emit("Bấm [N] mở Giới Đồ Đa Giới để truyền tống giữa 8 thế giới!")
+		Events.notification_pushed.emit("[N] Giới Đồ   ·   16 châu Đại Hoang và 8 bí cảnh")
 
 func hot_reload_aaa_models() -> int:
 	var n := model_catalog.hot_reload_aaa_drops() if model_catalog else 0
 	if player and player.has_method("rebuild_hero_visual"):
 		player.call("rebuild_hero_visual")
+		player.flight_vfx.reload_weapon()
 	if current_zone_id != "":
-		load_zone_immediate(current_zone_id, "")
-	Events.notification_pushed.emit("🔄 Hot-Reload [O]: Đã nạp %d model .GLB AAA từ assets/aaa_drops/!" % n)
+		load_zone_immediate(current_zone_id, "", save_destination())
+	Events.notification_pushed.emit("Kho 3D   ·   %d vị trí có GLB   ·   [Ctrl+O] Chọn thư mục" % n)
 	return n
 
 func _clear_active_zone() -> void:
 	_portals_by_id.clear()
+	frontier_stream = null
 	_streamer = null
 	if encounter_director != null:
 		encounter_director.clear_zone()
 	if _zone_root != null and is_instance_valid(_zone_root):
+		_zone_root.process_mode = Node.PROCESS_MODE_DISABLED
 		_zone_root.queue_free()
 		_zone_root = null
 	var tree := get_tree()
@@ -237,7 +286,7 @@ func _spawn_zone_portals(zdict: Dictionary) -> void:
 func _on_portal_activated(portal: AncientTeleportPortal) -> void:
 	travel_to_zone(portal.target_zone_id, portal.target_portal_id, portal.min_realm)
 
-func _place_player_for_zone(zdict: Dictionary, arrival_portal_id: String) -> void:
+func _place_player_for_zone(zdict: Dictionary, arrival_portal_id: String, destination: Dictionary) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var spawn_pos := Vector3.ZERO
@@ -247,6 +296,10 @@ func _place_player_for_zone(zdict: Dictionary, arrival_portal_id: String) -> voi
 		spawn_pos.y = world_spec.sample_walkable_height(spawn_pos.x, spawn_pos.z) + 0.25
 	else:
 		var sp: Array = zdict.get("default_spawn", [0.0, 2.0])
+		if current_zone_id == Atlas.ID and (destination.get("x") is float or destination.get("x") is int) and (destination.get("z") is float or destination.get("z") is int):
+			if is_finite(destination.x) and is_finite(destination.z):
+				var limit := Atlas.HALF-4.0
+				sp = [clampf(destination.x,-limit,limit),clampf(destination.z,-limit,limit)]
 		var sx := float(sp[0])
 		var sz := float(sp[1])
 		spawn_pos = Vector3(sx, world_spec.sample_walkable_height(sx, sz) + 0.25, sz)

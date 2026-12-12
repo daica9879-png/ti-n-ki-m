@@ -34,9 +34,12 @@ signal surface_created(material: ShaderMaterial, half_extent: float)
 signal surface_struck(position: Vector3, radius: float, channels: Color)
 signal sky_gust(strength: float)
 
+signal model_library_requested()
+signal weapon_swing()
 signal art_charge(slot: String, school: String, point: Vector3, duration: float)
 signal art_impact(slot: String, school: String, point: Vector3)
 
 signal tower_challenge_requested()
 var menu_active := false
 signal skill_focus_requested(point: Vector3, duration: float)
+signal province_entered(index: int, province: Dictionary)
