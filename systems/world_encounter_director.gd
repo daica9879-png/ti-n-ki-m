@@ -79,6 +79,7 @@ func configure_zone(zdict: Dictionary) -> void:
 			"id": id,
 			"name": String(c_raw.get("name", "Ổ Quái")),
 			"pos": Vector3(cx, cy, cz),
+			"models": c_raw.get("models", []),
 			"roles": c_raw.get("roles", ["yeu_binh", "yeu_binh"]),
 			"respawn_dur": float(c_raw.get("respawn", 40.0)),
 			"respawn_timer": remaining,
@@ -199,7 +200,8 @@ func _activate_camp(c: Dictionary) -> void:
 		enemy.global_position = Vector3(px, gy + 0.14, pz)
 		enemy.camp_id = cid
 		enemy.home_pos = Vector3(px, gy, pz)
-		enemy.setup_3d_enemy(String(roles[i]), world_spec, catalog)
+		var look := String(c.models[i]) if i < c.models.size() else ""
+		enemy.setup_3d_enemy(String(roles[i]), world_spec, catalog, look)
 		enemy.enemy_defeated.connect(_on_camp_enemy_defeated)
 		spawned.append(enemy)
 

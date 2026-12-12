@@ -1,8 +1,7 @@
 class_name ModelCatalog
 extends Resource
-## 100% Xianxia High-Poly 3D Model Registry (45 sculpted GLBs — ZERO Tiendon-3D props!).
-## Auto-applies PBR Albedo + Normal + Roughness via PbrMaterialEnhancer and builds
-## translucent card-canopy HH3D trees + fluttering cloth sect banners!
+## Base rigs, props and lazy-loaded packs used across the world.
+var viet := preload("res://world/data/viet_collection.gd").new()
 
 const CLOTH_SHADER := preload("res://shaders/cloth_wind.gdshader")
 

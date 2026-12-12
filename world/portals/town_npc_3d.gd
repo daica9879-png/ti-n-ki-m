@@ -1,6 +1,6 @@
 class_name TownNpc3D
 extends Node3D
-## Interactive 24-Bone High-Poly Hub NPC (from ti-n-ki-m, overridable via assets/aaa_drops/npcs/)!
+## Interactive NPC. Local substitutions take priority over provincial portraits.
 ## Press [G] near any of the 7 Hub NPCs to open their Forge / Alchemy / Tower / Mount / Trade tab!
 
 var npc_id: String = "npc_master"
@@ -10,17 +10,24 @@ var _sign: Label3D
 var _player_near: bool = false
 var _adapter: AAARigAdapter = null
 
-func setup(id: String, display_name: String, role: String, slot: StringName, catalog: ModelCatalog) -> void:
+func setup(id: String, display_name: String, role: String, slot: StringName, catalog: ModelCatalog, portrait := "") -> void:
 	npc_id = id
 	npc_name = display_name
 	npc_role = role
 
-	var rig := catalog.spawn_raw(slot, 1.0)
-	rig.name = "NpcModel3D"
-	add_child(rig)
-	_adapter = AAARigAdapter.new()
-	add_child(_adapter)
-	_adapter.bind_model(rig)
+	var rig: Node3D
+	if not portrait.is_empty() and not AssetDropRegistry.has_drop(slot):
+		rig = catalog.viet.make(portrait,1.87)
+	if rig:
+		rig.rotation_degrees.y = 25.0
+		add_child(rig)
+	else:
+		rig = catalog.spawn_raw(slot, 1.0)
+		rig.name = "NpcModel3D"
+		add_child(rig)
+		_adapter = AAARigAdapter.new()
+		add_child(_adapter)
+		_adapter.bind_model(rig)
 
 	var lbl := Label3D.new()
 	_sign = lbl

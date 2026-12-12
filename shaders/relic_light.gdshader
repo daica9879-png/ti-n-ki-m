@@ -17,7 +17,7 @@ void vertex() {
 	float radius = width * (0.42 + 0.75*sin(h*3.141593)) * (1.0+surge*0.45);
 	vec3 local;
 	if (id < 2.0) {
-		float feather = (UV.x-0.5) * width * 1.65;
+		float feather = (UV.x-0.5) * width * 1.31;
 		vec2 radial = vec2(cos(angle),sin(angle));
 		local = vec3(radial.x*radius,reach*h,radial.y*radius);
 		local += vec3(radial.x,0.25,radial.y)*feather;
@@ -48,5 +48,5 @@ void fragment() {
 	}
 	vec3 col = mix(tint,vec3(1.0,0.92,0.64),core*(0.25+wave*0.56));
 	ALBEDO = col*(1.05+wave*0.38+surge*0.7);
-	ALPHA = min(1.0,opacity*(1.0+surge*0.65));
+	ALPHA = min(1.0,opacity*(0.81+surge*0.52));
 }

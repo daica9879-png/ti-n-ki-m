@@ -2,6 +2,19 @@ extends CharacterBody3D
 
 const FX := preload("res://vfx/spell_volume.gd")
 
+const CREATURE_NAMES := {
+	"river_wraith":"Hà Bá", "jade_toad":"Bích Thiềm", "night_snake":"Dạ Mãng",
+	"winged_fiend":"Dực Ma", "cave_imp":"Sơn Tinh", "frost_wolf":"Sương Lang",
+	"boar":"Dã Trư", "tree_spirit":"Mộc Tinh", "willow_ghost":"Liễu Yêu",
+	"tiger":"Hổ Vương", "spider":"Độc Chu", "cobra":"Xà Yêu",
+	"carp":"Linh Lý", "nine_tails":"Cửu Vĩ Hồ", "old_ent":"Thụ Vương",
+	"green_serpent":"Thanh Xà", "ogre":"Sơn Quỷ", "rock_guard":"Thạch Vệ",
+	"river_dragon":"Giao Long", "white_ghost":"Bạch Ảnh", "shade":"U Vương",
+	"crab":"Thiết Giáp Giải", "hydra":"Bách Túc", "harpy":"Linh Điểu"
+}
+var _creature: MeshInstance3D
+var _creature_name := ""
+
 signal enemy_defeated(enemy: Node, camp_id: String)
 
 
@@ -46,7 +59,7 @@ func _ready() -> void:
 	posture.posture_recovered.connect(_on_posture_recovered)
 	_player = get_tree().get_first_node_in_group("player") as Node3D
 
-func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog) -> void:
+func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog, piece := "") -> void:
 	role_id = new_role
 	if role_id.ends_with("_boss") or role_id in ["truc_vuong", "yeu_soai"]:
 		add_to_group("grass_boss")
@@ -70,7 +83,13 @@ func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog
 		home_pos = global_position
 	_patrol_angle = randf() * TAU
 
-	# Build bespoke high-poly 3D model matching zone-specific archetype!
+	_creature = null
+	_creature_name = ""
+	if not piece.is_empty() and not _local_enemy() and _build_creature(piece):
+		_refresh_overhead_label()
+		return
+
+	# Legacy zones keep their original rigs.
 	match role_id:
 		"truc_yeu_lang", "truc_vuong":
 			var wscale := 1.75 if role_id == "truc_vuong" else 1.15
@@ -116,6 +135,52 @@ func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog
 
 	_refresh_overhead_label()
 
+# Keep locally assigned enemy models ahead of the province defaults.
+func _local_enemy() -> bool:
+	match role_id:
+		"truc_yeu_lang", "truc_vuong":
+			return AssetDropRegistry.has_drop(&"enemy_bamboo_wolf")
+		"huyet_kiem_linh", "kiem_ma_boss":
+			return AssetDropRegistry.has_drop(&"enemy_blood_sword")
+		"tinh_mang":
+			return AssetDropRegistry.has_drop(&"enemy_void_wyrm")
+		"co_than_anh", "tinh_hoang_boss":
+			return AssetDropRegistry.has_drop(&"enemy_ancient_god")
+	return is_flying and AssetDropRegistry.has_drop(&"phi_yeu_body")
+
+func _build_creature(piece: String) -> bool:
+	var span := 3.15 if is_in_group("grass_boss") else 1.84
+	_creature = catalog.viet.make(piece,span)
+	if not _creature:
+		return false
+	_creature_name = CREATURE_NAMES[piece]
+	# Some of the atlas meshes are authored in profile.
+	match piece:
+		"carp","boar","river_dragon","nine_tails","harpy":
+			_creature.rotation_degrees.y = -60.0
+		"green_serpent","hydra":
+			_creature.rotation_degrees.y = 68.0
+	visual_pivot.add_child(_creature)
+	status_label.position.y = _creature.get_aabb().size.y*span+0.6
+	if is_flying:
+		_hover_clearance = 2.6 if role_id == "kiem_ma_boss" else 3.1
+		_setup_enemy_ring()
+	else:
+		ground_ring.visible = false
+	global_position.y = _sample_ground(global_position.x,global_position.z) + (_hover_clearance if is_flying else 0.05)
+	return true
+
+# The library sculpts have no skeleton. Animate only the presentation pivot.
+func _move_creature() -> void:
+	var stride := minf(Vector2(velocity.x,velocity.z).length()/3.2,1.0)
+	var cycle := sin(_bob_t*2.0)
+	var strike := smoothstep(1.02,1.29,_atk_cd)
+	visual_pivot.position.y = 0.0 if is_flying else absf(cycle)*0.095*stride
+	visual_pivot.position.z = strike*0.31
+	visual_pivot.rotation.x = sin(_bob_t)*0.019+cycle*0.046*stride+strike*0.16
+	visual_pivot.rotation.z = cos(_bob_t)*0.045*stride
+
+
 func _build_3d_phi_yeu_mesh() -> void:
 	# High-Poly 9,472-tri Sculpted 3D Abyssal Spirit-Crane Demon (body + multi-feather articulated wings!)
 	var body := catalog.spawn_raw(&"phi_yeu_body", 1.15)
@@ -153,6 +218,8 @@ func _physics_process(delta: float) -> void:
 	_atk_cd = maxf(0.0, _atk_cd - delta)
 	_knockback = _knockback.move_toward(Vector3.ZERO, 24.0 * delta)
 
+	if _creature:
+		_move_creature()
 	if _wing_l and _wing_r:
 		var flap := sin(_bob_t * 2.2) * 32.0
 		_wing_l.rotation_degrees.z = -flap
@@ -334,6 +401,8 @@ func _refresh_overhead_label() -> void:
 		return
 	var roles: Dictionary = GameState.realms_data.get("enemy_roles", {})
 	var title := String(roles.get(role_id, {}).get("name", role_id))
+	if not _creature_name.is_empty():
+		title = ("Thủ lĩnh · " if is_in_group("grass_boss") else "")+_creature_name
 	var mark_str := " [Băng Ấn]" if _ground_mark == ElementalResonance.Element.ICE else ""
 	if posture.has_posture_bar():
 		var p_str := "PHÁ THẾ!" if posture.is_broken else "Hộ Thể %d/%d" % [int(posture.current_posture), int(posture.max_posture)]

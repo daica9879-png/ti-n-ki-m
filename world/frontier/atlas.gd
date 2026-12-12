@@ -111,13 +111,15 @@ func camps() -> Array:
 	var result := []
 	for i in regions.size():
 		var reg: Dictionary = regions[i]
+		# Province bestiary order is leader, native, ground guard, sky guard.
+		var fauna: Array = reg.fauna
 		var boss := center(i) + BOSS_OFFSET
 		result.append({"id":reg.id+"_boss","name":reg.short,"pos":[boss.x,boss.y],
-			"roles":[reg.boss,reg.mob,reg.mob],"vein":true,"respawn":180.0})
+			"roles":[reg.boss,reg.mob,reg.mob],"models":[fauna[0],fauna[1],fauna[1]],"vein":true,"respawn":180.0})
 		# Scattered guard bands between settlements. Keep the main plaza safe.
 		for x in range(-2,3):
 			for z in range(-2,3):
 				var mark := center(i) + Vector2(x,z)*GRID + Vector2(-65 if (x+z)%2 == 0 else 65,16)
 				result.append({"id":"%s_%d_%d" % [reg.id,x,z],"name":reg.short,
-					"pos":[mark.x,mark.y],"roles":[reg.mob,"yeu_binh","phi_yeu"],"respawn":65.0})
+					"pos":[mark.x,mark.y],"roles":[reg.mob,"yeu_binh","phi_yeu"],"models":fauna.slice(1),"respawn":65.0})
 	return result
