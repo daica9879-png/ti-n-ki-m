@@ -39,6 +39,8 @@ static func get_foliage_material(kind: String) -> ShaderMaterial:
 		return _foliage_mats[kind] as ShaderMaterial
 	var sm := ShaderMaterial.new()
 	sm.shader = FOLIAGE_SHADER
+	sm.set_shader_parameter("blossom", kind == "peach")
+	sm.set_shader_parameter("bamboo", kind == "bamboo")
 	if kind == "peach":
 		sm.set_shader_parameter("albedo_tex", CARD_PEACH)
 		sm.set_shader_parameter("tint_col", Color(1.0, 0.96, 0.98))
@@ -72,6 +74,9 @@ static func enhance_node(root: Node, theme: String = "arch") -> void:
 						continue
 					var dup := sm.duplicate() as StandardMaterial3D
 					_apply_pbr_by_color(dup, theme)
+					if mi.mesh is ArrayMesh and not (mi.mesh.surface_get_format(si) & Mesh.ARRAY_FORMAT_TANGENT):
+						dup.normal_enabled = false
+						dup.normal_texture = null
 					mi.set_surface_override_material(si, dup)
 	for c in root.get_children():
 		enhance_node(c, theme)

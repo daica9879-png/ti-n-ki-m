@@ -107,12 +107,7 @@ func _ensure_cloud_sea_and_horizon_spires() -> void:
 	_backdrop_root.add_child(cloud)
 
 	# 1b. 360° Ink-Wash Horizon Mountain Ranges encircling Vân Tiêu Tiên Cảnh!
-	ZoneBuilder.add_ink_horizon_ring(_backdrop_root, {
-		"horizon_far": [0.46, 0.56, 0.68],
-		"horizon_mid": [0.28, 0.38, 0.52],
-		"horizon_near": [0.16, 0.26, 0.38],
-		"fog_color": [0.84, 0.78, 0.72],
-	}, 310.0, 165.0, -14.0)
+	ZoneBuilder.add_ink_horizon_ring(_backdrop_root)
 
 	# 2. Ring of 22 Towering Floating Karst Spire Peaks rising out of the Sea of Clouds!
 	var rng := RandomNumberGenerator.new()

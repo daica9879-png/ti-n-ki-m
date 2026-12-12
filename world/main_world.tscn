@@ -21,8 +21,10 @@ sky_material = SubResource("ProceduralSkyMaterial_1")
 [sub_resource type="Environment" id="Environment_bonglai"]
 background_mode = 2
 sky = SubResource("Sky_bonglai")
-ambient_light_source = 3
-ambient_light_energy = 0.76
+ambient_light_source = 2
+ambient_light_color = Color(0.231, 0.4, 0.627, 1)
+ambient_light_energy = 0.44
+tonemap_exposure = 0.92
 tonemap_mode = 3
 fog_enabled = true
 fog_light_color = Color(0.74, 0.78, 0.76, 1)
@@ -30,8 +32,8 @@ fog_density = 0.0052
 glow_enabled = true
 glow_intensity = 0.72
 glow_strength = 1.06
-glow_bloom = 0.24
-glow_hdr_threshold = 1.05
+glow_bloom = 0.12
+glow_hdr_threshold = 1.25
 
 [node name="MainWorld" type="Node3D"]
 script = ExtResource("1_world")
@@ -41,8 +43,8 @@ environment = SubResource("Environment_bonglai")
 
 [node name="SunLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.78, -0.44, 0.44, 0, 0.71, 0.70, -0.62, -0.55, 0.56, 0, 28, 0)
-light_color = Color(1, 0.90, 0.74, 1)
-light_energy = 1.48
+light_color = Color(1, 0.941, 0.831, 1)
+light_energy = 1.22
 shadow_enabled = true
 
 [node name="Player" parent="." instance=ExtResource("2_player")]

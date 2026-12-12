@@ -21,6 +21,21 @@ const WEATHER_NAMES := {
 	"petals": "Mưa Hoa Đào Tiên",
 }
 
+var _gust: Tween
+
+func _open_clouds(strength: float) -> void:
+	var sky := _world_env.environment.sky
+	if current_biome == "cosmic_battlefield" or sky == null:
+		return
+	var material := sky.sky_material as ShaderMaterial
+	if material == null:
+		return
+	if _gust and _gust.is_valid():
+		_gust.kill()
+	_gust = create_tween()
+	_gust.tween_property(material, "shader_parameter/u_cloud_blow", strength, 0.32)
+	_gust.tween_property(material, "shader_parameter/u_cloud_blow", 0.0, 2.4)
+
 var tod_idx: int = 0
 var weather_idx: int = 0
 var current_biome: String = "bamboo_courtyard"
@@ -37,6 +52,7 @@ func setup(p_env: WorldEnvironment, p_sun: DirectionalLight3D, p_player: Node3D)
 	_sun = p_sun
 	_player = p_player
 	_build_weather_nodes()
+	Events.sky_gust.connect(_open_clouds)
 
 func on_zone_loaded(zdict: Dictionary) -> void:
 	current_biome = String(zdict.get("biome", "bamboo_courtyard"))
@@ -148,54 +164,21 @@ func apply_atmosphere() -> void:
 
 	# 1. Apply Time-of-Day sky & sun curves (preserve 360° Cosmic Nebula sky in Outer Space!)
 	var lantern_boost := 1.0
-	if not is_space and env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
-		var smat := env.sky.sky_material as ProceduralSkyMaterial
-		match tod:
-			"day":
-				_restore_base_lighting(smat, env)
-				lantern_boost = 0.75
-			"sunset":
-				smat.sky_top_color = Color("#1f1a52")
-				smat.sky_horizon_color = Color("#ff7e3a")
-				smat.ground_horizon_color = Color("#e0744e")
-				_sun.light_color = Color("#ff8c42")
-				_sun.light_energy = 1.65
-				_sun.rotation_degrees = Vector3(-16.0, 22.0, 0.0)
-				env.ambient_light_energy = 0.28
-				env.fog_light_color = Color("#b86250")
-				lantern_boost = 2.15
-			"night":
-				smat.sky_top_color = Color("#04081a")
-				smat.sky_horizon_color = Color("#152c56")
-				smat.ground_bottom_color = Color("#060b18")
-				smat.ground_horizon_color = Color("#122444")
-				_sun.light_color = Color("#98c4ff")
-				_sun.light_energy = 1.05
-				_sun.rotation_degrees = Vector3(-26.0, -24.0, 0.0)
-				env.ambient_light_energy = 0.22
-				env.fog_light_color = Color("#122442")
-				lantern_boost = 2.85
-			"blood_moon":
-				smat.sky_top_color = Color("#14040c")
-				smat.sky_horizon_color = Color("#7a1428")
-				smat.ground_bottom_color = Color("#14060a")
-				smat.ground_horizon_color = Color("#4a101c")
-				_sun.light_color = Color("#ff4c5e")
-				_sun.light_energy = 1.42
-				_sun.rotation_degrees = Vector3(-22.0, 14.0, 0.0)
-				env.ambient_light_energy = 0.24
-				env.fog_light_color = Color("#4a1420")
-				lantern_boost = 2.40
-			"dawn":
-				smat.sky_top_color = Color("#1f4474")
-				smat.sky_horizon_color = Color("#f8c28c")
-				smat.ground_horizon_color = Color("#c8b698")
-				_sun.light_color = Color("#ffdba8")
-				_sun.light_energy = 1.55
-				_sun.rotation_degrees = Vector3(-20.0, 52.0, 0.0)
-				env.ambient_light_energy = 0.34
-				env.fog_light_color = Color("#8fb0bc")
-				lantern_boost = 1.25
+	if not is_space and env.sky and env.sky.sky_material is ShaderMaterial:
+		var smat := env.sky.sky_material as ShaderMaterial
+		var tops := ["#1E5AA8", "#463975", "#071531", "#280e32", "#486d9d"]
+		var rims := ["#BCE6F2", "#ffaf73", "#274473", "#922942", "#fbd0ad"]
+		var rays := ["#FFF0D4", "#ffa85d", "#8ebaff", "#ff6c78", "#ffe0c0"]
+		smat.set_shader_parameter("zenith", Color(tops[tod_idx]))
+		smat.set_shader_parameter("horizon", Color(rims[tod_idx]))
+		smat.set_shader_parameter("daylight", [1.0,0.58,0.035,0.12,0.73][tod_idx])
+		_sun.light_color = Color(rays[tod_idx])
+		_sun.light_energy = [1.22,1.05,0.49,0.76,1.10][tod_idx]
+		_sun.rotation_degrees = Vector3([-35,-16,-26,-22,-20][tod_idx], [42,22,-24,14,52][tod_idx], 0)
+		env.ambient_light_energy = [0.44,0.40,0.32,0.29,0.42][tod_idx]
+		env.fog_light_color = Color(rims[tod_idx]).lerp(Color(tops[tod_idx]), 0.16)
+		env.fog_density = minf(0.0035, float(_base_env_cfg.get("fog_density", 0.0028)))
+		lantern_boost = [0.12,0.74,1.05,0.90,0.42][tod_idx]
 
 	# Boost town lanterns dynamically at Sunset/Night!
 	if get_tree():
@@ -251,18 +234,3 @@ func apply_atmosphere() -> void:
 				qm.radius = 0.22 * 0.5
 				qm.height = 0.16
 				sm.albedo_color = Color(1.3, 0.88, 1.05, 0.95)
-
-func _restore_base_lighting(smat: ProceduralSkyMaterial, env: Environment) -> void:
-	var c := func(k: String, d: Array) -> Color:
-		var a: Variant = _base_env_cfg.get(k, d)
-		return Color(float(a[0]), float(a[1]), float(a[2]), 1.0) if (a is Array and a.size() >= 3) else Color.WHITE
-	smat.sky_top_color = c.call("sky_top", [0.16, 0.42, 0.68])
-	smat.sky_horizon_color = c.call("sky_horizon", [0.94, 0.84, 0.64])
-	smat.ground_bottom_color = c.call("ground_bottom", [0.18, 0.30, 0.22])
-	smat.ground_horizon_color = c.call("ground_horizon", [0.76, 0.80, 0.64])
-	_sun.light_color = c.call("sun_color", [1.0, 0.88, 0.68])
-	_sun.light_energy = float(_base_env_cfg.get("sun_energy", 1.72))
-	_sun.rotation_degrees = Vector3(float(_base_env_cfg.get("sun_pitch", -28.0)), float(_base_env_cfg.get("sun_yaw", 42.0)), 0.0)
-	env.ambient_light_energy = float(_base_env_cfg.get("ambient_energy", 0.36))
-	env.fog_light_color = c.call("fog_color", [0.74, 0.80, 0.74])
-	env.fog_density = float(_base_env_cfg.get("fog_density", 0.0028))

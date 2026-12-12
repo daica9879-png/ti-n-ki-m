@@ -25,6 +25,13 @@ func _ready() -> void:
 		if juice and player.has_method("get_camera"):
 			juice.bind_camera(player.get_camera())
 
+	var canvas := preload("res://world/world_state_canvas.gd").new()
+	add_child(canvas)
+	canvas.setup(player)
+	var meadow := preload("res://world/meadow.gd").new()
+	add_child(meadow)
+	meadow.setup(world_spec, player)
+
 	world_manager = WorldManager.new()
 	world_manager.name = "WorldManager"
 	add_child(world_manager)

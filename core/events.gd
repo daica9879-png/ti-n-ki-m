@@ -29,3 +29,7 @@ signal calligraphy_ultimate_triggered(title: String, subtitle: String, tint: Col
 signal npc_interaction_requested(npc_id: String, npc_name: String, role: String)
 signal mount_toggled(is_mounted: bool)
 signal lobby_toggle_requested()
+
+signal surface_created(material: ShaderMaterial, half_extent: float)
+signal surface_struck(position: Vector3, radius: float, channels: Color)
+signal sky_gust(strength: float)

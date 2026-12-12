@@ -109,9 +109,11 @@ void fragment() {
 		}
 	}
 
-	ALBEDO = col;
-	EMISSION = emis;
-	ROUGHNESS = rough;
+	float weave = sin(UV.y * 105.0 + 2.0 * sin(UV.x * 47.0));
+	ALBEDO = col * (0.83 + 0.038 * weave);
+	EMISSION = col * vec3(0.03,0.057,0.094);
+	EMISSION += emis * 0.44;
+	ROUGHNESS = max(rough,0.78);
 	METALLIC = metal;
-	SPECULAR = 0.28;
+	SPECULAR = 0.10;
 }

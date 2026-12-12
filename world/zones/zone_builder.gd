@@ -114,6 +114,15 @@ static func _build_terrain_mesh(
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = norms
+	var tangents := PackedFloat32Array()
+	tangents.resize(norms.size() * 4)
+	for i in norms.size():
+		var t := Vector3.FORWARD.cross(norms[i]).normalized()
+		tangents[i * 4] = t.x
+		tangents[i * 4 + 1] = t.y
+		tangents[i * 4 + 2] = t.z
+		tangents[i * 4 + 3] = -1.0
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_COLOR] = cols
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
@@ -133,6 +142,8 @@ static func _build_terrain_mesh(
 		t_mat.set_shader_parameter("use_path_albedo", 1.0)
 	else:
 		t_mat.set_shader_parameter("use_path_albedo", 0.0)
+	t_mat.set_shader_parameter("green_ground", 1.0 if spec.biome in ["bamboo_courtyard","bamboo_town","ancient_ruins"] else 0.0)
+	Events.surface_created.emit(t_mat, spec.half_extent)
 	terrain_mesh.surface_set_material(0, t_mat)
 
 	var mi := MeshInstance3D.new()
@@ -153,28 +164,28 @@ static func _build_terrain_mesh(
 	cs.scale = Vector3(step, 1.0, step)
 	body.add_child(cs)
 
-static func add_ink_horizon_ring(parent: Node3D, ecfg: Dictionary, radius: float, height: float, base_y: float) -> void:
-	var ring := MeshInstance3D.new()
-	ring.name = "InkWashHorizon360"
-	var cm := CylinderMesh.new()
-	cm.top_radius = radius
-	cm.bottom_radius = radius
-	cm.height = height
-	cm.radial_segments = 64
-	cm.rings = 1
-	cm.cap_top = false
-	cm.cap_bottom = false
-	ring.mesh = cm
-	ring.position = Vector3(0.0, base_y + height * 0.42, 0.0)
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var sm := ShaderMaterial.new()
-	sm.shader = HORIZON_SHADER
-	sm.set_shader_parameter("far_peak_col", _arr_col(ecfg.get("horizon_far", [0.46, 0.60, 0.68])))
-	sm.set_shader_parameter("mid_peak_col", _arr_col(ecfg.get("horizon_mid", [0.28, 0.44, 0.52])))
-	sm.set_shader_parameter("near_peak_col", _arr_col(ecfg.get("horizon_near", [0.16, 0.28, 0.34])))
-	sm.set_shader_parameter("mist_base_col", _arr_col(ecfg.get("fog_color", [0.78, 0.84, 0.80])))
-	ring.material_override = sm
-	parent.add_child(ring)
+static func add_ink_horizon_ring(parent: Node3D) -> void:
+	var palette := ["#2F8A52", "#3F7FA0", "#5F86C8", "#8FA8E0"]
+	for i in 4:
+		var radius: float = [520.0, 900.0, 1500.0, 2400.0][i]
+		var ring := MeshInstance3D.new()
+		ring.name = "Karst%d" % i
+		var cm := CylinderMesh.new()
+		cm.top_radius = radius
+		cm.bottom_radius = radius
+		cm.height = radius * (0.24 + 0.115 * i)
+		cm.radial_segments = 120
+		cm.cap_top = false
+		cm.cap_bottom = false
+		ring.mesh = cm
+		ring.position.y = cm.height * 0.5 - radius * 0.092
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var sm := ShaderMaterial.new()
+		sm.shader = HORIZON_SHADER
+		sm.set_shader_parameter("pigment", Color(palette[i]))
+		sm.set_shader_parameter("layer_index", float(i))
+		ring.material_override = sm
+		parent.add_child(ring)
 
 static func add_waterfall(parent: Node3D, top_pos: Vector3, width: float, drop_h: float, yaw_deg: float) -> void:
 	var wf := MeshInstance3D.new()
@@ -315,7 +326,7 @@ static func _arr_col(arr: Variant) -> Color:
 # ==============================================================================
 static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 144.0, 88, TEX_BAMBOO, NRM_BAMBOO, TEX_CLIFF, TEX_COURTYARD, true)
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 165.0, 95.0, -8.0)
+	add_ink_horizon_ring(parent)
 
 	# 1. Tứ Hợp Viện Cổ Trang (Main Hall + Western Study Wing + Bronze Incense Brazier + Sect Banners!)
 	var house := catalog.spawn_raw(&"ancient_house", 1.18)
@@ -371,6 +382,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	lake.mesh = pm
 	lake.position = Vector3(24.0, spec.water_level, -12.0)
 	var wmat := ShaderMaterial.new(); wmat.shader = WATER_SHADER
+	Events.surface_created.emit(wmat, spec.half_extent)
 	lake.material_override = wmat
 	parent.add_child(lake)
 
@@ -447,7 +459,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 # ==============================================================================
 static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 340.0, 112, TEX_BAMBOO, NRM_BAMBOO, TEX_CLIFF, TEX_COURTYARD, true)
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 340.0, 155.0, -14.0)
+	add_ink_horizon_ring(parent)
 
 	# 1. Wide Winding Jade Spirit River running 320m north-south
 	var river := MeshInstance3D.new()
@@ -455,6 +467,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 	river.mesh = rm
 	river.position = Vector3(5.5, spec.water_level, 0.0)
 	var wmat := ShaderMaterial.new(); wmat.shader = WATER_SHADER
+	Events.surface_created.emit(wmat, spec.half_extent)
 	river.material_override = wmat
 	parent.add_child(river)
 
@@ -579,7 +592,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 # ==============================================================================
 static func _build_sword_graveyard(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 300.0, 108, TEX_SWORD_GRAVE, NRM_SWORD_GRAVE, TEX_CLIFF, TEX_COURTYARD, false)
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 310.0, 145.0, -10.0)
+	add_ink_horizon_ring(parent)
 
 	# 1. Monumental 34m Shattered Ancient Divine Greatsword + 2 Secondary Broken Colossus Blades in valleys!
 	var colossus := catalog.spawn_raw(&"colossus_sword", 1.55)
@@ -832,17 +845,17 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 		if tmat:
 			tmat.set_shader_parameter("stone_path_col", Color(0.84, 0.92, 0.98))
 			tmat.set_shader_parameter("sand_shore_col", Color(0.76, 0.88, 0.96))
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 270.0, 140.0, -12.0)
+	add_ink_horizon_ring(parent)
 
 	# Glacial Frozen Lotus Lake + Jade Gate + 3 Ice-Jade Pavilions + Frost Pines!
 	var lake := MeshInstance3D.new()
 	var lm := PlaneMesh.new(); lm.size = Vector2(34.0, 34.0)
 	lake.mesh = lm
 	lake.position = Vector3(34.0, spec.water_level, -12.0)
-	var ice_mat := StandardMaterial3D.new()
-	ice_mat.albedo_color = Color(0.64, 0.88, 1.0, 0.88)
-	ice_mat.metallic = 0.25; ice_mat.roughness = 0.14
-	ice_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var ice_mat := ShaderMaterial.new()
+	ice_mat.shader = WATER_SHADER
+	ice_mat.set_shader_parameter("winter", 1.0)
+	Events.surface_created.emit(ice_mat, spec.half_extent)
 	lake.material_override = ice_mat
 	parent.add_child(lake)
 
@@ -872,7 +885,7 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 # ==============================================================================
 static func _build_blood_sea(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 280.0, 104, TEX_SWORD_GRAVE, NRM_SWORD_GRAVE, TEX_CLIFF, TEX_COURTYARD, false)
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 290.0, 145.0, -12.0)
+	add_ink_horizon_ring(parent)
 
 	# Glowing Crimson Blood Ocean stretching across the entire 280x280m Blood Sea!
 	var sea := MeshInstance3D.new()
@@ -913,7 +926,7 @@ static func _build_blood_sea(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 # ==============================================================================
 static func _build_ancient_ruins(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 320.0, 108, TEX_COURTYARD, NRM_CLIFF, TEX_CLIFF, TEX_COURTYARD, true)
-	add_ink_horizon_ring(parent, zdict.get("environment", {}), 330.0, 155.0, -12.0)
+	add_ink_horizon_ring(parent)
 
 	# Monumental Ancient Ruins: Shattered Gate, 4 Ancient Celestial Temple Ruins, Colossus Sword & Iron Chains!
 	var gate := catalog.spawn_raw(&"son_mon_co_lau", 1.38)

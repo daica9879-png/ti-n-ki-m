@@ -1,5 +1,10 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_disabled;
+#include "res://shaders/element_surface.gdshaderinc"
+uniform vec3 glade : source_color = vec3(0.176,0.431,0.243);
+uniform vec3 meadow : source_color = vec3(0.408,0.659,0.275);
+uniform vec3 sun_patch : source_color = vec3(0.651,0.784,0.353);
+uniform float green_ground = 1.0;
 
 uniform float water_level = -0.35;
 uniform sampler2D ground_albedo : source_color, filter_linear_mipmap, repeat_enable;
@@ -46,11 +51,14 @@ void fragment() {
 	float slope = clamp(v_world_norm.y, 0.0, 1.0);
 	float height = v_world_pos.y;
 
-	// Dual-scale Nano Banana 3 hand-painted emerald meadow texture (eliminates tiling repetition!)
-	vec3 g_near = texture(ground_albedo, xz * 0.14).rgb;
-	vec3 g_far = texture(ground_albedo, xz * 0.042 + vec2(0.37, 0.71)).rgb;
-	vec3 grass = mix(g_near, g_far, 0.38) * mix(0.84, 1.14, macro_n);
-	grass = mix(grass, grass * vec3(0.86, 1.06, 0.92), smoothstep(0.42, 0.85, v_col.b) * 0.45);
+	float light_pool = smoothstep(0.21,0.86, macro_n * 0.68 + mid_n * 0.32);
+	vec3 local = texture(ground_albedo, xz * 0.14 + mid_n * 0.03).rgb;
+	vec3 broad = texture(ground_albedo, xz.yx * 0.047 + 0.37).rgb;
+	vec3 grass = mix(glade, meadow, smoothstep(0.0,0.63,light_pool));
+	grass = mix(grass, sun_patch, smoothstep(0.62,1.0,light_pool));
+	grass *= 0.73 + dot(local + broad,vec3(0.14,0.24,0.07));
+	if (OUTPUT_IS_SRGB) { grass *= vec3(0.66,0.73,0.64); }
+	grass = mix(mix(local,broad,0.34) * 0.72,grass,green_ground);
 
 	// Ancient flagstone mountain path OR Nano Banana 3 hand-painted courtyard flagstone texture!
 	float trail_w = clamp(v_col.r + (mid_n - 0.5) * 0.14, 0.0, 1.0);
@@ -63,7 +71,7 @@ void fragment() {
 	// Riverbank wet silt & cobbles
 	float sub_mask = 1.0 - smoothstep(water_level - 0.30, water_level + 0.06, height);
 	float wet_rim = (1.0 - smoothstep(water_level + 0.02, water_level + 0.42, height)) * (1.0 - sub_mask * 0.5);
-	float dry_shore = 1.0 - smoothstep(water_level + 0.24, water_level + 1.32, height);
+	float dry_shore = 1.0 - smoothstep(water_level + 0.04, water_level + 0.32, height);
 	vec3 shore = mix(mix(sand_shore_col, vec3(0.18, 0.24, 0.22), wet_rim), vec3(0.10, 0.17, 0.20), sub_mask);
 
 	// Tri-planar-inspired Nano Banana 3 hand-painted Ink-Wash Cliff Rock
@@ -71,19 +79,32 @@ void fragment() {
 	vec3 rock_side = texture(cliff_albedo, vec2((xz.x + xz.y) * 0.09, height * 0.14)).rgb;
 	vec3 rock = mix(rock_side, rock_xz, slope * 0.55) * mix(0.82, 1.16, macro_n);
 
-	float rock_mask = smoothstep(0.84, 0.60, slope + (mid_n - 0.5) * 0.10);
+	rock = mix(rock * vec3(0.72,0.85,1.0),vec3(0.24,0.32,0.41),0.29);
+	rock += vec3(0.036,0.047,0.009) * (1.0 - slope);
+	rock = mix(rock,glade,smoothstep(0.68,0.84,slope) * mid_n);
+	float rock_mask = 1.0 - smoothstep(0.60,0.84,slope + (mid_n - 0.5) * 0.10);
 	float peak_rock = smoothstep(10.5, 20.5, height) * 0.70;
 	rock_mask = clamp(max(rock_mask, peak_rock * (1.0 - smoothstep(0.85, 0.96, slope))), 0.0, 1.0);
 
-	vec3 col = mix(grass, flagstone, path_mask * 0.88);
+	float joints = 1.0 - tile_grid;
+	flagstone = mix(flagstone * vec3(0.80,0.88,0.91), glade, joints * mid_n * 0.68);
+	vec3 col = mix(grass, flagstone, path_mask * 0.94);
 	col = mix(col, shore, dry_shore * 0.88);
 	col = mix(col, rock, rock_mask);
 
-	ALBEDO = col;
+	vec4 paint = surface_state(xz);
+	col = mix(col, vec3(0.03,0.48,0.19),paint.b * (0.57 + 0.36 * mid_n));
+	if (paint.g > 0.01) {
+		col = mix(col,ice_color(xz,(INV_VIEW_MATRIX * vec4(VIEW,0.0)).xyz),paint.g);
+	}
+	float charred = smoothstep(0.10,0.84,paint.r + (mid_n - 0.5) * 0.18);
+	float coal = charred * (1.0 - charred) * 3.5;
+	ALBEDO = mix(col,vec3(0.026,0.025,0.043),charred);
+	EMISSION = vec3(0.66,0.046,0.005) * coal + vec3(0.006,0.018,0.026) * (1.0 - charred);
 	vec3 gn = texture(ground_normal, xz * 0.14).rgb;
 	vec3 cn = texture(cliff_normal, xz * 0.10).rgb;
 	NORMAL_MAP = mix(gn, cn, rock_mask);
-	NORMAL_MAP_DEPTH = normal_strength;
+	NORMAL_MAP_DEPTH = normal_strength * 0.24;
 	float wet_gloss = clamp(wet_rim + sub_mask * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.86, 0.68, rock_mask), 0.24, wet_gloss);
 	SPECULAR = mix(0.22, 0.56, wet_gloss + rock_mask * 0.28);

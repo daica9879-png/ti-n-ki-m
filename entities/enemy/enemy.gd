@@ -48,6 +48,8 @@ func _ready() -> void:
 
 func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog) -> void:
 	role_id = new_role
+	if role_id.ends_with("_boss") or role_id in ["truc_vuong", "yeu_soai"]:
+		add_to_group("grass_boss")
 	world_spec = p_spec
 	catalog = p_catalog
 

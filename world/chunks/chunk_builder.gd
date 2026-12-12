@@ -81,6 +81,15 @@ static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = norms
+	var tangents := PackedFloat32Array()
+	tangents.resize(norms.size() * 4)
+	for i in norms.size():
+		var t := Vector3.FORWARD.cross(norms[i]).normalized()
+		tangents[i * 4] = t.x
+		tangents[i * 4 + 1] = t.y
+		tangents[i * 4 + 2] = t.z
+		tangents[i * 4 + 3] = -1.0
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_COLOR] = cols
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
@@ -95,6 +104,7 @@ static func build_chunk(cx: int, cz: int, spec: WorldSpec, catalog: ModelCatalog
 	t_mat.set_shader_parameter("cliff_albedo", TEX_CLIFF)
 	t_mat.set_shader_parameter("cliff_normal", NRM_CLIFF)
 	t_mat.set_shader_parameter("normal_strength", 0.92)
+	Events.surface_created.emit(t_mat, spec.half_extent)
 	terrain_mesh.surface_set_material(0, t_mat)
 
 	var mesh_inst := MeshInstance3D.new()

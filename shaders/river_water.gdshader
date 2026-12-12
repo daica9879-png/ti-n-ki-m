@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
+#include "res://shaders/element_surface.gdshaderinc"
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform float winter = 0.0;
 uniform vec3 deep_color : source_color = vec3(0.03, 0.22, 0.28);
 uniform vec3 mid_color : source_color = vec3(0.06, 0.38, 0.40);
 uniform vec3 shallow_color : source_color = vec3(0.16, 0.54, 0.48);
@@ -9,7 +12,7 @@ uniform vec3 foam_color : source_color = vec3(0.92, 0.98, 1.0);
 uniform float flow_speed = 0.65;
 
 varying vec3 v_world_pos;
-varying float v_depth;
+
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(127.1, 311.7));
@@ -32,12 +35,16 @@ void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float w1 = sin(wp.x * 1.15 + TIME * 1.9) * cos(wp.z * 0.75 - TIME * 1.6);
 	float w2 = sin(wp.z * 1.9 - wp.x * 0.65 - TIME * 2.4);
-	VERTEX.y += (w1 * 0.018 + w2 * 0.008) * smoothstep(0.0, 0.35, COLOR.r * 2.0);
+	VERTEX.y += (w1 * 0.018 + w2 * 0.008) * (1.0 - smoothstep(0.20,0.25,max(winter,surface_state(wp.xz).g)));
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_depth = COLOR.r * 2.0;
+
 }
 
 void fragment() {
+	float z = textureLod(depth_tex,SCREEN_UV,0.0).r;
+	vec3 clip = vec3(SCREEN_UV * 2.0 - 1.0,OUTPUT_IS_SRGB ? z * 2.0 - 1.0 : z);
+	vec4 floor_point = INV_PROJECTION_MATRIX * vec4(clip,1.0);
+	float v_depth = max(0.0, VERTEX.z - floor_point.z / max(floor_point.w,0.00001));
 	vec2 uv1 = v_world_pos.xz * vec2(0.95, 0.62) + vec2(0.08, -1.0) * TIME * flow_speed;
 	vec2 uv2 = v_world_pos.xz * vec2(1.95, 1.35) + vec2(-0.16, -0.88) * TIME * (flow_speed * 1.35);
 	float n1 = noise2d(uv1);
@@ -66,8 +73,14 @@ void fragment() {
 	float current_foam = smoothstep(0.84, 0.96, streak_n) * smoothstep(0.25, 0.75, v_depth) * 0.24;
 	float foam = clamp(shore_foam + current_foam, 0.0, 0.85);
 
-	ALBEDO = mix(water_col, foam_color, foam);
-	ALPHA = clamp(mix(0.38, 0.92, smoothstep(0.02, 1.15, v_depth)) + fresnel * 0.24 + foam * 0.32, 0.34, 0.96);
+	float freeze = max(winter,surface_state(v_world_pos.xz).g);
+	float frozen = smoothstep(0.20,0.26,freeze);
+	ALBEDO = mix(water_col,foam_color,foam);
+	if (frozen > 0.0) {
+		ALBEDO = mix(ALBEDO, ice_color(v_world_pos.xz,(INV_VIEW_MATRIX * vec4(VIEW,0.0)).xyz), frozen);
+	}
+	EMISSION = sky_reflect_col * fresnel * 0.27;
+	ALPHA = max(frozen * 0.97, clamp(mix(0.38, 0.92, smoothstep(0.02, 1.15, v_depth)) + fresnel * 0.24 + foam * 0.32, 0.34, 0.96));
 	ROUGHNESS = mix(0.06, 0.28, foam);
-	SPECULAR = 0.88;
+	SPECULAR = 0.24;
 }

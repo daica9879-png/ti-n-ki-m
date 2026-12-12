@@ -212,6 +212,9 @@ func extract_multimesh_array(slot: StringName) -> ArrayMesh:
 	root.free()
 
 	if combined.get_surface_count() > 0:
+		if slot == &"bamboo_cluster":
+			for surface in combined.get_surface_count():
+				combined.surface_set_material(surface, PbrMaterialEnhancer.get_foliage_material("bamboo"))
 		_multimesh_cache[slot] = combined
 		return combined
 	return null

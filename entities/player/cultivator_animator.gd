@@ -30,7 +30,7 @@ const FPS := 30.0
 var skeleton: Skeleton3D = null
 var anim_player: AnimationPlayer = null
 var foot_placer: FootPlacer = null
-var two_bone_ik: TwoBoneIK3D = null
+var two_bone_ik: SkeletonModifier3D = null
 var hand_sword: Node3D = null
 var robe_mat: ShaderMaterial = null
 
@@ -73,7 +73,7 @@ func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = 
 	if not is_demon:
 		_attach_hand_spirit_sword()
 		_setup_fashion_bone_anchors()
-	if enable_ik:
+	if enable_ik and ClassDB.class_exists("TwoBoneIK3D"):
 		_setup_foot_ik(char_root)
 
 	_play_clip("idle", 0.0)
@@ -400,7 +400,7 @@ func _setup_foot_ik(char_root: Node3D) -> void:
 	foot_placer.ankle_height = ANKLE_H
 	skeleton.add_child(foot_placer)
 
-	two_bone_ik = TwoBoneIK3D.new()
+	two_bone_ik = ClassDB.instantiate("TwoBoneIK3D") as SkeletonModifier3D
 	skeleton.add_child(two_bone_ik)
 	two_bone_ik.setting_count = 2
 	for i in range(2):
@@ -410,7 +410,7 @@ func _setup_foot_ik(char_root: Node3D) -> void:
 		two_bone_ik.set_end_bone_name(i, side + "Foot")
 		two_bone_ik.set_target_node(i, two_bone_ik.get_path_to(targets[i]))
 		two_bone_ik.set_pole_node(i, two_bone_ik.get_path_to(poles[i]))
-		two_bone_ik.set_pole_direction(i, SkeletonModifier3D.SECONDARY_DIRECTION_PLUS_Z)
+		two_bone_ik.set_pole_direction(i, ClassDB.class_get_integer_constant("SkeletonModifier3D", "SECONDARY_DIRECTION_PLUS_Z"))
 
 static func _solve_leg(dz: float, dy: float) -> Vector3:
 	var d := clampf(sqrt(dz * dz + dy * dy), 0.12, THIGH_LEN + SHIN_LEN - 0.002)

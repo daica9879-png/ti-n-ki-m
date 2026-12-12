@@ -88,6 +88,7 @@ func toggle_graphics_preset() -> bool:
 		encounter_director.max_active_enemies = 36 if high_graphics_preset else 24
 	if not current_zone_dict.is_empty():
 		_apply_environment(current_zone_dict.get("environment", {}))
+		atmosphere.apply_atmosphere()
 	Events.graphics_quality_changed.emit(high_graphics_preset)
 	Events.notification_pushed.emit("Đồ Họa HH3D: CAO (Volumetric Fog + SSAO + 36 Quái)" if high_graphics_preset else "Đồ Họa: TRUNG BÌNH (Tối ưu FPS Intel UHD · 24 Quái)")
 	return high_graphics_preset
@@ -274,30 +275,32 @@ func _apply_environment(ecfg: Dictionary) -> void:
 			smat_cos.set_shader_parameter("energy", 1.55)
 			sky.sky_material = smat_cos
 		else:
-			var smat := ProceduralSkyMaterial.new()
-			smat.sky_top_color = _arr_col(ecfg.get("sky_top", [0.15, 0.35, 0.58]))
-			smat.sky_horizon_color = _arr_col(ecfg.get("sky_horizon", [0.92, 0.80, 0.64]))
-			smat.ground_bottom_color = _arr_col(ecfg.get("ground_bottom", [0.22, 0.36, 0.32]))
-			smat.ground_horizon_color = _arr_col(ecfg.get("ground_horizon", [0.82, 0.74, 0.62]))
-			smat.sun_angle_max = 28.0
+			var smat := ShaderMaterial.new()
+			smat.shader = preload("res://shaders/painted_sky.gdshader")
 			sky.sky_material = smat
+			sky.radiance_size = Sky.RADIANCE_SIZE_256
+
 
 		env.background_mode = Environment.BG_SKY
 		env.sky = sky
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		env.ambient_light_energy = float(ecfg.get("ambient_energy", 0.36))
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("#3B66A0")
+		env.ambient_light_sky_contribution = 0.0
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		env.ambient_light_energy = 0.44
 		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_exposure = 1.06
+		env.tonemap_exposure = 0.92
 
 		# Cinematic HH3D Color Grading + SSAO + Volumetric Fog (High Preset toggleable via [F8]!)
-		env.adjustment_enabled = true
+		env.adjustment_enabled = false
 		env.adjustment_contrast = 1.08
 		env.adjustment_saturation = 1.14
-		env.ssao_enabled = high_graphics_preset
+		var forward := RenderingServer.get_rendering_device() != null
+		env.ssao_enabled = high_graphics_preset and forward
 		env.ssao_radius = 1.35
 		env.ssao_intensity = 1.65
 
-		var want_vol := bool(ecfg.get("volumetric_fog", false)) and high_graphics_preset
+		var want_vol := bool(ecfg.get("volumetric_fog", false)) and high_graphics_preset and forward
 		env.volumetric_fog_enabled = want_vol
 		if want_vol:
 			env.volumetric_fog_density = float(ecfg.get("volumetric_density", 0.008))
@@ -310,14 +313,14 @@ func _apply_environment(ecfg: Dictionary) -> void:
 		env.fog_density = float(ecfg.get("fog_density", 0.0028))
 
 		env.glow_enabled = true
-		env.glow_intensity = float(ecfg.get("glow_intensity", 0.50))
+		env.glow_intensity = 0.32
 		env.glow_strength = 0.96
-		env.glow_bloom = 0.16
-		env.glow_hdr_threshold = 1.16
+		env.glow_bloom = 0.12
+		env.glow_hdr_threshold = 1.25
 
 	if sun_light != null:
-		sun_light.light_color = _arr_col(ecfg.get("sun_color", [1.0, 0.88, 0.66]))
-		sun_light.light_energy = float(ecfg.get("sun_energy", 1.75))
+		sun_light.light_color = Color("#FFF0D4")
+		sun_light.light_energy = 1.22
 		sun_light.shadow_enabled = true
 		sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if high_graphics_preset else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun_light.directional_shadow_max_distance = 150.0 if high_graphics_preset else 90.0
