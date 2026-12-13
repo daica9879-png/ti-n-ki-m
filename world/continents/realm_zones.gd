@@ -163,3 +163,16 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D, ecfg: D
 		sun.light_energy = 1.3 if demon else 1.3
 		sun.basis = Basis.looking_at(-(MOON_DIR if demon else SUN_DIR).normalized())
 		sun.directional_shadow_max_distance = 260.0 if high else 160.0
+
+const FIELDS := ["van_thu_linh_son","xich_viem_dung_nham","u_minh_hoang_tuyen"]
+
+static func expedition_camps(id: String) -> Array[Dictionary]:
+	var camps: Array[Dictionary] = []
+	for row in 4:
+		for col in 4:
+			var i := row*4+col
+			var p := Vector2((col-1.5)*82.0,[-145,-78,72,142][row])
+			camps.append({"id":"%s_%02d" % [id,i],"name":"Thú sào %02d" % (i+1),
+				"roles":["truc_vuong" if col==row else "truc_yeu_lang","yeu_binh"],
+				"pos":[p.x,p.y],"vein":col==row,"respawn":120.0})
+	return camps

@@ -22,7 +22,7 @@ const WEATHER_NAMES := {
 }
 
 ## Zones with their own sky, which the time-of-day cycle must leave alone.
-const FIXED_SKY_BIOMES := ["cosmic_battlefield", "celestial_realm", "demon_realm"]
+const FIXED_SKY_BIOMES := ["van_thu_linh_son","xich_viem_dung_nham","u_minh_hoang_tuyen","cosmic_battlefield", "celestial_realm", "demon_realm"]
 
 var _gust: Tween
 

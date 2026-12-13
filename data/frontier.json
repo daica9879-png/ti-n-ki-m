@@ -298,6 +298,7 @@
   },
   {
     "id": "xich_dia",
+    "expedition": "xich_viem_dung_nham",
     "short": "Xích Địa",
     "name": "Xích Diệm Ma Thành",
     "climate": "ember",
@@ -406,6 +407,7 @@
   },
   {
     "id": "u_minh",
+    "expedition": "u_minh_hoang_tuyen",
     "short": "U Minh",
     "name": "U Minh Động Thiên",
     "climate": "ember",
@@ -730,6 +732,7 @@
   },
   {
     "id": "linh_son",
+    "expedition": "van_thu_linh_son",
     "short": "Linh Sơn",
     "name": "Linh Sơn Trúc Viện",
     "climate": "jade",

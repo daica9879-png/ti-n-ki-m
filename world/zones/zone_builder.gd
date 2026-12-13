@@ -25,6 +25,9 @@ const NRM_CLIFF := preload("res://assets/textures/tex_xianxia_cliff_normal.png")
 
 static func build_zone(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	var biome: String = String(zdict.get("biome", "bamboo_courtyard"))
+	if biome in RealmZones.FIELDS:
+		RealmExpedition.build(parent,spec,catalog)
+		return
 	match biome:
 		"bamboo_courtyard":
 			_build_bamboo_courtyard(parent, zdict, spec, catalog)
@@ -66,7 +69,7 @@ static func _build_terrain_mesh(
 		for gx in range(rows):
 			var wx := (float(gx) - float(divs) * 0.5) * step
 			var wz := (float(gz) - float(divs) * 0.5) * step
-			height_samples[gz * rows + gx] = spec.sample_height(wx, wz)
+			height_samples[gz * rows + gx] = spec.expedition.floor_at(wx,wz) if spec.expedition else spec.sample_height(wx, wz)
 
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -157,6 +160,11 @@ static func _build_terrain_mesh(
 	body.collision_layer = 1
 	body.collision_mask = 0
 	parent.add_child(body)
+	if spec.expedition:
+		var collider := CollisionShape3D.new()
+		collider.shape = terrain_mesh.create_trimesh_shape()
+		body.add_child(collider)
+		return
 	var h_shape := HeightMapShape3D.new()
 	h_shape.map_width = rows
 	h_shape.map_depth = rows
