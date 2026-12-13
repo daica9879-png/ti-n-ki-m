@@ -37,7 +37,10 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 		flow.set_shader_parameter("souls",1.0)
 	var river := PlaneMesh.new()
 	river.size = Vector2(2*lay.half,60)
-	_mesh(root,river,Vector3.ZERO,flow).name = "Current"
+	var current := _mesh(root,river,Vector3.ZERO,flow)
+	current.name = "Current"
+	if k!=1:
+		LakeMirror.attach(root,current,flow)
 	var stone := StandardMaterial3D.new()
 	stone.albedo_texture = preload("res://assets/textures/pbr_details/mossy_stone_albedo.png")
 	stone.uv1_scale = Vector3(3,5,1)

@@ -2,6 +2,11 @@ class_name BiomeGarden
 extends GardenBatch
 ## Authored garden centers in world XZ. The existing height field owns all elevations.
 const SITES := {
+	"van_thu_linh_son": [Vector2(-22,29),Vector2(21,27),Vector2(38,26),Vector2(27,-27),Vector2(-22,-28),Vector2(-38,41),Vector2(21,-71),Vector2(-24,66)],
+	"xich_viem_dung_nham": [Vector2(18,31),Vector2(39,28),Vector2(-28,28),Vector2(16,-31),Vector2(-21,-26),Vector2(-33,53),Vector2(-22,-71),Vector2(32,74)],
+	"u_minh_hoang_tuyen": [Vector2(-23,28),Vector2(-32,27),Vector2(16,31),Vector2(-19,-31),Vector2(21,-30),Vector2(-24,47),Vector2(18,-68),Vector2(31,63)],
+	"celestial_realm": [Vector2(-29,76),Vector2(-47,87),Vector2(29,64),Vector2(53,86),Vector2(22,112),Vector2(-25,104)],
+	"demon_realm": [Vector2(-100,38),Vector2(-86,9),Vector2(-57,27),Vector2(-28,-13),Vector2(-125,-12),Vector2(-123,52)],
 	"sword_graveyard": [Vector2(-11,36),Vector2(13,42),Vector2(-21,18),Vector2(23,12),Vector2(-16,-26),Vector2(12,-48),Vector2(-29,-73),Vector2(36,63)],
 	"snow_peak": [Vector2(21,-7),Vector2(32,2),Vector2(46,-6),Vector2(36,-26),Vector2(-12,23),Vector2(14,34),Vector2(-13,-43),Vector2(16,-51)],
 	"blood_sea": [Vector2(-8,15),Vector2(5,36),Vector2(39,-7),Vector2(-41,-10),Vector2(51,46),Vector2(-51,41),Vector2(12,-58),Vector2(-7,-16)],
@@ -13,6 +18,11 @@ const SITES := {
 }
 # Rock, foliage and vertical rock scale.
 const PALETTE := {
+	"van_thu_linh_son": ["879e80","ffffff",.92],
+	"xich_viem_dung_nham": ["71443b","ff5823",2.4],
+	"u_minh_hoang_tuyen": ["756d99","a766ff",1.16],
+	"celestial_realm": ["c2cad6","ffd0af",.86],
+	"demon_realm": ["664255","de2e41",2.05],
 	"sword_graveyard": ["817f89","dc952e",1.85],
 	"snow_peak": ["c0d6ec","d7f7ff",1.16],
 	"blood_sea": ["5d4457","ff2846",1.64],
@@ -46,6 +56,23 @@ static func populate(parent: Node3D,world: WorldSpec,zone: Dictionary) -> void:
 		for island in world.cosmic_islands.slice(1):
 			var p: Vector3 = island.pos
 			sites.append(Vector2(p.x,p.z)+Vector2.from_angle(sites.size()*2.4)*float(island.radius)*.53)
+	if world.realm:
+		# Satellites are hundreds of metres apart. Cull them independently.
+		for island in world.realm.islands.slice(1):
+			var sat := BiomeGarden.new()
+			garden.add_child(sat)
+			sat.spec = world
+			sat.reserved = garden.reserved
+			sat.draw_limit = 165
+			sat._palette(PALETTE[world.biome])
+			sat.rng.seed = hash(island.tag)
+			for angle in [.71,3.82]:
+				sat._cluster(island.c+Vector2.from_angle(angle)*float(island.r)*.6,false,1.24)
+			sat._flush()
+		for pool in world.realm.pools:
+			var p: Vector3 = pool.c
+			if pool.island=="main" and world.realm.side==RealmLayout.DEMON:
+				sites.append(Vector2(p.x,p.z).move_toward(Vector2.ZERO,float(pool.r)+4))
 	var i := 0
 	for site: Vector2 in sites:
 		garden._cluster(site,(i+int(world.biome=="bamboo_courtyard"))%3==0,1.0)
@@ -58,6 +85,14 @@ func _palette(colors: Array) -> void:
 	aspect = colors[2]
 
 func _clear(p: Vector2) -> bool:
+	if spec.realm:
+		var h := spec.realm.height(p.x,p.y)
+		if h<=RealmLayout.VOID_Y or spec.realm.walkable(p.x,p.y)>h+.1:
+			return false
+		for pool in spec.realm.pools:
+			var c: Vector3 = pool.c
+			if p.distance_to(Vector2(c.x,c.z))<float(pool.r):
+				return false
 	if spec.biome=="cosmic_battlefield" and spec.sample_height(p.x,p.y)<=-27:
 		return false
 	if spec.sample_path_weight(p.x,p.y)>.18:
