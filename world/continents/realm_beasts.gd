@@ -242,21 +242,21 @@ func _update_dragon(d: Dictionary) -> void:
 		var b := _look(dir)
 		bases.append(b)
 		var r := radius * _girth(float(i) / SEGMENTS)
-		body.set_instance_transform(i, Transform3D(b.scaled_local(Vector3(r, r * 0.9, maxf(spacing * 2.6, r * 0.9))), pts[i]))
+		body.set_instance_transform(i, Transform3D(b * Basis.from_scale(Vector3(r, r * 0.9, maxf(spacing * 2.6, r * 0.9))), pts[i]))
 		if i >= 2 and i < SEGMENTS - 2:
 			var lean := b * Basis(Vector3.RIGHT, -0.55)
-			spikes.set_instance_transform(i - 2, Transform3D(lean.scaled_local(Vector3(r * 0.42, r * 1.05, r * 0.42)), pts[i] + b.y * r * 0.78))
+			spikes.set_instance_transform(i - 2, Transform3D(lean * Basis.from_scale(Vector3(r * 0.42, r * 1.05, r * 0.42)), pts[i] + b.y * r * 0.78))
 	var k := 0
 	for at: int in [7, 25]:
 		var b := bases[at]
 		var r := radius * _girth(float(at) / SEGMENTS)
 		for s: float in [-1.0, 1.0]:
-			var leg := b.scaled_local(Vector3(s * r * 0.55, r * 0.55, r * 0.55))
+			var leg := b * Basis.from_scale(Vector3(s * r * 0.55, r * 0.55, r * 0.55))
 			legs.set_instance_transform(k, Transform3D(leg, pts[at] + b.x * s * r * 0.72 - b.y * r * 0.35))
 			k += 1
 	var hb := bases[0]
 	var head: Node3D = d.head
-	head.global_transform = Transform3D(hb.scaled_local(Vector3.ONE * radius * 1.05), pts[0] - hb.z * radius * 0.5)
+	head.global_transform = Transform3D(hb * Basis.from_scale(Vector3.ONE * radius * 1.05), pts[0] - hb.z * radius * 0.5)
 	var orb: Node3D = d.pearl
 	if orb != null:
 		var ahead: Vector3 = _frame(curve, path_len, head_at + forward * spacing * 7.0)[0]

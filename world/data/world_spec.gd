@@ -38,6 +38,9 @@ func configure_for_zone(zdict: Dictionary) -> void:
 	starlight_bridges.clear()
 	realm = null
 	expedition = null
+	if biome == "lotus_isle":
+		water_level = 0.0
+		return
 	if biome in RealmZones.FIELDS:
 		expedition = ExpeditionLayout.new(biome,half_extent)
 		water_level = 0.0
@@ -118,6 +121,8 @@ func get_bound_radius() -> float:
 	return maxf(24.0, half_extent - 4.0)
 
 func sample_height(wx: float, wz: float) -> float:
+	if biome == "lotus_isle":
+		return LotusLayout.height(wx,wz)
 	if expedition:
 		return expedition.surface(wx,wz)
 	if biome == "frontier":
@@ -144,6 +149,8 @@ func sample_height(wx: float, wz: float) -> float:
 			return _sample_cloud_peaks(wx, wz)
 
 func sample_walkable_height(wx: float, wz: float) -> float:
+	if biome == "lotus_isle":
+		return LotusLayout.walkable(wx,wz)
 	if realm != null:
 		return realm.walkable(wx, wz)
 	var h := sample_height(wx, wz)

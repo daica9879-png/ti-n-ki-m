@@ -78,6 +78,8 @@ func _load_zones_json() -> void:
 				if z is Dictionary and z.has("id"):
 					zones_by_id[String(z["id"])] = z
 
+	var garden: Dictionary = zones_data.garden
+	zones_by_id[garden.id] = garden
 	for expedition: Dictionary in zones_data.get("expeditions", []):
 		expedition.camps = RealmZones.expedition_camps(expedition.id)
 		zones_by_id[expedition.id] = expedition
@@ -177,7 +179,7 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "", destin
 		_streamer = null
 		ZoneBuilder.build_zone(_zone_root, zdict, world_spec, model_catalog)
 
-	if biome not in ["frontier","cosmic_battlefield"] and not world_spec.realm:
+	if biome not in ["frontier","cosmic_battlefield","lotus_isle"] and not world_spec.realm:
 		model_catalog.decor.scatter_micro(_zone_root,world_spec)
 	_spawn_zone_portals(zdict)
 	_place_player_for_zone(zdict, arrival_portal_id, destination)

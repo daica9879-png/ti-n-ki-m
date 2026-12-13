@@ -29,6 +29,10 @@ static func build_zone(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catal
 		RealmExpedition.build(parent,spec,catalog)
 		return
 	match biome:
+		"lotus_isle":
+			var garden := LotusIsle.new()
+			parent.add_child(garden)
+			garden.build(spec,catalog)
 		"bamboo_courtyard":
 			_build_bamboo_courtyard(parent, zdict, spec, catalog)
 		"bamboo_town":
