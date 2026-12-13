@@ -13,7 +13,8 @@ func setup(model: Node3D,id: String,span: float) -> void:
 	AssetDropRegistry._normalize_to_spec(model,span,"max")
 	add_child(model)
 	for part: Node in model.find_children("*","MeshInstance3D",true,false):
-		var joint := part as Node3D
+		var joint := part as MeshInstance3D
+		PbrMaterialEnhancer.use_painted_colors(joint)
 		joints.append(joint)
 		rest.append(joint.transform)
 	rate = 3.6 + float(id.hash()%17)*0.14

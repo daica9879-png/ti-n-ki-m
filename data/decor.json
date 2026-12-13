@@ -1,5 +1,27 @@
 {
   "_doc": "Scenery and creature looks for the 43 library models in assets/models/decor. size = metres along axis (y = height, max = longest side). block = keep-out radius in metres. Set coordinates are metres inside the 100 m tile; market sets are written for the east side and mirrored for the west. wild/ground_cover entries pick by weight among those whose climates match the province (empty = every climate). creatures replace a Đại Việt creature look; scale multiplies the enemy's own span.",
+  "micro": {
+    "tea_table": {"file": "res://assets/models/details/tea_table.glb", "zones": ["legacy", "van_thu_linh_son"], "count": 4, "placement": "trail"},
+    "stele": {"file": "res://assets/models/details/stele.glb", "zones": [], "count": 4, "placement": "trail"},
+    "steps": {"file": "res://assets/models/details/steps.glb", "zones": [], "count": 4, "placement": "trail"},
+    "moss_rocks": {"file": "res://assets/models/details/moss_rocks.glb", "zones": [], "count": 96, "placement": "wild"},
+    "censer": {"file": "res://assets/models/details/censer.glb", "zones": [], "count": 2, "placement": "trail"},
+    "sword_rack": {"file": "res://assets/models/details/sword_rack.glb", "zones": [], "count": 4, "placement": "trail"},
+    "chimes": {"file": "res://assets/models/details/chimes.glb", "zones": [], "count": 4, "placement": "trail"},
+    "broken_sword": {"file": "res://assets/models/details/broken_sword.glb", "zones": [], "count": 4, "placement": "trail"},
+    "wine_jars": {"file": "res://assets/models/details/wine_jars.glb", "zones": [], "count": 4, "placement": "trail"},
+    "lantern": {"file": "res://assets/models/details/lantern.glb", "zones": [], "count": 4, "placement": "trail"},
+    "banner": {"file": "res://assets/models/details/banner.glb", "zones": [], "count": 4, "placement": "trail"},
+    "ribs": {"file": "res://assets/models/details/ribs.glb", "zones": ["u_minh_hoang_tuyen", "xich_viem_dung_nham"], "count": 16, "placement": "wild"},
+    "bang_lien": {"file": "res://assets/models/details/bang_lien.glb", "zones": ["legacy", "u_minh_hoang_tuyen"], "count": 16, "placement": "wild"},
+    "crystals": {"file": "res://assets/models/details/crystals.glb", "zones": [], "count": 40, "placement": "wild"},
+    "mushrooms": {"file": "res://assets/models/details/mushrooms.glb", "zones": [], "count": 16, "placement": "wild"},
+    "tu_chi": {"file": "res://assets/models/details/tu_chi.glb", "zones": ["legacy", "van_thu_linh_son"], "count": 16, "placement": "wild"},
+    "lotus": {"file": "res://assets/models/details/lotus.glb", "zones": ["van_thu_linh_son"], "count": 45, "placement": "pool"},
+    "huyet_sam": {"file": "res://assets/models/details/huyet_sam.glb", "zones": ["xich_viem_dung_nham", "legacy"], "count": 16, "placement": "wild"},
+    "spider_lily": {"file": "res://assets/models/details/spider_lily.glb", "zones": ["u_minh_hoang_tuyen"], "count": 1850, "placement": "bank"},
+    "herb": {"file": "res://assets/models/details/herb.glb", "zones": ["van_thu_linh_son", "legacy"], "count": 450, "placement": "bank"}
+  },
   "models": {
     "straw_hat":        {"file": "res://assets/models/decor/straw_hat.glb",        "size": 0.62, "axis": "max", "name": "Nón lá tua đỏ"},
     "leather_vest":     {"file": "res://assets/models/decor/leather_vest.glb",     "size": 0.78, "axis": "y",   "name": "Giáp da"},

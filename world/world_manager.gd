@@ -177,6 +177,8 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "", destin
 		_streamer = null
 		ZoneBuilder.build_zone(_zone_root, zdict, world_spec, model_catalog)
 
+	if biome not in ["frontier","cosmic_battlefield"] and not world_spec.realm:
+		model_catalog.decor.scatter_micro(_zone_root,world_spec)
 	_spawn_zone_portals(zdict)
 	_place_player_for_zone(zdict, arrival_portal_id, destination)
 

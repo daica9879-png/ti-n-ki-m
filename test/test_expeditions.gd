@@ -18,6 +18,14 @@ func _run() -> void:
 	var world: Node = game.world_manager
 	var spec: WorldSpec = game.world_spec
 	var catalog: ModelCatalog = world.model_catalog
+	check(catalog.decor.micro.size()>=18,"detail library")
+	var seen: Dictionary = {}
+	for family: String in PbrMaterialEnhancer.DETAIL:
+		var src := StandardMaterial3D.new()
+		src.emission_enabled = true
+		src.emission = Color.CORAL
+		var mat := PbrMaterialEnhancer.detail_material(src,family)
+		check(mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission==Color.CORAL and src.albedo_texture==null,family)
 	for slot: StringName in ModelCatalog.SLOT_PATHS:
 		if not String(slot).begins_with("beast_"):
 			continue
@@ -30,7 +38,7 @@ func _run() -> void:
 		check(changed,"animation "+species)
 		var part := rig.joints[0] as MeshInstance3D
 		var mat := part.get_active_material(0) as StandardMaterial3D
-		check(mat!=null and mat.albedo_texture!=null and mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission_texture!=null,"PBR "+species)
+		check(mat!=null and mat.vertex_color_use_as_albedo and mat.albedo_texture!=null and mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission_texture!=null,"PBR "+species)
 		rig.free()
 	for id: String in RealmZones.FIELDS:
 		var zone: Dictionary = world.zones_by_id[id]
@@ -40,6 +48,12 @@ func _run() -> void:
 		await physics_frame
 		await physics_frame
 		check(world._portals_by_id.has(back.id) and zone.camps.size()>=14,"encounters")
+		for item: Node in world._zone_root.find_children("Details_*","MultiMeshInstance3D",true,false):
+			var batch := item as MultiMeshInstance3D
+			var mm := batch.multimesh
+			var mat := mm.mesh.surface_get_material(0) as StandardMaterial3D
+			check(mm.instance_count>0 and batch.cast_shadow==0 and mat.vertex_color_use_as_albedo and mat.albedo_texture!=null and mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission_texture!=null,"batch "+item.name)
+			seen[String(item.name).trim_prefix("Details_")] = true
 		var mob: Node = load("res://entities/enemy/enemy.tscn").instantiate()
 		game.add_child(mob)
 		mob.setup_3d_enemy(zone.camps[0].roles[0],spec,catalog)
@@ -52,6 +66,8 @@ func _run() -> void:
 			check(hit.has("position") and absf(hit.position.y-spec.sample_walkable_height(point.x,z))<0.015 and is_equal_approx(spec.sample_height(point.x,z),4.0),id+" floor "+str(z))
 		check(world.load_zone_immediate("dai_hoang",back.target_portal),"return")
 		await process_frame
+	for id: String in catalog.decor.micro:
+		check(seen.has(id),"missing batch "+id)
 	game.queue_free()
 	await process_frame
 	await process_frame

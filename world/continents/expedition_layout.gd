@@ -16,7 +16,12 @@ func _init(id: String,extent: float) -> void:
 	noise.frequency = 0.017
 	noise.fractal_octaves = 3
 
+func ground_path() -> String:
+	return "res://assets/textures/pbr_details/"+String(["sanctuary_ground","caldera_ground","ferry_ground"][kind])
+
 func floor_at(x: float,z: float) -> float:
+	if absf(x)<=12 and absf(z+74)<=10:
+		return DECK-0.2
 	var d := absf(z)
 	var river := lerpf(-5.0,DECK,smoothstep(16.0,30.0,d))
 	var trail := smoothstep(15.0,58.0,absf(x))*smoothstep(31.0,72.0,d)
@@ -25,6 +30,8 @@ func floor_at(x: float,z: float) -> float:
 	return river+trail*(n*7.0+smoothstep(0.1,0.76,n)*17.0)+wall*(42.0+30.0*n)*smoothstep(25,48,d)
 
 func surface(x: float,z: float) -> float:
+	if absf(x)<=13 and absf(z+74)<=12:
+		return DECK
 	if absf(x)<=WIDTH*0.5 and absf(z)<=SPAN*1.5:
 		return DECK
 	var a := floorf(x/2)*2

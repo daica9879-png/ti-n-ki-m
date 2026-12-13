@@ -81,6 +81,11 @@ static func enhance_node(root: Node, theme: String = "arch") -> void:
 			if not orig is StandardMaterial3D:
 				continue
 			var sm := orig as StandardMaterial3D
+			var family := theme if DETAIL.has(theme) else sm.resource_name.to_lower()
+			if DETAIL.has(family):
+				if not sm.albedo_texture or not sm.normal_texture or not sm.roughness_texture:
+					mi.set_surface_override_material(si,detail_material(sm,family))
+				continue
 			# Keep strongly glowing emissive lanterns/crystals/runes untouched.
 			if sm.emission_enabled and sm.emission.get_luminance() > 0.22:
 				continue
@@ -321,3 +326,31 @@ static func dress_cultivator(root: Node3D) -> void:
 			if mat.albedo_texture:
 				paint.set_shader_parameter("silk",mat.albedo_texture)
 			mi.set_surface_override_material(index,paint)
+
+const DETAIL := {"scales":"dragon_scales","fur":"beast_fur","lava":"lava_crust",
+	"ice":"crystal_ice","bronze":"aged_bronze","moss_stone":"mossy_stone"}
+
+static func detail_material(src: StandardMaterial3D,family: String) -> StandardMaterial3D:
+	var path := "res://assets/textures/pbr_details/"+String(DETAIL[family])
+	var mat := src.duplicate() as StandardMaterial3D
+	if not mat.albedo_texture:
+		mat.albedo_texture = load(path+"_albedo.png")
+	if not mat.normal_texture:
+		mat.normal_enabled = true
+		mat.normal_texture = load(path+"_normal.png")
+	if not mat.roughness_texture:
+		mat.roughness_texture = load(path+"_roughness.png")
+	if not mat.emission_enabled:
+		mat.emission_enabled = true
+		mat.emission_texture = load(path+"_emissive.png")
+	return mat
+
+# Imported glTF can retain COLOR_0 without enabling it on the material.
+# Only opt in on painted meshes in the two generated packs.
+static func use_painted_colors(part: MeshInstance3D) -> void:
+	if not part.mesh or not part.mesh.resource_path.begins_with("res://assets/models/"):
+		return
+	for i in part.mesh.get_surface_count():
+		var mat := part.get_active_material(i) as StandardMaterial3D
+		if mat and not mat.vertex_color_use_as_albedo and part.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR:
+			mat.vertex_color_use_as_albedo = true

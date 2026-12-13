@@ -63,7 +63,7 @@ void vertex() {
 void fragment() {
 	float r = length(world_pos.xz - centre.xz) / max(radius, 0.1);
 	if (lava > 0.5) {
-		vec2 p = world_pos.xz * 0.22;
+		vec2 p = world_pos.xz * 0.22 + vec2(TIME*0.11,0.0);
 		float seam = crack_edge(p + value_noise(p * 1.7 + TIME * 0.05) * 0.5);
 		float hot = 1.0 - smoothstep(0.0, 0.10, seam);
 		float glow = 1.0 - smoothstep(0.0, 0.5, seam);

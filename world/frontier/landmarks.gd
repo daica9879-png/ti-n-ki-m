@@ -125,6 +125,7 @@ func _crag(root: Node3D,region: Dictionary,at: Vector2,height: float,rng: Random
 	peak.add_child(body)
 
 func _hub(root: Node3D,region: Dictionary) -> void:
+	_catalog.decor.scatter_micro(root,_spec)
 	var plan: Dictionary = region.landmark
 	var landmark := AssetDropRegistry.frontier_landmark(plan)
 	if landmark == null:

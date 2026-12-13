@@ -18,12 +18,18 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	if k!=1:
 		RealmBeasts.wildlife(root,catalog,k==0)
 	var color: Color = [Color("#77ffc1"),Color("#ff681c"),Color("#9473ff")][k]
-	ZoneBuilder._build_terrain_mesh(root,spec,lay.half*2,int(lay.half),RealmBuilder.TEX_GROUND if k==0 else RealmBuilder.TEX_CLIFF,RealmBuilder.NRM_GROUND,RealmBuilder.TEX_CLIFF,RealmBuilder.TEX_STONE,true)
-	ZoneBuilder.add_ink_horizon_ring(root)
+	ZoneBuilder._build_terrain_mesh(root,spec,lay.half*2,int(lay.half),load(lay.ground_path()+"_albedo.png"),load(lay.ground_path()+"_normal.png"),RealmBuilder.TEX_CLIFF,RealmBuilder.TEX_STONE,true)
+	var ridges: Array = [
+		["#306b52","#3d7381","#688aa7","#91b4cc","#9ddaba"],
+		["#462032","#672f45","#924054","#ba6772","#ea8956"],
+		["#302246","#45347a","#5f5596","#8972aa","#8562b9"]][k]
+	ZoneBuilder.add_ink_horizon_ring(root,ridges)
 	var flow := ShaderMaterial.new()
 	flow.shader = RealmBuilder.LIQUID_SHADER
 	flow.set_shader_parameter("lava",1.0 if k==1 else 0.0)
 	flow.set_shader_parameter("radius",lay.half*1.5)
+	if k==1:
+		flow.set_shader_parameter("hot_col",Vector3(2.8,0.56,0.07))
 	if k==2:
 		flow.set_shader_parameter("deep_col",Color("#242d90"))
 		flow.set_shader_parameter("shallow_col",color)
@@ -39,6 +45,13 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	stone.roughness = 0.79
 	stone.normal_enabled = true
 	stone.normal_texture = ZoneBuilder.NRM_CLIFF
+	if k==1:
+		stone.albedo_texture = preload("res://assets/textures/pbr_details/lava_crust_albedo.png")
+		stone.normal_texture = preload("res://assets/textures/pbr_details/lava_crust_normal.png")
+		stone.roughness_texture = preload("res://assets/textures/pbr_details/lava_crust_roughness.png")
+		stone.emission_enabled = true
+		stone.emission_texture = preload("res://assets/textures/pbr_details/lava_crust_emissive.png")
+		stone.emission_energy_multiplier = 0.35
 	var light := RealmBuilder._flat_material("seal_"+spec.biome,color,color,1.6)
 	for j in range(-1,2):
 		var pos := Vector3(0,3.5,j*lay.SPAN)
@@ -99,7 +112,8 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 			pillar.height = rng.randf_range(6,32)
 			pillar.top_radius = 3
 			pillar.bottom_radius = 4
-			_mesh(root,pillar,at+Vector3.UP*pillar.height*0.5,stone)
+			var column := _mesh(root,pillar,at+Vector3.UP*pillar.height*0.5,stone)
+			column.rotation.z = sin(x)*0.135
 		elif i%4==0:
 			_put(root,catalog.viet.make("spire_c",rng.randf_range(14,38)),at)
 		else:

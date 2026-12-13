@@ -139,6 +139,11 @@ static func _build_terrain_mesh(
 	t_mat.set_shader_parameter("water_level", spec.water_level)
 	t_mat.set_shader_parameter("ground_albedo", ground_tex)
 	t_mat.set_shader_parameter("ground_normal", ground_nrm)
+	if spec.expedition:
+		var maps := spec.expedition.ground_path()
+		t_mat.set_shader_parameter("detail_ground",true)
+		t_mat.set_shader_parameter("ground_rough",load(maps+"_roughness.png"))
+		t_mat.set_shader_parameter("ground_glow",load(maps+"_emissive.png"))
 	t_mat.set_shader_parameter("cliff_albedo", cliff_tex)
 	t_mat.set_shader_parameter("cliff_normal", NRM_CLIFF)
 	t_mat.set_shader_parameter("normal_strength", 0.92)
@@ -174,8 +179,7 @@ static func _build_terrain_mesh(
 	cs.scale = Vector3(step, 1.0, step)
 	body.add_child(cs)
 
-static func add_ink_horizon_ring(parent: Node3D) -> void:
-	var palette := ["#2F8A52", "#3F7FA0", "#5F86C8", "#8FA8E0"]
+static func add_ink_horizon_ring(parent: Node3D,palette: Array = ["#2F8A52", "#3F7FA0", "#5F86C8", "#8FA8E0"]) -> void:
 	for i in 4:
 		var radius: float = [520.0, 900.0, 1500.0, 2400.0][i]
 		var ring := MeshInstance3D.new()
@@ -194,6 +198,8 @@ static func add_ink_horizon_ring(parent: Node3D) -> void:
 		sm.shader = HORIZON_SHADER
 		sm.set_shader_parameter("pigment", Color(palette[i]))
 		sm.set_shader_parameter("layer_index", float(i))
+		if palette.size()>4:
+			sm.set_shader_parameter("mist",Color(palette[4]))
 		ring.material_override = sm
 		parent.add_child(ring)
 
