@@ -125,7 +125,6 @@ func _crag(root: Node3D,region: Dictionary,at: Vector2,height: float,rng: Random
 	peak.add_child(body)
 
 func _hub(root: Node3D,region: Dictionary) -> void:
-	_catalog.decor.scatter_micro(root,_spec)
 	var plan: Dictionary = region.landmark
 	var landmark := AssetDropRegistry.frontier_landmark(plan)
 	if landmark == null:
@@ -200,6 +199,25 @@ func _hub(root: Node3D,region: Dictionary) -> void:
 	npc.position = Vector3(-4,4,2)
 	root.add_child(npc)
 	npc.setup(region.id,NPC_NAMES[region.npc]+" "+region.short,"frontier",StringName(region.npc),_catalog)
+	# Small details go in last, on open ground between what the hub has built.
+	_catalog.decor.scatter_micro(root,_spec,_occupied(root))
+
+## Footprints already taken in a tile, as (x, z, radius) in the tile's space.
+func _occupied(root: Node3D) -> Array[Vector3]:
+	var taken: Array[Vector3] = []
+	for child: Node in root.get_children():
+		if child is StaticBody3D:
+			for hit: Node in child.get_children():
+				if hit is CollisionShape3D and (hit as CollisionShape3D).shape is CylinderShape3D:
+					var at := (child as Node3D).position
+					taken.append(Vector3(at.x,at.z,((hit as CollisionShape3D).shape as CylinderShape3D).radius))
+		elif child is Node3D:
+			var box := AssetDropRegistry.bounds_of(child as Node3D)
+			var reach := maxf(box.size.x,box.size.z)*0.5
+			if reach>0.25 and reach<30.0:
+				var mid := box.get_center()
+				taken.append(Vector3(mid.x,mid.z,reach))
+	return taken
 
 # Normalized pieces use their longest dimension in metres, with a base pivot.
 func _piece(root: Node3D,id: String,x: float,z: float,span: float,yaw := 0.0,lift := 0.0) -> MeshInstance3D:

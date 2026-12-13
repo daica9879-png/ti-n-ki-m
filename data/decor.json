@@ -19,7 +19,7 @@
     "banner": {"file": "res://assets/models/details/banner.glb", "zones": [], "count": 4, "placement": "trail"},
     "ribs": {"file": "res://assets/models/details/ribs.glb", "zones": ["u_minh_hoang_tuyen", "xich_viem_dung_nham"], "count": 16, "placement": "wild"},
     "bang_lien": {"file": "res://assets/models/details/bang_lien.glb", "zones": ["legacy", "u_minh_hoang_tuyen"], "count": 16, "placement": "wild"},
-    "crystals": {"file": "res://assets/models/details/crystals.glb", "zones": [], "count": 40, "placement": "wild"},
+    "crystals": {"file": "res://assets/models/details/crystals.glb", "zones": ["legacy", "van_thu_linh_son", "u_minh_hoang_tuyen"], "count": 40, "placement": "wild"},
     "mushrooms": {"file": "res://assets/models/details/mushrooms.glb", "zones": [], "count": 16, "placement": "wild"},
     "tu_chi": {"file": "res://assets/models/details/tu_chi.glb", "zones": ["legacy", "van_thu_linh_son"], "count": 16, "placement": "wild"},
     "lotus": {"file": "res://assets/models/details/lotus.glb", "zones": ["van_thu_linh_son"], "count": 45, "placement": "pool"},

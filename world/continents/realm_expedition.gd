@@ -12,6 +12,22 @@ static func _mesh(root: Node3D,mesh: Mesh,p: Vector3,mat: Material=null) -> Mesh
 	_put(root,item,p)
 	return item
 
+static var _karst := {}
+
+## Đại Việt spires carry no material of their own; without the karst shader
+## they render as bare white plaster. Each field gets its own moss crown.
+static func _spire(catalog: ModelCatalog,id: String,span: float,k: int) -> MeshInstance3D:
+	var peak := catalog.viet.make(id,span)
+	if not _karst.has(k):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/jade_karst.gdshader")
+		mat.set_shader_parameter("stone",WorldChunkBuilder.TEX_CLIFF)
+		mat.set_shader_parameter("lichen",WorldChunkBuilder.TEX_GROUND)
+		mat.set_shader_parameter("crown",[Color("#467E44"),Color("#A64129"),Color("#4B3F6E")][k])
+		_karst[k] = mat
+	peak.material_override = _karst[k]
+	return peak
+
 static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	var lay := spec.expedition
 	var k := lay.kind
@@ -54,7 +70,9 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 		stone.roughness_texture = preload("res://assets/textures/pbr_details/lava_crust_roughness.png")
 		stone.emission_enabled = true
 		stone.emission_texture = preload("res://assets/textures/pbr_details/lava_crust_emissive.png")
-		stone.emission_energy_multiplier = 0.35
+		# Cooled basalt: dark rock so only the cracks carry the heat.
+		stone.albedo_color = Color(0.3,0.25,0.24)
+		stone.emission_energy_multiplier = 0.9
 	var light := RealmBuilder._flat_material("seal_"+spec.biome,color,color,1.6)
 	for j in range(-1,2):
 		var pos := Vector3(0,3.5,j*lay.SPAN)
@@ -86,13 +104,13 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 		for i in 4:
 			_put(root,catalog.spawn_raw(&"sword_stele",2.0),shrine+Vector3(10,0,10).rotated(Vector3.UP,i*PI/2))
 		for side in [-1,1]:
-			_put(root,catalog.viet.make("spire_a",30),Vector3(side*68,-7,-10))
+			_put(root,_spire(catalog,"spire_a",30,k),Vector3(side*68,-7,-10))
 			ZoneBuilder.add_waterfall(root,Vector3(side*68,17,1),9,18,0)
 			var cave := Vector3(side*41,0,-78)
 			cave.y = spec.sample_height(cave.x,cave.z)
 			for dx in [-1,1]:
-				_put(root,catalog.viet.make("spire_b",17),cave+Vector3(dx*8,-3,0))
-			var arch := catalog.viet.make("spire_a",23)
+				_put(root,_spire(catalog,"spire_b",17,k),cave+Vector3(dx*8,-3,0))
+			var arch := _spire(catalog,"spire_a",23,k)
 			arch.scale.y *= 0.27
 			_put(root,arch,cave+Vector3.UP*8)
 	elif k==1:
@@ -119,7 +137,7 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 			var column := _mesh(root,pillar,at+Vector3.UP*pillar.height*0.5,stone)
 			column.rotation.z = sin(x)*0.135
 		elif i%4==0:
-			_put(root,catalog.viet.make("spire_c",rng.randf_range(14,38)),at)
+			_put(root,_spire(catalog,"spire_c",rng.randf_range(14,38),k),at)
 		else:
 			_put(root,catalog.spawn_raw(&"cliff_pine" if k==0 else &"peach_tree",rng.randf_range(1.3,2.8)),at)
 	for i in 9:

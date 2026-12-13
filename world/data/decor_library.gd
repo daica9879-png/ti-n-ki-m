@@ -81,8 +81,9 @@ func pick(pool: Array, climate: String, rng: RandomNumberGenerator) -> String:
 			return String(entry.id)
 	return String(fits[-1].id)
 
-func scatter_micro(root: Node3D,spec: WorldSpec) -> void:
+func scatter_micro(root: Node3D,spec: WorldSpec,avoid: Array[Vector3] = []) -> void:
 	var field := spec.expedition!=null
+	var hub := not avoid.is_empty()
 	var region := spec.zone_id if field else "legacy"
 	var origin := Vector2(root.position.x,root.position.z)
 	var rng := RandomNumberGenerator.new()
@@ -97,7 +98,13 @@ func scatter_micro(root: Node3D,spec: WorldSpec) -> void:
 		for i in count:
 			var side := 1.0 if i%2 else -1.0
 			var p := Vector2(side*rng.randf_range(5,29),rng.randf_range(-26,26))
-			if cfg.placement=="trail":
+			if hub:
+				# Frontier hubs: open ground only, never a road, the paved
+				# plaza or a footprint the hub has already built on.
+				p = _open_spot(origin,side,avoid,rng)
+				if not p.is_finite():
+					continue
+			elif cfg.placement=="trail":
 				p = Vector2(side*(5.8+slot%3),(-82 if i>1 else 36)+slot*2.7 if field else -16+slot*3)
 			elif field:
 				match cfg.placement:
@@ -113,15 +120,33 @@ func scatter_micro(root: Node3D,spec: WorldSpec) -> void:
 				h = -0.005
 			elif h<spec.water_level:
 				continue
-			var yaw := rng.randf_range(-PI,PI) if cfg.placement!="trail" else -side*0.48
-			var scale_mul := rng.randf_range(0.74,1.3) if cfg.placement!="trail" else 1.0
+			var yaw := rng.randf_range(-PI,PI) if cfg.placement!="trail" or hub else -side*0.48
+			var scale_mul := rng.randf_range(0.74,1.3) if cfg.placement!="trail" or hub else 1.0
 			var pos := Vector3(p.x,h,p.y)
 			poses.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*scale_mul),pos))
+			if hub:
+				avoid.append(Vector3(p.x,p.y,0.7))
 			if id=="censer":
 				_smoke(root,pos+Vector3.UP*1.15)
 		slot += 1
 		if not poses.is_empty():
 			_batch(root,id,cfg.file,poses)
+
+const ATLAS := preload("res://world/frontier/atlas.gd")
+
+func _open_spot(origin: Vector2,side: float,avoid: Array[Vector3],rng: RandomNumberGenerator) -> Vector2:
+	for attempt in 8:
+		var p := Vector2(side*rng.randf_range(5,32),rng.randf_range(-30,30))
+		if ATLAS.path_weight(origin.x+p.x,origin.y+p.y)>0.2:
+			continue
+		var clear := true
+		for spot: Vector3 in avoid:
+			if Vector2(spot.x,spot.y).distance_to(p)<spot.z+0.9:
+				clear = false
+				break
+		if clear:
+			return p
+	return Vector2(INF,INF)
 
 func _batch(root: Node3D,id: String,file: String,poses: Array[Transform3D]) -> void:
 	var scene := load(file) as PackedScene

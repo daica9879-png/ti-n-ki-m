@@ -77,12 +77,12 @@
       "environment": {
         "realm": 1,
         "fog_enabled": true,
-        "fog_density": 0.0015,
+        "fog_density": 0.0005,
         "volumetric_fog": false,
         "fog_color": [
-          1,
-          0.32,
-          0.09
+          0.46,
+          0.17,
+          0.11
         ]
       },
       "pois": [
