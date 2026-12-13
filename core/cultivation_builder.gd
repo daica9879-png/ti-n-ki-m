@@ -11,6 +11,19 @@ var sects_data: Dictionary = {}
 var techs_data: Dictionary = {}
 
 # Active 6-Axis Player Build
+const OUTFITS := {
+	"kiem_tu": "Thanh Vân Bạch Bào",
+	"chuong_tu": "Huyền Kim Chiến Bào",
+	"the_tu_thien_loi": "Lôi Cương Huyền Giáp",
+	"the_tu_co_than": "Đồ Ti Cổ Thần Giáp",
+	"phap_tu": "Ngũ Hành Tinh Bào",
+	"dan_tran_tu": "Thúy Ngọc Linh Y",
+	"khong_gian_tu": "Mặc Tử Tinh Y",
+}
+var outfit_id := "":
+	set(value):
+		outfit_id = value if OUTFITS.has(value) else ""
+
 var sect_id: String = "thai_thanh_kiem_cac"
 var dao_path_id: String = "kiem_tu"
 var constitution_id: String = "thai_am_bang_cot"

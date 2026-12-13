@@ -85,6 +85,7 @@ func _ready() -> void:
 	add_to_group("player")
 	_setup_ground_ring()
 	Events.realm_breakthrough.connect(_on_realm_changed)
+	Events.outfit_changed.connect(_dress)
 	Events.build_changed.connect(_on_build_changed)
 	GameState.rebuild_player_stats(true)
 	Events.stance_changed.emit(false, 0.0)
@@ -131,6 +132,7 @@ func rebuild_hero_visual() -> void:
 		_model_root = FittedHero.spawn(key)
 		if _model_root:
 			_fitted_style = key
+			_dress(GameState.builder.outfit_id)
 	if not _model_root and GameState.use_highpoly_24bone_rig and GameState.builder != null:
 		var slot := ModelCatalog.sect_rig_slot(GameState.builder.sect_id)
 		var ps := catalog.resolve_scene(slot)
@@ -243,6 +245,10 @@ func _on_realm_changed(r_tier: int, _sub: int, _label: String) -> void:
 	if flight_vfx and GameState.player_stats:
 		flight_vfx.sync_flight_visuals(is_aerial(), GameState.player_stats.flight_mode, r_tier, _facing_yaw)
 
+func _dress(key: String) -> void:
+	if _fitted_style != "":
+		FittedHero.dress(_model_root, key if key != "" else _fitted_style)
+
 func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:
 	if GameState.builder:
 		var key := FittedHero.style(GameState.builder.dao_path_id, GameState.builder.sect_id)
@@ -250,6 +256,7 @@ func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:
 			rebuild_hero_visual()
 			return
 	if animator:
+		_dress(GameState.builder.outfit_id)
 		animator.apply_sect_outfit(sect_dict)
 	elif GameState.use_highpoly_24bone_rig:
 		rebuild_hero_visual()

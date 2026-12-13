@@ -17,6 +17,7 @@ func save_game(current_zone_id: String = "thanh_truc_dong_phu", destination: Dic
 		"equipped_gear": GameState.equipped_gear,
 		"inventory": GameState.inventory,
 		"sect_id": GameState.builder.sect_id if GameState.builder else "thai_thanh_kiem_cac",
+		"outfit_id": GameState.builder.outfit_id if GameState.builder else "",
 		"dao_path_id": GameState.builder.dao_path_id if GameState.builder else "kiem_dao",
 		"constitution_id": GameState.builder.constitution_id if GameState.builder else "tien_thien_kiem_the",
 		"core_manual_id": GameState.builder.core_manual_id if GameState.builder else "thai_thanh_kiem_quyet",
@@ -51,6 +52,7 @@ func load_game() -> Dictionary:
 		GameState.inventory = d["inventory"]
 	if GameState.builder != null:
 		GameState.builder.sect_id = String(d.get("sect_id", GameState.builder.sect_id))
+		GameState.builder.outfit_id = String(d.get("outfit_id", ""))
 		GameState.builder.dao_path_id = String(d.get("dao_path_id", GameState.builder.dao_path_id))
 		GameState.builder.constitution_id = String(d.get("constitution_id", GameState.builder.constitution_id))
 		GameState.builder.core_manual_id = String(d.get("core_manual_id", GameState.builder.core_manual_id))

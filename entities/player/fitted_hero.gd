@@ -20,6 +20,7 @@ static func spawn(key: String) -> Node3D:
 		return null
 	var model := scene.instantiate() as Node3D
 	if compatible(model):
+		model.set_meta("outfit", key)
 		return model
 	push_warning("Rig or skin mismatch in " + path)
 	model.free()
@@ -59,4 +60,29 @@ static func _matches(rig: Skeleton3D, base: Skeleton3D) -> bool:
 		for axis in 3:
 			if rest.basis[axis].distance_to(target.basis[axis]) > 0.01:
 				return false
+	return true
+
+# Keep the active skeleton, head, animation state and attachments. Swap both
+# halves of a set together so the belt seam always matches.
+static func dress(model: Node3D, key: String) -> bool:
+	if not is_instance_valid(model) or key not in STYLES:
+		return false
+	if model.get_meta("outfit", "") == key:
+		return true
+	var donor := spawn(key)
+	if donor == null:
+		return false
+	var parts := {}
+	for part in ["BodyMesh", "HemMesh"]:
+		var dst := model.find_child(part, true, false) as MeshInstance3D
+		var src := donor.find_child(part, true, false) as MeshInstance3D
+		if not dst or not src or not src.mesh or not src.skin:
+			donor.free()
+			return false
+		parts[dst] = src
+	for dst in parts:
+		dst.mesh = parts[dst].mesh
+		dst.skin = parts[dst].skin
+	model.set_meta("outfit", key)
+	donor.free()
 	return true

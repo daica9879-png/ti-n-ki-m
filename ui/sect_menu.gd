@@ -9,7 +9,7 @@ var _cards: Array[Button] = []
 var _options: Array[OptionButton] = []
 var _stamps: Array[Control] = []
 var _stats: Label
-var _outfit: Label
+var _outfit := OptionButton.new()
 var _page: Control
 
 func _ready() -> void:
@@ -22,7 +22,16 @@ func _ready() -> void:
 	Kit.label(_page,"Chiêu thức",Rect2(572,284,290,38),21,Kit.LIGHT,false,true)
 	for i in AXES.size():
 		_selector(i)
-	_outfit = Kit.label(_page,"",Rect2(44,486,467,38),15,Kit.JADE)
+	Kit.label(_page,"Trang phục",Rect2(44,488,102,40),15,Kit.JADE)
+	_outfit.fit_to_longest_item = false
+	_outfit.add_item("Theo đạo tu")
+	_outfit.set_item_metadata(0, "")
+	for key in CultivationBuilder.OUTFITS:
+		_outfit.add_item(CultivationBuilder.OUTFITS[key])
+		_outfit.set_item_metadata(_outfit.item_count-1, key)
+	_outfit.item_selected.connect(func(index): GameState.change_outfit(_outfit.get_item_metadata(index)))
+	Kit.place(_page,_outfit,Rect2(148,488,355,39))
+	Events.outfit_changed.connect(func(_key): refresh())
 	Kit.line(_page,Rect2(40,539,998,1))
 	_stats = Kit.label(_page,"",Rect2(40,545,998,34),15,Kit.PAPER,true)
 	Events.build_changed.connect(func(_sect,_summary): refresh())
@@ -89,7 +98,7 @@ func refresh() -> void:
 				break
 	for stamp in _stamps:
 		stamp.queue_redraw()
-	_outfit.text = "%s   ·   %s" % [b.get_current_sect().name,b.get_current_sect().outfit.name]
+	_outfit.select(CultivationBuilder.OUTFITS.keys().find(b.outfit_id)+1)
 	_stats.text = "Sinh mệnh  %d      ·      Công  %d      ·      Giáp  %d      ·      Phá thế  %.0f%%      ·      Lướt  %.1f m      ·      Tu vi  %.0f / %.0f" % [
 		GameState.get_max_hp(),GameState.get_atk(),GameState.player_stats.armor,
 		GameState.player_stats.posture_pwr*100,GameState.player_stats.blink_range,GameState.current_qi,GameState.get_qi_need()]

@@ -599,6 +599,32 @@ func _sample_pose(clip_name: String, t: float) -> Dictionary:
 			_pose_spine(out, 0.0, 0.0, 2.2 * sin(ph))
 	return out
 
+# The waist follows the hips. Each hem lags the upper panel, independent
+# of the knee and ankle twists which used to collapse the centre fold.
+const PANELS: Array[String] = ["FrontL", "FrontR", "BackL", "BackR"]
+
+func _drape(pose: Dictionary, clip: String, phase: float) -> void:
+	var running := clip == "run"
+	var airborne := clip.begins_with("air_stride") or clip == "fly_sword_surf"
+	var seated := clip == "meditate_lotus"
+	for panel in PANELS:
+		var front := panel.begins_with("Front")
+		var side := 1.0 if panel.ends_with("L") else -1.0
+		var leg: Quaternion = pose["LeftUpperLeg" if side > 0.0 else "RightUpperLeg"]
+		var angle := leg.get_euler().x
+		var swing := minf(angle, 0.0) if front else maxf(angle, 0.0)
+		var wind := 0.21 if airborne else (0.13 if running else 0.018)
+		var wave := phase + side * 0.7 + (0.0 if front else 1.3)
+		var tilt := swing * 0.52 + wind * (0.62 + 0.25 * sin(wave))
+		var bend := wind * (0.8 + 0.38 * sin(wave - 0.9))
+		var spread := 0.026 + wind * 0.22
+		if seated:
+			tilt = -1.18 if front else -0.51
+			bend = 0.84 if front else 0.38
+			spread = 0.26
+		pose["Drape"+panel] = Quaternion(Vector3.RIGHT, tilt) * Quaternion(Vector3.BACK, side * spread)
+		pose["Hem"+panel] = Quaternion(Vector3.RIGHT, bend)
+
 func _bake_clip(clip_name: String, skel_rel: String) -> Animation:
 	var durations := {
 		"idle": 2.2, "walk": 0.92, "run": 0.58,
@@ -617,7 +643,13 @@ func _bake_clip(clip_name: String, skel_rel: String) -> Animation:
 	anim.track_set_path(tracks["Hips_pos"], NodePath(skel_rel + ":Hips"))
 	anim.track_set_interpolation_type(tracks["Hips_pos"], Animation.INTERPOLATION_LINEAR)
 
-	for b: String in ALL_BONES:
+	var bones := ALL_BONES.duplicate()
+	var draped := _preserve_outfit and skeleton.find_bone("DrapeFrontL") >= 0
+	if draped:
+		for panel in PANELS:
+			bones.append("Drape"+panel)
+			bones.append("Hem"+panel)
+	for b: String in bones:
 		if b != "Root":
 			tracks[b] = anim.add_track(Animation.TYPE_ROTATION_3D)
 			anim.track_set_path(tracks[b], NodePath(skel_rel + ":" + b))
@@ -627,8 +659,10 @@ func _bake_clip(clip_name: String, skel_rel: String) -> Animation:
 	for i in range(steps + 1):
 		var t := length * float(i) / float(steps)
 		var pose := _sample_pose(clip_name, t)
+		if draped:
+			_drape(pose, clip_name, TAU*t/length)
 		anim.position_track_insert_key(tracks["Hips_pos"], t, pose["Hips_pos"])
-		for b: String in ALL_BONES:
+		for b: String in bones:
 			if b != "Root":
 				anim.rotation_track_insert_key(tracks[b], t, pose[b])
 	return anim
