@@ -5,8 +5,8 @@ const Atlas := preload("res://world/frontier/atlas.gd")
 const Landmarks := preload("res://world/frontier/landmarks.gd")
 const Kit := preload("res://ui/small_magic_theme.gd")
 const SITES := [Vector2(94,338),Vector2(172,236),Vector2(284,151),Vector2(375,279),
-	Vector2(515,386),Vector2(203,53),Vector2(546,217),Vector2(502,70)]
-const NAMES := ["Thanh Trúc","Cổ Trấn","Vân Tiêu","Kiếm Mộ","Tinh Không","Hàn Phong","Huyết Hải","Phế Tích"]
+	Vector2(515,386),Vector2(203,53),Vector2(546,217),Vector2(523,70),Vector2(75,121),Vector2(357,53),Vector2(242,380)]
+const NAMES := ["Thanh Trúc","Cổ Trấn","Vân Tiêu","Kiếm Mộ","Tinh Không","Hàn Phong","Huyết Hải","Phế Tích","Vạn Thú","Dung Nham","Hoàng Tuyền"]
 var _world: Node
 var _map: Control
 var _land: Control
@@ -28,7 +28,7 @@ var _buttons: Array[Button] = []
 func _ready() -> void:
 	var page := Kit.folio(self,"Giới Đồ","")
 	_tabs.append(Kit.button(page,"Đại Hoang  ·  36 châu",Rect2(518,28,196,36),_page.bind(true)))
-	_tabs.append(Kit.button(page,"Bát Giới",Rect2(725,28,151,36),_page.bind(false)))
+	_tabs.append(Kit.button(page,"Bát Giới + 3",Rect2(725,28,151,36),_page.bind(false)))
 	_land = Control.new()
 	_land.clip_contents = true
 	Kit.place(page,_land,Rect2(40,108,655,446))
@@ -72,7 +72,7 @@ func bind_world_manager(wm: Node) -> void:
 func refresh() -> void:
 	if not _world:
 		return
-	_zones = _world.get_all_zones()
+	_zones = _world.get_all_zones() + _world.zones_data.expeditions
 	_lock.set_pressed_no_signal(_world.enforce_realm_gate)
 	_page(_world.current_zone_id == Atlas.ID)
 
@@ -119,6 +119,8 @@ func _province(i: int) -> void:
 	_info.text = "2 × 2 km    ·    X %d    Z %d\nĐề xuất    %s" % [pos.x,pos.y,realm.name]
 	var boss: String = GameState.realms_data.enemy_roles[r.boss].name
 	_desc.text = "%s %s\n[G]  %s   ·   Ven đường\n%s   ·   Phía bắc 200 m" % [Landmarks.NPC_NAMES[r.npc],r.short,r.resource,boss]
+	if r.has("expedition"):
+		_desc.text += "\nCổng nam  →  " + str(_world.zones_by_id[r.expedition].name)
 	if _world.zones_by_id.has(r.gate):
 		_desc.text += "\nCổng phía đông  →  " + str(_world.zones_by_id[r.gate].name)
 	var locked: bool = _world.enforce_realm_gate and GameState.realm_tier < int(r.tier)

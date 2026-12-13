@@ -25,6 +25,9 @@ const NRM_CLIFF := preload("res://assets/textures/tex_xianxia_cliff_normal.png")
 
 static func build_zone(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	var biome: String = String(zdict.get("biome", "bamboo_courtyard"))
+	if biome in RealmZones.FIELDS:
+		RealmExpedition.build(parent,spec,catalog)
+		return
 	match biome:
 		"bamboo_courtyard":
 			_build_bamboo_courtyard(parent, zdict, spec, catalog)
@@ -66,7 +69,7 @@ static func _build_terrain_mesh(
 		for gx in range(rows):
 			var wx := (float(gx) - float(divs) * 0.5) * step
 			var wz := (float(gz) - float(divs) * 0.5) * step
-			height_samples[gz * rows + gx] = spec.sample_height(wx, wz)
+			height_samples[gz * rows + gx] = spec.expedition.floor_at(wx,wz) if spec.expedition else spec.sample_height(wx, wz)
 
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -136,6 +139,11 @@ static func _build_terrain_mesh(
 	t_mat.set_shader_parameter("water_level", spec.water_level)
 	t_mat.set_shader_parameter("ground_albedo", ground_tex)
 	t_mat.set_shader_parameter("ground_normal", ground_nrm)
+	if spec.expedition:
+		var maps := spec.expedition.ground_path()
+		t_mat.set_shader_parameter("detail_ground",true)
+		t_mat.set_shader_parameter("ground_rough",load(maps+"_roughness.png"))
+		t_mat.set_shader_parameter("ground_glow",load(maps+"_emissive.png"))
 	t_mat.set_shader_parameter("cliff_albedo", cliff_tex)
 	t_mat.set_shader_parameter("cliff_normal", NRM_CLIFF)
 	t_mat.set_shader_parameter("normal_strength", 0.92)
@@ -157,6 +165,11 @@ static func _build_terrain_mesh(
 	body.collision_layer = 1
 	body.collision_mask = 0
 	parent.add_child(body)
+	if spec.expedition:
+		var collider := CollisionShape3D.new()
+		collider.shape = terrain_mesh.create_trimesh_shape()
+		body.add_child(collider)
+		return
 	var h_shape := HeightMapShape3D.new()
 	h_shape.map_width = rows
 	h_shape.map_depth = rows
@@ -166,8 +179,7 @@ static func _build_terrain_mesh(
 	cs.scale = Vector3(step, 1.0, step)
 	body.add_child(cs)
 
-static func add_ink_horizon_ring(parent: Node3D) -> void:
-	var palette := ["#2F8A52", "#3F7FA0", "#5F86C8", "#8FA8E0"]
+static func add_ink_horizon_ring(parent: Node3D,palette: Array = ["#2F8A52", "#3F7FA0", "#5F86C8", "#8FA8E0"]) -> void:
 	for i in 4:
 		var radius: float = [520.0, 900.0, 1500.0, 2400.0][i]
 		var ring := MeshInstance3D.new()
@@ -186,6 +198,8 @@ static func add_ink_horizon_ring(parent: Node3D) -> void:
 		sm.shader = HORIZON_SHADER
 		sm.set_shader_parameter("pigment", Color(palette[i]))
 		sm.set_shader_parameter("layer_index", float(i))
+		if palette.size()>4:
+			sm.set_shader_parameter("mist",Color(palette[4]))
 		ring.material_override = sm
 		parent.add_child(ring)
 

@@ -13,6 +13,7 @@ const CREATURE_NAMES := {
 	"crab":"Thiết Giáp Giải", "hydra":"Bách Túc", "harpy":"Linh Điểu"
 }
 var _creature: Node3D
+var _pounce := 0.0
 var _creature_name := ""
 
 signal enemy_defeated(enemy: Node, camp_id: String)
@@ -85,6 +86,19 @@ func setup_3d_enemy(new_role: String, p_spec: WorldSpec, p_catalog: ModelCatalog
 
 	_creature = null
 	_creature_name = ""
+	var species := role_id.trim_suffix("_boss")
+	if ModelCatalog.SLOT_PATHS.has("beast_"+species):
+		var span := 5.3 if role_id.ends_with("_boss") else 2.9
+		_creature = catalog.mythical(species,span)
+		visual_pivot.add_child(_creature)
+		ground_ring.visible = false
+		status_label.position.y = AssetDropRegistry.bounds_of(_creature).size.y+0.6
+		_hover_clearance = 2.8 if is_flying else 0.05
+		if is_flying:
+			_setup_enemy_ring()
+		global_position.y = _sample_ground(global_position.x,global_position.z)+_hover_clearance
+		_refresh_overhead_label()
+		return
 	if not piece.is_empty() and not _local_enemy() and _build_creature(piece):
 		_refresh_overhead_label()
 		return
@@ -179,6 +193,11 @@ func _move_creature() -> void:
 	var cycle := sin(_bob_t*2.0)
 	var strike := smoothstep(1.02,1.29,_atk_cd)
 	visual_pivot.position.y = 0.0 if is_flying else absf(cycle)*0.095*stride
+	if _creature is MythicRig:
+		var leap := clampf((_pounce-3.3)*2.5,0.0,1.0)
+		(_creature as MythicRig).pose(_bob_t/4.8,stride,maxf(leap,strike))
+		if not is_flying:
+			visual_pivot.position.y += sin(leap*PI)*0.52
 	visual_pivot.position.z = strike*0.31
 	visual_pivot.rotation.x = sin(_bob_t)*0.019+cycle*0.046*stride+strike*0.16
 	visual_pivot.rotation.z = cos(_bob_t)*0.045*stride
@@ -259,6 +278,10 @@ func _physics_process(delta: float) -> void:
 	# Territorial patrol when player is outside aggro range (keeps camps alive across huge maps!)
 	var target_move := flat
 	var chasing := dist_xz <= aggro_radius and dist_home <= leash_radius
+	_pounce = maxf(0,_pounce-delta)
+	if _creature is MythicRig and chasing and _pounce<=0 and dist_xz>4.0 and dist_xz<8.0:
+		_pounce = 3.7
+	var rush := 2.6 if chasing and _pounce>3.3 else 1.0
 	if not chasing:
 		_patrol_angle += delta * (0.55 if is_flying else 0.35)
 		var patrol_pt := home_pos + Vector3(cos(_patrol_angle) * 4.5, 0.0, sin(_patrol_angle) * 4.5)
@@ -273,7 +296,7 @@ func _physics_process(delta: float) -> void:
 		var gnd_y := _sample_ground(global_position.x, global_position.z)
 		var desired_y := gnd_y + _hover_clearance + sin(_bob_t) * 0.32
 		var vy := clampf((desired_y - global_position.y) * 5.0, -8.0, 8.0)
-		var spd := 5.6 if chasing else 2.4
+		var spd := 5.6*rush if chasing else 2.4
 		if (chasing and dist_xz > 2.6) or (not chasing and t_len > 0.8):
 			var dir := target_move.normalized()
 			velocity = Vector3(dir.x * spd + _knockback.x, vy, dir.z * spd + _knockback.z)
@@ -284,7 +307,7 @@ func _physics_process(delta: float) -> void:
 				_player.take_damage(stats.atk)
 	else:
 		var base_spd := 4.8 if role_id == "truc_yeu_lang" else (3.6 if role_id == "yeu_binh" else 3.2)
-		var spd := base_spd if chasing else 1.8
+		var spd := base_spd*rush if chasing else 1.8
 		if (chasing and dist_xz > 1.85) or (not chasing and t_len > 0.8):
 			var dir := target_move.normalized()
 			velocity.x = dir.x * spd + _knockback.x

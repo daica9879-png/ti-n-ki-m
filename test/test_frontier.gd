@@ -49,7 +49,7 @@ func _run() -> void:
 		var patch := hub.find_child(cluster,false,false) as MultiMeshInstance3D
 		check(patch!=null and patch.multimesh.visible_instance_count>0,cluster)
 	atlas_ui._page(false)
-	check(atlas_ui._buttons.size()==8,"old page")
+	check(atlas_ui._buttons.size()==11,"eight legacy and three expeditions")
 	atlas_ui._page(true)
 	atlas_ui._gate(true)
 	atlas_ui._select(2)

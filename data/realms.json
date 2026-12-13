@@ -99,6 +99,17 @@
     }
   ],
   "enemy_roles": {
+    "thanh_long_boss": {"name": "Cửu Tiêu Thanh Long", "hp_mul": 5.5, "atk_mul": 0.8, "armor_mul": 0.75, "posture": 185, "flying": true},
+    "bach_ho_boss": {"name": "Canh Kim Bạch Hổ", "hp_mul": 5.5, "atk_mul": 0.8, "armor_mul": 0.75, "posture": 185, "flying": false},
+    "chu_tuoc_boss": {"name": "Phần Thiên Chu Tước", "hp_mul": 5.5, "atk_mul": 0.8, "armor_mul": 0.75, "posture": 185, "flying": true},
+    "huyen_vu_boss": {"name": "Bắc Minh Huyền Vũ", "hp_mul": 5.5, "atk_mul": 0.8, "armor_mul": 1.1, "posture": 185, "flying": false},
+    "cuu_vi": {"name": "Cửu Vĩ Yêu Hồ", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": false},
+    "ky_lan": {"name": "Xích Diễm Kỳ Lân", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": false},
+    "loi_ung": {"name": "Thiên Bằng Lôi Ưng", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": true},
+    "linh_loc": {"name": "Hàn Sương Linh Lộc", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": false},
+    "nham_nguu": {"name": "Huyền Giáp Nham Ngưu", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 1.1, "posture": 72, "flying": false},
+    "cot_long": {"name": "U Minh Cốt Long", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": true},
+    "thao_thiet": {"name": "Hỗn Độn Thao Thiết", "hp_mul": 1.6, "atk_mul": 0.46, "armor_mul": 0.75, "posture": 72, "flying": false},
     "yeu_binh": {"name": "Yêu Binh", "hp_mul": 0.55, "atk_mul": 0.38, "armor_mul": 0.50, "posture": 0.0, "flying": false},
     "phi_yeu": {"name": "Vân Hạc Phi Yêu", "hp_mul": 0.48, "atk_mul": 0.42, "armor_mul": 0.40, "posture": 40.0, "flying": true},
     "yeu_soai": {"name": "Yêu Soái", "hp_mul": 2.40, "atk_mul": 0.62, "armor_mul": 0.85, "posture": 110.0, "flying": false},

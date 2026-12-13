@@ -139,4 +139,8 @@ func camps() -> Array:
 				var mark := center(i) + Vector2(x,z)*GRID + Vector2(-65 if (x+z)%2 == 0 else 65,16)
 				result.append({"id":"%s_%d_%d" % [reg.id,x,z],"name":reg.short,
 					"pos":[mark.x,mark.y],"roles":[reg.mob,"yeu_binh","phi_yeu"],"models":fauna.slice(1),"respawn":65.0})
+				if x==1 and z==1 and reg.has("guardian"):
+					var patrol: Dictionary = result.back()
+					patrol.roles[0] = reg.guardian
+					patrol.models[0] = ""
 	return result

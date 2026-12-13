@@ -5,6 +5,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 // crusted lava lakes in Ma Giới (lava = 1), whose seams glow and drift.
 
 uniform float lava = 0.0;
+uniform float souls = 0.0;
 uniform vec3 deep_col : source_color = vec3(0.04, 0.24, 0.26);
 uniform vec3 shallow_col : source_color = vec3(0.20, 0.52, 0.46);
 uniform vec3 sky_col : source_color = vec3(0.78, 0.88, 0.96);
@@ -62,7 +63,7 @@ void vertex() {
 void fragment() {
 	float r = length(world_pos.xz - centre.xz) / max(radius, 0.1);
 	if (lava > 0.5) {
-		vec2 p = world_pos.xz * 0.22;
+		vec2 p = world_pos.xz * 0.22 + vec2(TIME*0.11,0.0);
 		float seam = crack_edge(p + value_noise(p * 1.7 + TIME * 0.05) * 0.5);
 		float hot = 1.0 - smoothstep(0.0, 0.10, seam);
 		float glow = 1.0 - smoothstep(0.0, 0.5, seam);
@@ -81,7 +82,7 @@ void fragment() {
 		float fres = pow(1.0 - clamp(dot(n_ws, v_ws), 0.0, 1.0), 4.0);
 		vec3 body = mix(deep_col, shallow_col, smoothstep(0.55, 1.0, r));
 		ALBEDO = body * (1.0 - fres * 0.6);
-		EMISSION = sky_col * fres * 0.55;
+		EMISSION = sky_col * (fres * 0.55 + souls * (0.26 + 0.55 * n1 * n2));
 		ROUGHNESS = 0.06;
 		SPECULAR = 0.6;
 		NORMAL = normalize((VIEW_MATRIX * vec4(n_ws, 0.0)).xyz);

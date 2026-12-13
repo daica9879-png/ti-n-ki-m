@@ -5,6 +5,9 @@ uniform vec3 glade : source_color = vec3(0.176,0.431,0.243);
 uniform vec3 meadow : source_color = vec3(0.408,0.659,0.275);
 uniform vec3 sun_patch : source_color = vec3(0.651,0.784,0.353);
 uniform bool frontier = false;
+uniform bool detail_ground = false;
+uniform sampler2D ground_rough : filter_linear_mipmap, repeat_enable;
+uniform sampler2D ground_glow : source_color, filter_linear_mipmap, repeat_enable;
 uniform float green_ground = 1.0;
 
 uniform float water_level = -0.35;
@@ -125,6 +128,11 @@ void fragment() {
 	NORMAL_MAP_DEPTH = normal_strength * (frontier ? mix(0.57,0.33,path_mask) : 0.24);
 	float wet_gloss = clamp(wet_rim + sub_mask * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(0.86, 0.68, rock_mask), 0.24, wet_gloss);
+	if (detail_ground) {
+		vec2 uv = xz * 0.14 + mid_n * 0.03;
+		ROUGHNESS = mix(texture(ground_rough,uv).r, ROUGHNESS, rock_mask);
+		EMISSION += texture(ground_glow,uv).rgb * (1.0-rock_mask) * (1.0-charred);
+	}
 	SPECULAR = mix(0.22, 0.56, wet_gloss + rock_mask * 0.28);
 	METALLIC = 0.0;
 }

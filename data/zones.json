@@ -1,5 +1,181 @@
 {
   "default_zone": "thanh_truc_dong_phu",
+  "expeditions": [
+    {
+      "id": "van_thu_linh_son",
+      "name": "Vạn Thú Linh Sơn",
+      "biome": "van_thu_linh_son",
+      "size_label": "480 × 480 m",
+      "half_extent": 240,
+      "tier_label": "Đại Cảnh Giới",
+      "recommended_realm": 4,
+      "recommended_realm_name": "Nguyên Anh",
+      "meditation_mult": 1.9,
+      "default_spawn": [
+        0,
+        52
+      ],
+      "description": "Qua cầu đá giữa rừng cổ mộc. Men theo linh tuyền để tìm sào huyệt và tế đàn.",
+      "environment": {
+        "realm": 0,
+        "fog_enabled": true,
+        "fog_density": 0.0015,
+        "volumetric_fog": false,
+        "fog_color": [
+          0.34,
+          0.92,
+          0.64
+        ]
+      },
+      "pois": [
+        {
+          "name": "Tế Đàn Tứ Tượng",
+          "pos": [
+            0,
+            -74
+          ],
+          "radius": 23,
+          "type": "landmark"
+        }
+      ],
+      "portals": [
+        {
+          "id": "return_van_thu_linh_son",
+          "target_zone": "dai_hoang",
+          "target_portal": "path_van_thu_linh_son",
+          "pos": [
+            0,
+            68
+          ],
+          "yaw": 180,
+          "label": "Về Đại Hoang",
+          "style": "ancient_array",
+          "color": [
+            0.34,
+            0.92,
+            0.64
+          ],
+          "min_realm": 0
+        }
+      ]
+    },
+    {
+      "id": "xich_viem_dung_nham",
+      "name": "Xích Viêm Dung Nham Cốc",
+      "biome": "xich_viem_dung_nham",
+      "size_label": "400 × 400 m",
+      "half_extent": 200,
+      "tier_label": "Đại Cảnh Giới",
+      "recommended_realm": 5,
+      "recommended_realm_name": "Anh Biến",
+      "meditation_mult": 2.1,
+      "default_spawn": [
+        0,
+        52
+      ],
+      "description": "Vượt dòng dung nham trên cầu xích huyền thiết đến phế tích Hỏa Điện.",
+      "environment": {
+        "realm": 1,
+        "fog_enabled": true,
+        "fog_density": 0.0015,
+        "volumetric_fog": false,
+        "fog_color": [
+          1,
+          0.32,
+          0.09
+        ]
+      },
+      "pois": [
+        {
+          "name": "Hỏa Điện Chu Tước",
+          "pos": [
+            0,
+            -74
+          ],
+          "radius": 23,
+          "type": "landmark"
+        }
+      ],
+      "portals": [
+        {
+          "id": "return_xich_viem_dung_nham",
+          "target_zone": "dai_hoang",
+          "target_portal": "path_xich_viem_dung_nham",
+          "pos": [
+            0,
+            68
+          ],
+          "yaw": 180,
+          "label": "Về Đại Hoang",
+          "style": "ancient_array",
+          "color": [
+            1,
+            0.32,
+            0.09
+          ],
+          "min_realm": 0
+        }
+      ]
+    },
+    {
+      "id": "u_minh_hoang_tuyen",
+      "name": "U Minh Hoàng Tuyền Độ",
+      "biome": "u_minh_hoang_tuyen",
+      "size_label": "420 × 420 m",
+      "half_extent": 210,
+      "tier_label": "Đại Cảnh Giới",
+      "recommended_realm": 6,
+      "recommended_realm_name": "Vấn Đỉnh",
+      "meditation_mult": 2.3,
+      "default_spawn": [
+        0,
+        52
+      ],
+      "description": "Đi qua ba nhịp cầu Nại Hà giữa hai bờ hoa đỏ để đến Quỷ Môn Quan.",
+      "environment": {
+        "realm": 1,
+        "fog_enabled": true,
+        "fog_density": 0.0015,
+        "volumetric_fog": false,
+        "fog_color": [
+          0.56,
+          0.32,
+          1
+        ]
+      },
+      "pois": [
+        {
+          "name": "Quỷ Môn Quan",
+          "pos": [
+            0,
+            -74
+          ],
+          "radius": 23,
+          "type": "landmark"
+        }
+      ],
+      "portals": [
+        {
+          "id": "return_u_minh_hoang_tuyen",
+          "target_zone": "dai_hoang",
+          "target_portal": "path_u_minh_hoang_tuyen",
+          "pos": [
+            0,
+            68
+          ],
+          "yaw": 180,
+          "label": "Về Đại Hoang",
+          "style": "ancient_array",
+          "color": [
+            0.56,
+            0.32,
+            1
+          ],
+          "min_realm": 0
+        }
+      ]
+    }
+  ],
   "zones": [
     {
       "id": "thanh_truc_dong_phu",

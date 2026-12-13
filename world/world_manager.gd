@@ -78,10 +78,19 @@ func _load_zones_json() -> void:
 				if z is Dictionary and z.has("id"):
 					zones_by_id[String(z["id"])] = z
 
+	for expedition: Dictionary in zones_data.get("expeditions", []):
+		expedition.camps = RealmZones.expedition_camps(expedition.id)
+		zones_by_id[expedition.id] = expedition
 	var mainland := world_spec.frontier.zone()
 	mainland.camps = world_spec.frontier.camps()
 	for i in world_spec.frontier.regions.size():
 		var province: Dictionary = world_spec.frontier.regions[i]
+		if province.has("expedition"):
+			var field: Dictionary = zones_by_id[province.expedition]
+			var entry := Atlas.center(i)+Vector2(0,31)
+			mainland.portals.append({"id":"path_"+field.id,"target_zone":field.id,
+				"target_portal":"return_"+field.id,"label":field.name,"pos":[entry.x,entry.y],
+				"color":field.portals[0].color,"min_realm":field.recommended_realm})
 		if zones_by_id.has(province.gate):
 			var target: Dictionary = zones_by_id[province.gate]
 			var pos := Atlas.center(i) + Atlas.GATE_OFFSET
@@ -168,6 +177,8 @@ func load_zone_immediate(zone_id: String, arrival_portal_id: String = "", destin
 		_streamer = null
 		ZoneBuilder.build_zone(_zone_root, zdict, world_spec, model_catalog)
 
+	if biome not in ["frontier","cosmic_battlefield"] and not world_spec.realm:
+		model_catalog.decor.scatter_micro(_zone_root,world_spec)
 	_spawn_zone_portals(zdict)
 	_place_player_for_zone(zdict, arrival_portal_id, destination)
 

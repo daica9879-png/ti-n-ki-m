@@ -26,6 +26,7 @@ var starlight_bridges: Array[Dictionary] = []
 
 var frontier := preload("res://world/frontier/atlas.gd").new()
 ## Floating-continent layout while in Thiên Giới / Ma Giới (see world/continents).
+var expedition: ExpeditionLayout
 var realm: RealmLayout = null
 var _noise: FastNoiseLite
 
@@ -36,6 +37,11 @@ func configure_for_zone(zdict: Dictionary) -> void:
 	cosmic_islands.clear()
 	starlight_bridges.clear()
 	realm = null
+	expedition = null
+	if biome in RealmZones.FIELDS:
+		expedition = ExpeditionLayout.new(biome,half_extent)
+		water_level = 0.0
+		return
 	match biome:
 		"frontier":
 			water_level = frontier.SEA
@@ -112,6 +118,8 @@ func get_bound_radius() -> float:
 	return maxf(24.0, half_extent - 4.0)
 
 func sample_height(wx: float, wz: float) -> float:
+	if expedition:
+		return expedition.surface(wx,wz)
 	if biome == "frontier":
 		return frontier.height(wx, wz)
 	if realm != null:
@@ -339,6 +347,8 @@ func _sample_cloud_peaks(wx: float, wz: float) -> float:
 	return h
 
 func sample_path_weight(wx: float, wz: float) -> float:
+	if expedition:
+		return 1.0-smoothstep(3.0,6.0,absf(wx))
 	if biome == "frontier":
 		return frontier.path_weight(wx, wz)
 	match biome:

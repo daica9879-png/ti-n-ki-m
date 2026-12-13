@@ -6,6 +6,8 @@ extends RefCounted
 
 const DATA_PATH := "res://data/decor.json"
 
+var crossings: Dictionary = {}
+var micro: Dictionary = {}
 var models: Dictionary = {}
 var sets: Dictionary = {}
 var wild: Array = []
@@ -17,6 +19,8 @@ func _init(path := DATA_PATH) -> void:
 	if not raw is Dictionary:
 		push_error("DecorLibrary: cannot parse " + path)
 		return
+	crossings = raw.get("crossings", {})
+	micro = raw.get("micro", {})
 	models = raw.get("models", {})
 	sets = raw.get("sets", {})
 	wild = raw.get("wild", [])
@@ -76,3 +80,97 @@ func pick(pool: Array, climate: String, rng: RandomNumberGenerator) -> String:
 		if roll <= 0.0:
 			return String(entry.id)
 	return String(fits[-1].id)
+
+func scatter_micro(root: Node3D,spec: WorldSpec) -> void:
+	var field := spec.expedition!=null
+	var region := spec.zone_id if field else "legacy"
+	var origin := Vector2(root.position.x,root.position.z)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([spec.seed_value,origin,region])
+	var slot := 0
+	for id: String in micro:
+		var cfg: Dictionary = micro[id]
+		if not cfg.zones.is_empty() and region not in cfg.zones:
+			continue
+		var count := int(cfg.count) if field else mini(int(cfg.count),12 if cfg.placement!="trail" else 2)
+		var poses: Array[Transform3D] = []
+		for i in count:
+			var side := 1.0 if i%2 else -1.0
+			var p := Vector2(side*rng.randf_range(5,29),rng.randf_range(-26,26))
+			if cfg.placement=="trail":
+				p = Vector2(side*(5.8+slot%3),(-82 if i>1 else 36)+slot*2.7 if field else -16+slot*3)
+			elif field:
+				match cfg.placement:
+					"pool": p = Vector2(side*rng.randf_range(7,24),rng.randf_range(-15,15))
+					"bank": p = Vector2(side*rng.randf_range(6,75),rng.randf_range(30,39)*(1 if i%4<2 else -1))
+					_: p = Vector2(side*rng.randf_range(8,104),rng.randf_range(33,112)*(1 if i%4<2 else -1))
+			# Reserve the western waterfront for the landmark and its approach.
+			if field and p.x>-25 and p.x< -7 and p.y>14 and p.y<40:
+				p.x -= 20
+			var at := p+origin
+			var h := spec.sample_height(at.x,at.y)
+			if cfg.placement=="pool":
+				h = -0.005
+			elif h<spec.water_level:
+				continue
+			var yaw := rng.randf_range(-PI,PI) if cfg.placement!="trail" else -side*0.48
+			var scale_mul := rng.randf_range(0.74,1.3) if cfg.placement!="trail" else 1.0
+			var pos := Vector3(p.x,h,p.y)
+			poses.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*scale_mul),pos))
+			if id=="censer":
+				_smoke(root,pos+Vector3.UP*1.15)
+		slot += 1
+		if not poses.is_empty():
+			_batch(root,id,cfg.file,poses)
+
+func _batch(root: Node3D,id: String,file: String,poses: Array[Transform3D]) -> void:
+	var scene := load(file) as PackedScene
+	var source := scene.instantiate()
+	var part := source.find_child("*",true,false) as MeshInstance3D
+	PbrMaterialEnhancer.use_painted_colors(part)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = part.mesh
+	mm.instance_count = poses.size()
+	for i in poses.size():
+		mm.set_instance_transform(i,poses[i]*part.transform)
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "Details_"+id
+	batch.multimesh = mm
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.visibility_range_end = 105
+	if id=="banner":
+		var cloth := ShaderMaterial.new()
+		cloth.shader = preload("res://shaders/realm/embroidered_banner.gdshader")
+		var src := part.get_active_material(0) as StandardMaterial3D
+		cloth.set_shader_parameter("cloth",src.albedo_texture)
+		cloth.set_shader_parameter("thread",src.normal_texture)
+		cloth.set_shader_parameter("grain",src.roughness_texture)
+		cloth.set_shader_parameter("trim",src.emission_texture)
+		batch.material_override = cloth
+	root.add_child(batch)
+	source.free()
+
+func _smoke(root: Node3D,pos: Vector3) -> void:
+	var mist := CPUParticles3D.new()
+	mist.amount = 12
+	mist.lifetime = 2.6
+	mist.direction = Vector3.UP
+	mist.spread = 14
+	mist.gravity = Vector3(0.07,0.08,0)
+	mist.initial_velocity_min = 0.31
+	mist.initial_velocity_max = 0.52
+	mist.color_ramp = Gradient.new()
+	mist.color_ramp.colors = PackedColorArray([Color(0.85,0.88,1,0.23),Color(1,1,1,0)])
+	var puff := SphereMesh.new()
+	puff.radius = 0.067
+	puff.height = 0.18
+	var vapor := StandardMaterial3D.new()
+	vapor.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	vapor.vertex_color_use_as_albedo = true
+	puff.material = vapor
+	mist.mesh = puff
+	mist.position = pos
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mist.visibility_range_end = 32
+	root.add_child(mist)
