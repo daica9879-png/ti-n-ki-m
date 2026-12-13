@@ -11,6 +11,7 @@ var region_index := -1
 var _center := Vector2i(999,999)
 var _radius := 2
 var _ring_bonus := 0
+var _far_land := FarLand.new()
 var _player: CharacterBody3D
 var _spec: WorldSpec
 var _catalog: ModelCatalog
@@ -35,6 +36,8 @@ func setup(spec: WorldSpec,catalog: ModelCatalog,player: CharacterBody3D,harvest
 	_water.shader = ZoneBuilder.WATER_SHADER
 	Events.surface_created.emit(_water,spec.half_extent)
 	add_child(_horizon)
+	_far_land.atlas = _spec.frontier
+	add_child(_far_land)
 	ZoneBuilder.add_ink_horizon_ring(_horizon,["#416f68","#537d91","#6d91ad","#96adc7","#badeef"])
 	Events.graphics_quality_changed.connect(_quality)
 	sync()
@@ -49,11 +52,14 @@ func _process(_delta: float) -> void:
 		return
 	# Widen the streamed ring while the player is high enough to see further.
 	var p := _player.global_position
-	var bonus := MovementArts.stream_ring_bonus(p.y-_spec.frontier.height(p.x,p.z))
+	var altitude := p.y-_spec.frontier.height(p.x,p.z)
+	var bonus := MovementArts.stream_ring_bonus(altitude)
 	if bonus != _ring_bonus:
 		_ring_bonus = bonus
 		_center = Vector2i(999,999)
 	sync()
+	# Beyond the streamed tiles, a coarse sheet of the same land to the horizon.
+	_far_land.follow(Vector2(p.x,p.z),(_radius+_ring_bonus+0.5)*Atlas.TILE,altitude>28.0)
 	if not pending.is_empty():
 		_build(pending.pop_front())
 	_gather_prompt()

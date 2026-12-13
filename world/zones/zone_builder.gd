@@ -208,6 +208,8 @@ static func add_ink_horizon_ring(parent: Node3D,palette: Array = ["#2F8A52", "#3
 		if palette.size()>4:
 			sm.set_shader_parameter("mist",Color(palette[4]))
 		ring.material_override = sm
+		# SkyAscent spreads the ring outward as the player climbs.
+		ring.add_to_group(&"ink_horizon")
 		parent.add_child(ring)
 
 static func add_waterfall(parent: Node3D, top_pos: Vector3, width: float, drop_h: float, yaw_deg: float) -> void:

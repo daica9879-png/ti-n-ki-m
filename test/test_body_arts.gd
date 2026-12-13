@@ -38,7 +38,7 @@ func _rules() -> void:
 	check(is_equal_approx(a.dot(Vector3.FORWARD), 20.0 * 0.15), "forward progress matches cruise speed")
 	var lim := MovementArts.vertical_limits(800.0)
 	check(lim.y >= 100.0, "long climbs are fast")
-	check(MovementArts.stream_ring_bonus(500.0) == 2 and MovementArts.stream_ring_bonus(10.0) == 0, "stream ring widens with height")
+	check(MovementArts.stream_ring_bonus(500.0) == 1 and MovementArts.stream_ring_bonus(10.0) == 0, "stream ring widens with height")
 
 func _run() -> void:
 	_rules()
@@ -78,6 +78,11 @@ func _run() -> void:
 	check(ascent.horizon_blend() > 0.1, "camera lifts its gaze to the horizon")
 	var deck := ascent.get_child(0) as MeshInstance3D
 	check(deck.visible, "a cloud deck drifts below")
+	var far := game.find_child("FarLand", true, false) as MeshInstance3D
+	if far != null:
+		check(far.visible and far.mesh != null, "far terrain reaches the horizon")
+		var rings := get_nodes_in_group(&"ink_horizon")
+		check(not rings.is_empty() and (rings[0] as Node3D).scale.x > 1.5, "painted ridges spread out with height")
 	# Hold Space to keep rising.
 	await physics_frame
 	Input.action_press("leap")

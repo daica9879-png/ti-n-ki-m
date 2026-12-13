@@ -68,8 +68,13 @@ static func horizon_blend(altitude: float) -> float:
 
 ## Extra chunk rings the world streams in as the view widens with height.
 static func stream_ring_bonus(altitude: float) -> int:
-	if altitude > 420.0:
-		return 2
+	# One ring only: higher up the cloud deck hides the far ground anyway.
 	if altitude > 150.0:
 		return 1
 	return 0
+
+## How far the painted horizon ring spreads out at this height. Its ridge
+## heights stay put, so the mountains sink toward the eye line as it widens.
+static func horizon_spread(altitude: float) -> float:
+	# Capped so the nearest ring stays inside the far terrain sheet (~6 km).
+	return minf(1.0 + maxf(altitude - 20.0, 0.0) / 70.0, 10.0)
