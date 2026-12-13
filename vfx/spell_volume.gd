@@ -91,6 +91,8 @@ static func spawn(parent: Node, pos: Vector3, shape: Shape, size: float, duratio
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
+	# Painted energy from the sprite library over the sculpted volume.
+	DaoVFX.technique(parent, pos, shape, size, duration, color)
 	var form := Node3D.new()
 	root.add_child(form)
 	var spin := 0.0
