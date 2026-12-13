@@ -122,6 +122,8 @@ func scatter_micro(root: Node3D,spec: WorldSpec,avoid: Array[Vector3] = []) -> v
 				continue
 			var yaw := rng.randf_range(-PI,PI) if cfg.placement!="trail" or hub else -side*0.48
 			var scale_mul := rng.randf_range(0.74,1.3) if cfg.placement!="trail" or hub else 1.0
+			if spec.on_bridge_approach(at.x,at.y):
+				continue
 			var pos := Vector3(p.x,h,p.y)
 			poses.append(Transform3D(Basis(Vector3.UP,yaw).scaled(Vector3.ONE*scale_mul),pos))
 			if hub:

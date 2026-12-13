@@ -395,7 +395,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	parent.add_child(caul)
 
 	# 3. Jade Balustrades framing courtyard overlooking the lake!
-	for bz in [-6.0, 0.0, 6.0]:
+	for bz in [-4.0, 2.0, 8.0]:
 		var rail := catalog.spawn_raw(&"jade_balustrade", 1.0)
 		rail.position = Vector3(10.8, spec.sample_height(10.8, bz), bz)
 		rail.rotation_degrees.y = 90.0
@@ -412,9 +412,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	parent.add_child(lake)
 	LakeMirror.attach(parent,lake,wmat)
 
-	var br := catalog.spawn_raw(&"wooden_bridge", 1.0)
-	br.position = Vector3(17.0, 0.0, -10.0)
-	parent.add_child(br)
+	_build_footbridges(parent,spec,catalog)
 	var boat := catalog.spawn_raw(&"sampan_boat", 1.05)
 	boat.position = Vector3(26.5, spec.water_level - 0.06, -6.5)
 	boat.rotation_degrees.y = -38.0
@@ -467,7 +465,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 		if Vector2(bx, bz + 40.0).length() < 11.0: continue
 		if absf(bx) < 5.5 and bz > 6.0 and bz < 44.0: continue
 		var by := spec.sample_height(bx, bz)
-		if by <= spec.water_level + 0.2: continue
+		if by <= spec.water_level + 0.2 or spec.on_bridge_approach(bx,bz): continue
 		var sc := rng.randf_range(0.92, 1.48)
 		var basis := Basis.from_euler(Vector3(rng.randf_range(-0.04, 0.04), rng.randf() * TAU, rng.randf_range(-0.04, 0.04))).scaled(Vector3.ONE * sc)
 		b_xforms.append(Transform3D(basis, Vector3(bx, by - 0.15, bz)))
@@ -483,13 +481,47 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 # ==============================================================================
 # 2. TRÚC HẢI CỔ TRẤN (EXPANDED 320x320m ANCIENT LANTERN TOWN + 650 BAMBOO SEA!)
 # ==============================================================================
+static func _build_footbridges(parent: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
+	var reach := spec.bridge_reach()
+	var width := WorldSpec.BRIDGE_HALF_WIDTH
+	var stone := StandardMaterial3D.new()
+	stone.albedo_texture = preload("res://assets/textures/pbr_details/lake_granite_albedo.png")
+	stone.normal_enabled = true
+	stone.normal_texture = preload("res://assets/textures/pbr_details/lake_granite_normal.png")
+	stone.roughness_texture = preload("res://assets/textures/pbr_details/lake_granite_roughness.png")
+	for center in spec.bridge_centers:
+		var base := Vector3(center.x,0,center.y)
+		var bridge := catalog.spawn_raw(&"wooden_bridge",WorldSpec.BRIDGE_SCALE)
+		# forge_wooden_footbridge builds a 9.6 m deck with 10 cm planks.
+		bridge.scale.x *= reach/(4.8*WorldSpec.BRIDGE_SCALE)
+		bridge.position = base+Vector3.UP*(spec.bridge_deck(reach)-.10*WorldSpec.BRIDGE_SCALE)
+		bridge.name = "Footbridge_"+str(int(center.y))
+		parent.add_child(bridge)
+		# A continuous strip follows the arch, with no gaps between boards.
+		var faces := PackedVector3Array()
+		for i in WorldSpec.BRIDGE_SEGMENTS:
+			var x0 := lerpf(-reach,reach,float(i)/WorldSpec.BRIDGE_SEGMENTS)
+			var x1 := lerpf(-reach,reach,float(i+1)/WorldSpec.BRIDGE_SEGMENTS)
+			var a := Vector3(x0,spec.bridge_deck(x0),-width)
+			var b := Vector3(x1,spec.bridge_deck(x1),-width)
+			var across := Vector3.BACK*width*2
+			faces.append_array(PackedVector3Array([a,b,a+across,b,b+across,a+across]))
+		var deck := ConcavePolygonShape3D.new()
+		deck.set_faces(faces)
+		RealmBuilder._static_body(parent,deck,Transform3D(Basis.IDENTITY,base))
+		for side in [-1,1]:
+			var x: float = side*reach*.72
+			var top := spec.bridge_deck(x)-.17
+			var bottom := spec.sample_height(center.x+x,center.y)-.75
+			RealmBuilder._block(parent,base+Vector3(x,(top+bottom)*.5,0),Vector3(1.15,top-bottom,3.14),stone,0,false)
+
 static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
-	_build_terrain_mesh(parent, spec, 340.0, 112, TEX_BAMBOO, NRM_BAMBOO, TEX_CLIFF, TEX_COURTYARD, true)
+	_build_terrain_mesh(parent, spec, 340.0, 170, TEX_BAMBOO, NRM_BAMBOO, TEX_CLIFF, TEX_COURTYARD, true)
 	add_ink_horizon_ring(parent)
 
 	# 1. Wide Winding Jade Spirit River running 320m north-south
 	var river := MeshInstance3D.new()
-	var rm := PlaneMesh.new(); rm.size = Vector2(22.0, 320.0); rm.subdivide_width = 16; rm.subdivide_depth = 72
+	var rm := PlaneMesh.new(); rm.size = Vector2(28.0, 320.0); rm.subdivide_width = 16; rm.subdivide_depth = 72
 	river.mesh = rm
 	river.position = Vector3(5.5, spec.water_level, 0.0)
 	var wmat := ShaderMaterial.new(); wmat.shader = WATER_SHADER
@@ -499,17 +531,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 	LakeMirror.attach(parent,river,wmat)
 
 	# 2. Three Arched Wooden Footbridges + Moored Wooden Sampan Boats + White-Jade Lotuses!
-	for br_pos in [Vector2(6.5, 22.0), Vector2(5.5, -6.0), Vector2(4.2, -38.0)]:
-		var br := catalog.spawn_raw(&"wooden_bridge", 1.12)
-		br.position = Vector3(br_pos.x, 0.04, br_pos.y)
-		parent.add_child(br)
-		var bcol := StaticBody3D.new()
-		bcol.collision_layer = 1; bcol.collision_mask = 0
-		var bcs := CollisionShape3D.new()
-		var box := BoxShape3D.new(); box.size = Vector3(11.0, 0.5, 3.1)
-		bcs.shape = box; bcol.add_child(bcs)
-		bcol.position = Vector3(br_pos.x, 0.68, br_pos.y)
-		parent.add_child(bcol)
+	_build_footbridges(parent,spec,catalog)
 
 	for bcfg in [[8.5, 8.0, 18.0], [3.5, -22.0, -24.0], [7.8, 42.0, 12.0], [4.0, -54.0, 28.0]]:
 		var boat := catalog.spawn_raw(&"sampan_boat", 1.10)
@@ -600,7 +622,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 		if Vector2(bx - 94.0, bz - 62.0).length() < 13.0: continue # Boss clearing
 		if Vector2(bx + 86.0, bz + 44.0).length() < 14.0: continue # Bandit camp
 		var by := spec.sample_height(bx, bz)
-		if by <= spec.water_level + 0.25: continue
+		if by <= spec.water_level + 0.25 or spec.on_bridge_approach(bx,bz): continue
 		var sc := rng.randf_range(0.95, 1.65)
 		var basis := Basis.from_euler(Vector3(rng.randf_range(-0.05, 0.05), rng.randf() * TAU, rng.randf_range(-0.05, 0.05))).scaled(Vector3.ONE * sc)
 		b_xforms.append(Transform3D(basis, Vector3(bx, by - 0.18, bz)))

@@ -30,10 +30,38 @@ var expedition: ExpeditionLayout
 var realm: RealmLayout = null
 var _noise: FastNoiseLite
 
+# Shared by the terrain, visible timber, collision and navigation height.
+const RIVER_BANK := 7.8
+const LAKE_RADIUS := 13.5
+const LAKE_CENTER := Vector2(24,-12)
+const BRIDGE_SCALE := 1.12
+const BRIDGE_HALF_WIDTH := 1.325 * BRIDGE_SCALE
+const LAKE_CROSSING := LAKE_CENTER + Vector2(0,2)
+const BRIDGE_SEGMENTS := 28
+var bridge_centers: Array[Vector2] = []
+
+static func river_center(z: float) -> float:
+	return 5.5+5.0*sin(z*.032)
+
+func bridge_reach() -> float:
+	return (RIVER_BANK if biome=="bamboo_town" else LAKE_RADIUS)+1.8
+
+func on_bridge_approach(x: float,z: float) -> bool:
+	for center in bridge_centers:
+		if absf(z-center.y)<BRIDGE_HALF_WIDTH+1.5 and absf(x-center.x)<bridge_reach()+3.0:
+			return true
+	return false
+
+func bridge_deck(dx: float) -> float:
+	var u := dx/bridge_reach()
+	# Sink the last board slightly into dry land to avoid a step at the seam.
+	return 1.15*BRIDGE_SCALE*(1.0-u*u)-.04
+
 func configure_for_zone(zdict: Dictionary) -> void:
 	zone_id = String(zdict.get("id", "van_tieu_tien_canh"))
 	biome = String(zdict.get("biome", "cloud_peaks"))
 	half_extent = float(zdict.get("half_extent", 128.0))
+	bridge_centers.clear()
 	cosmic_islands.clear()
 	starlight_bridges.clear()
 	realm = null
@@ -51,9 +79,12 @@ func configure_for_zone(zdict: Dictionary) -> void:
 			chunk_radius = 3
 		"bamboo_courtyard":
 			water_level = -0.35
+			bridge_centers.append(LAKE_CROSSING)
 			chunk_radius = 0
 		"bamboo_town":
 			water_level = -0.38
+			for z in [22.0,-6.0,-38.0]:
+				bridge_centers.append(Vector2(river_center(z),z))
 			chunk_radius = 0
 		"cloud_peaks":
 			water_level = -4.2
@@ -160,15 +191,11 @@ func sample_walkable_height(wx: float, wz: float) -> float:
 		if wx >= 5.0 and wx <= 18.2 and absf(wz + 0.5) <= 2.2:
 			var u: float = (wx - 11.6) / 6.6
 			h = maxf(h, _sample_cloud_peaks(-2.5, 0.0) + 1.50 * (1.0 - clampf(u * u, 0.0, 1.0)))
-	elif biome == "bamboo_town":
-		for br: Vector2 in [Vector2(6.5, 22.0), Vector2(5.5, -6.0), Vector2(4.2, -38.0)]:
-			if absf(wx - br.x) <= 5.2 and absf(wz - br.y) <= 1.7:
-				var u: float = (wx - br.x) / 5.0
-				h = maxf(h, 1.20 * maxf(0.0, 1.0 - u * u) + 0.12)
-	elif biome == "bamboo_courtyard":
-		if absf(wx - 17.0) <= 5.0 and absf(wz + 10.0) <= 1.6:
-			var u: float = (wx - 17.0) / 4.8
-			h = maxf(h, 1.05 * maxf(0.0, 1.0 - u * u) + 0.08)
+	elif biome in ["bamboo_town","bamboo_courtyard"]:
+		for center in bridge_centers:
+			var dx := wx-center.x
+			if absf(dx)<=bridge_reach() and absf(wz-center.y)<=BRIDGE_HALF_WIDTH:
+				h = maxf(h,bridge_deck(dx))
 	elif biome == "cosmic_battlefield":
 		for sb in starlight_bridges:
 			var a: Vector3 = sb["a"] as Vector3
@@ -203,9 +230,9 @@ func get_nearest_cosmic_island_pos(from_pos: Vector3) -> Vector3:
 func _sample_bamboo_courtyard(wx: float, wz: float) -> float:
 	var n := _noise.get_noise_2d(wx * 1.1, wz * 1.1)
 	# Turquoise Jade Lotus Lake on east side (24, -12), radius 14m!
-	var d_lake := Vector2(wx - 24.0, wz + 12.0).length()
-	if d_lake < 13.5:
-		return lerpf(-1.35, 0.0, smoothstep(6.2, 13.5, d_lake))
+	var d_lake := Vector2(wx,wz).distance_to(LAKE_CENTER)
+	if d_lake < LAKE_RADIUS:
+		return lerpf(-1.35, 0.0, smoothstep(6.2, LAKE_RADIUS, d_lake))
 	# Elevated Northern Cliff behind Courtyard & Waterfall Cliff on Northeast!
 	var north_cliff := smoothstep(-24.0, -48.0, wz) * (9.5 + n * 2.8)
 	var ne_waterfall_cliff := (1.0 - smoothstep(10.0, 24.0, Vector2(wx - 34.0, wz + 28.0).length())) * 12.0
@@ -223,15 +250,17 @@ func _sample_bamboo_courtyard(wx: float, wz: float) -> float:
 	var d_herm := Vector2(wx, wz + 40.0).length()
 	if d_herm < 9.5:
 		h = lerpf(5.8, h, smoothstep(6.5, 9.5, d_herm))
-	return h
+	# Cut a level approach into the waterfall hillside only outside the lake.
+	var landing := absf(wz-LAKE_CROSSING.y)
+	return h*maxf(smoothstep(2.4,6.5,landing),smoothstep(17.5,22.0,d_lake))
 
 func _sample_bamboo_town(wx: float, wz: float) -> float:
 	var n := _noise.get_noise_2d(wx * 0.65, wz * 0.65)
 	# Wide Winding Jade River running north-south near X = 5.5 + 5.0 * sin(wz * 0.032)
-	var river_x := 5.5 + 5.0 * sin(wz * 0.032)
+	var river_x := river_center(wz)
 	var d_river := absf(wx - river_x)
-	if d_river < 7.8:
-		return lerpf(-1.65, 0.0, smoothstep(3.2, 7.8, d_river))
+	if d_river < RIVER_BANK:
+		return lerpf(-1.65, 0.0, smoothstep(3.2, RIVER_BANK, d_river))
 
 	# Dramatic Waterfall Cliff towering in the Northeast Bamboo Gorge (94, -66)!
 	var wf_cliff := (1.0 - smoothstep(12.0, 32.0, Vector2(wx - 98.0, wz + 68.0).length())) * 18.0
