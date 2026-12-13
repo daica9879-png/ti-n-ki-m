@@ -60,6 +60,8 @@ var _combo_timer := 0.0
 var _leap_held := 0.0
 var _blink_timer := 0.0
 var _blink_side := 1
+var _seen_tier := -1
+var _fall_speed := 0.0
 var _focus_time := 0.0
 var _focus_point := Vector3.ZERO
 
@@ -87,6 +89,7 @@ func _ready() -> void:
 	Events.realm_breakthrough.connect(_on_realm_changed)
 	Events.build_changed.connect(_on_build_changed)
 	GameState.rebuild_player_stats(true)
+	_seen_tier = GameState.realm_tier
 	Events.stance_changed.emit(false, 0.0)
 
 func setup_3d_rig(p_spec: WorldSpec, p_catalog: ModelCatalog, p_skills: AerialSkills) -> void:
@@ -238,6 +241,11 @@ func _on_air_step_planted(foot_world_pos: Vector3) -> void:
 		flight_vfx.spawn_air_step_ripple(foot_world_pos, GameState.realm_tier)
 
 func _on_realm_changed(r_tier: int, _sub: int, _label: String) -> void:
+	# A new major realm calls down the heavenly tribulation.
+	if _seen_tier >= 0 and r_tier > _seen_tier:
+		DaoVFX.tribulation(self, r_tier)
+		Events.camera_trauma_requested.emit(0.35)
+	_seen_tier = r_tier
 	if animator:
 		animator.set_realm_aura(r_tier)
 	if flight_vfx and GameState.player_stats:
@@ -454,7 +462,7 @@ func _leap(second: bool) -> void:
 	_leap_count = 2 if second else 1
 	_pending_leap = MovementArts.leap_velocity(GameState.realm_tier, second) * sqrt(maxf(0.2, _zone_gravity_mult))
 	if second:
-		BlinkStepVFX.cloud_kick(get_tree().current_scene, global_position, 1)
+		DaoVFX.cloud_kick(get_tree().current_scene, global_position, 1)
 	if rig_adapter:
 		rig_adapter.play_oneshot("fly", 0.42)
 
@@ -474,7 +482,7 @@ func _air_step() -> void:
 	_invulnerable_timer = maxf(_invulnerable_timer, 0.18)
 	var sr := get_tree().current_scene
 	if sr:
-		BlinkStepVFX.cloud_kick(sr, global_position, _combo_step)
+		DaoVFX.cloud_kick(sr, global_position, _combo_step)
 	if flight_vfx:
 		flight_vfx.spawn_air_step_ripple(global_position, GameState.realm_tier)
 	if launch:
@@ -502,7 +510,7 @@ func _thuan_bo_step(offset: Vector3) -> void:
 	var sr := get_tree().current_scene
 	if sr:
 		BlinkStepVFX.ghost(sr, from, visual_pivot.rotation.y, tint, _model_root)
-		BlinkStepVFX.streak(sr, from, to, tint)
+		DaoVFX.blink(sr, from, to, tint)
 	global_position = to
 	# Let the camera glide after the body instead of jumping with it.
 	cam_pivot.position -= to - from
@@ -620,7 +628,11 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 		velocity.z = horiz.z
 		if not is_on_floor():
 			velocity.y -= (24.0 * _zone_gravity_mult) * delta
+			_fall_speed = maxf(_fall_speed, -velocity.y)
 		else:
+			if _fall_speed > 14.0:
+				DaoVFX.landing(get_tree().current_scene, global_position, clampf(_fall_speed / 20.0, 0.5, 3.0))
+			_fall_speed = 0.0
 			velocity.y = 0.0
 			if _pending_leap <= 0.0:
 				_leap_count = 0
