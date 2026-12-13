@@ -12,7 +12,7 @@ const CREATURE_NAMES := {
 	"river_dragon":"Giao Long", "white_ghost":"Bạch Ảnh", "shade":"U Vương",
 	"crab":"Thiết Giáp Giải", "hydra":"Bách Túc", "harpy":"Linh Điểu"
 }
-var _creature: MeshInstance3D
+var _creature: Node3D
 var _creature_name := ""
 
 signal enemy_defeated(enemy: Node, camp_id: String)
@@ -150,7 +150,10 @@ func _local_enemy() -> bool:
 
 func _build_creature(piece: String) -> bool:
 	var span := 3.15 if is_in_group("grass_boss") else 1.84
-	_creature = catalog.viet.make(piece,span)
+	# data/decor.json can give a creature a sculpted library look.
+	_creature = catalog.decor.creature_look(piece,span)
+	if not _creature:
+		_creature = catalog.viet.make(piece,span)
 	if not _creature:
 		return false
 	_creature_name = CREATURE_NAMES[piece]
@@ -161,7 +164,7 @@ func _build_creature(piece: String) -> bool:
 		"green_serpent","hydra":
 			_creature.rotation_degrees.y = 68.0
 	visual_pivot.add_child(_creature)
-	status_label.position.y = _creature.get_aabb().size.y*span+0.6
+	status_label.position.y = AssetDropRegistry.bounds_of(_creature).size.y+0.6
 	if is_flying:
 		_hover_clearance = 2.6 if role_id == "kiem_ma_boss" else 3.1
 		_setup_enemy_ring()
