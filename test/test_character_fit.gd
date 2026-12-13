@@ -24,7 +24,16 @@ func _run() -> void:
 			check(fitted != null, key)
 			if fitted:
 				count += 1
+				var body := fitted.find_child("BodyMesh", true, false) as MeshInstance3D
+				check(body != null, key + " body")
+				if body:
+					var mat := body.get_active_material(0) as BaseMaterial3D
+					check(mat != null and mat.albedo_texture != null, key + " color")
+					check(mat != null and mat.normal_texture != null, key + " normals")
+					check(mat != null and mat.roughness_texture != null, key + " roughness")
 				_probe(world, fitted)
+	check(count == Fit.STYLES.size(), "all seven outfits shipped")
+	_check_switches(world)
 	for path in OS.get_cmdline_user_args():
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
@@ -74,3 +83,17 @@ func _probe(world: Node3D, model: Node3D) -> void:
 	fx.free()
 	model.free()
 	driver.free()
+
+func _check_switches(world: Node3D) -> void:
+	var player := load("res://entities/player/player.tscn").instantiate() as CharacterBody3D
+	world.add_child(player)
+	player.set_physics_process(false)
+	player.call("setup_3d_rig", null, ModelCatalog.new(), null)
+	var keys := ["kiem_tu", "chuong_tu", "khong_gian_tu", "dan_tran_tu",
+		"the_tu_thien_loi", "the_tu_co_than"]
+	for i in keys.size():
+		GameState.switch_supreme_sect(i)
+		check(player.get("_fitted_style") == keys[i], "sect " + keys[i])
+	GameState.customize_build("dao_path", "phap_tu")
+	check(player.get("_fitted_style") == "phap_tu", "independent mage")
+	player.free()

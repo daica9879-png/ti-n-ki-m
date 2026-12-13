@@ -578,12 +578,20 @@ func _sample_pose(clip_name: String, t: float) -> Dictionary:
 		"meditate_lotus":
 			# Đả Tọa Tu Luyện: levitating cross-legged lotus meditation hovering gracefully!
 			var ph := TAU * t / 2.8
-			var hy := HIPS_REST_Y + 0.35 + 0.06 * sin(ph)
+			# Fitted tunics are continuous across the knees. Limit the hip spread
+			# and keep the folded legs just above the ground.
+			var hy := HIPS_REST_Y + (0.02 if _preserve_outfit else 0.35) + 0.06 * sin(ph)
 			out["Hips_pos"] = Vector3(0.0, hy, 0.0)
-			out["LeftUpperLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(-78.0)) * Quaternion(Vector3.UP, deg_to_rad(42.0)) * Quaternion(Vector3.BACK, deg_to_rad(32.0))
-			out["RightUpperLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(-78.0)) * Quaternion(Vector3.UP, deg_to_rad(-42.0)) * Quaternion(Vector3.BACK, deg_to_rad(-32.0))
-			out["LeftLowerLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(118.0))
-			out["RightLowerLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(118.0))
+			for side in ["Left", "Right"]:
+				var sign_x := 1.0 if side == "Left" else -1.0
+				if _preserve_outfit:
+					# Turn the knees out first. Fold each shin across the lap at
+					# a slightly different height so the boots don't coincide.
+					out[side + "UpperLeg"] = Quaternion(Vector3.UP, deg_to_rad(33.0 * sign_x)) * Quaternion(Vector3.RIGHT, deg_to_rad(-85.0 + 5.0 * sign_x)) * Quaternion(Vector3.UP, deg_to_rad(55.0 * sign_x))
+					out[side + "LowerLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(136.0))
+				else:
+					out[side + "UpperLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(-78.0)) * Quaternion(Vector3.UP, deg_to_rad(42.0 * sign_x)) * Quaternion(Vector3.BACK, deg_to_rad(32.0 * sign_x))
+					out[side + "LowerLeg"] = Quaternion(Vector3.RIGHT, deg_to_rad(118.0))
 			out["LeftUpperArm"] = Quaternion(Vector3.RIGHT, deg_to_rad(-28.0)) * Quaternion(Vector3.BACK, deg_to_rad(18.0))
 			out["RightUpperArm"] = Quaternion(Vector3.RIGHT, deg_to_rad(-28.0)) * Quaternion(Vector3.BACK, deg_to_rad(-18.0))
 			out["LeftLowerArm"] = Quaternion(Vector3.RIGHT, deg_to_rad(-52.0)) * Quaternion(Vector3.UP, deg_to_rad(35.0))
