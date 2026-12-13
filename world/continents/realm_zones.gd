@@ -137,9 +137,9 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D, ecfg: D
 		env.sky = Sky.new()
 	env.sky.sky_material = sky_mat
 
-	env.ambient_light_color = Color(0.48, 0.28, 0.50) if demon else Color(0.68, 0.74, 0.86)
-	env.ambient_light_energy = 0.78 if demon else 0.56
-	env.tonemap_exposure = 1.0 if demon else 0.86
+	env.ambient_light_color = Color(0.56, 0.45, 0.62) if demon else Color(0.68, 0.74, 0.86)
+	env.ambient_light_energy = 0.95 if demon else 0.56
+	env.tonemap_exposure = 1.14 if demon else 0.86
 	env.fog_enabled = true
 	var fog: Array = ecfg.get("fog_color", [0.9, 0.86, 0.78])
 	env.fog_light_color = Color(float(fog[0]), float(fog[1]), float(fog[2]))
@@ -156,10 +156,10 @@ static func apply_environment(env: Environment, sun: DirectionalLight3D, ecfg: D
 	env.glow_hdr_threshold = 1.25 if demon else 1.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.16 if demon else 1.08
+	env.adjustment_saturation = 1.04 if demon else 1.08
 
 	if sun != null:
-		sun.light_color = Color(1.0, 0.40, 0.30) if demon else Color(1.0, 0.90, 0.72)
-		sun.light_energy = 0.95 if demon else 1.3
+		sun.light_color = Color(1.0, 0.70, 0.60) if demon else Color(1.0, 0.90, 0.72)
+		sun.light_energy = 1.3 if demon else 1.3
 		sun.basis = Basis.looking_at(-(MOON_DIR if demon else SUN_DIR).normalized())
 		sun.directional_shadow_max_distance = 260.0 if high else 160.0

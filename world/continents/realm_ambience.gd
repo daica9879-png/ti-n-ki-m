@@ -9,6 +9,8 @@ const SPIN_RATE := 0.05
 
 var side := RealmLayout.CELESTIAL
 var _flock: MultiMesh
+## One animated model per bird once the tg_crane / mg_crow slot is supplied.
+var _flock_nodes: Array[Node3D] = []
 var _paths: Array[Dictionary] = []
 var _t := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -21,6 +23,7 @@ var _world_env: WorldEnvironment
 
 func setup(p_side: int, lay: RealmLayout) -> void:
 	side = p_side
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_rng.seed = 6060 + side
 	_build_flock(lay)
 	_build_lightning()
@@ -39,6 +42,7 @@ func _build_flock(lay: RealmLayout) -> void:
 	_flock = MultiMesh.new()
 	_flock.transform_format = MultiMesh.TRANSFORM_3D
 	_flock.use_custom_data = true
+	_flock.use_colors = true
 	_flock.mesh = mesh
 	var count := 18 if demon else 14
 	_flock.instance_count = count
@@ -58,12 +62,20 @@ func _build_flock(lay: RealmLayout) -> void:
 			"scale": _rng.randf_range(1.6, 2.4) if demon else _rng.randf_range(2.2, 3.0),
 		})
 		_flock.set_instance_custom_data(i, Color(_rng.randf(), 0, 0, 0))
+		_flock.set_instance_color(i, Color.WHITE)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Flock"
 	mmi.multimesh = _flock
 	mmi.material_override = mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+	var slot := "mg_crow" if demon else "tg_crane"
+	if RealmModels.has(slot):
+		mmi.visible = false
+		for i in count:
+			var n := RealmModels.scene(slot)
+			add_child(n)
+			_flock_nodes.append(n)
 	_update_flock()
 
 func _build_lightning() -> void:
@@ -125,6 +137,9 @@ func _update_flock() -> void:
 		var c: Vector3 = p.centre
 		var pos := c + Vector3(cos(a) * r, float(p.lift) + sin(a * 2.3) * 6.0, sin(a) * r)
 		var vel := Vector3(-sin(a), 0.0, cos(a)) * signf(float(p.speed))
+		if not _flock_nodes.is_empty():
+			_flock_nodes[i].global_transform = Transform3D(Basis.looking_at(vel, Vector3.UP, true), pos)
+			continue
 		var basis := Basis.looking_at(vel, Vector3.UP)
 		basis = basis.rotated(vel, -0.35 * signf(float(p.speed)))
 		_flock.set_instance_transform(i, Transform3D(basis.scaled(Vector3.ONE * float(p.scale)), pos))

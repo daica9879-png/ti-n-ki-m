@@ -27,6 +27,10 @@ var ramps: Array[Dictionary] = []
 var pools: Array[Dictionary] = []
 ## Falls over the rim: {top: Vector3, out: Vector3, width}
 var falls: Array[Dictionary] = []
+## Mountains raised out of the island tops: {c: Vector2, r, h, ph, kind, island}.
+## kind "spire" is a steep crag (karst pillars stand on it), "summit" keeps a
+## flat crown for a pavilion or tower, "hill" is a rounded rise.
+var peaks: Array[Dictionary] = []
 
 var _noise := FastNoiseLite.new()
 
@@ -53,6 +57,7 @@ func _init(s: int) -> void:
 		_plan_demon()
 	_fill_satellites()
 	_link_satellites()
+	_raise_peaks()
 
 # ------------------------------------------------------------------ queries
 
@@ -138,6 +143,8 @@ func _top(isl: Dictionary, x: float, z: float, e: float) -> float:
 	if side == DEMON:
 		var ridge := 1.0 - absf(_noise.get_noise_2d(x * 2.3 + 91.0, z * 2.3 - 37.0))
 		h += pow(ridge, 6.0) * amp * 0.7 * inland
+	for pk in isl.peaks:
+		h += _peak_rise(pk, x, z)
 	for p in isl.plazas:
 		var d: float
 		var ph: float
@@ -157,6 +164,30 @@ func _top(isl: Dictionary, x: float, z: float, e: float) -> float:
 	var rim := 1.0 - smoothstep(0.0, 7.0, e)
 	return h - rim * rim * 2.4
 
+func _peak_rise(pk: Dictionary, x: float, z: float) -> float:
+	var pc: Vector2 = pk.c
+	var dx := x - pc.x
+	var dz := z - pc.y
+	var r: float = pk.r
+	var d2 := dx * dx + dz * dz
+	if d2 >= r * r * 1.3:
+		return 0.0
+	var ang := atan2(dz, dx)
+	var ph: float = pk.ph
+	# Lobed footprint, so each mountain throws out spurs instead of a cone.
+	var lobe := 1.0 + 0.16 * sin(3.0 * ang + ph) + 0.09 * sin(5.0 * ang + ph * 2.3)
+	var t := clampf(sqrt(d2) / (r * lobe), 0.0, 1.0)
+	var f: float
+	match String(pk.kind):
+		"spire":
+			f = pow(1.0 - t, 1.5) * 0.55 + (1.0 - smoothstep(0.08, 0.92, t)) * 0.45
+		"summit":
+			f = 1.0 - smoothstep(0.26, 1.0, t)
+		_:
+			f = 1.0 - smoothstep(0.0, 1.0, t)
+	var rough := 1.0 + _noise.get_noise_2d(x * 2.6 + ph * 40.0, z * 2.6) * (0.22 if side == DEMON else 0.12) * t
+	return float(pk.h) * f * rough
+
 # ------------------------------------------------------------------ planning
 
 func _island(tag: String, c: Vector2, y: float, r: float, amp: float, depth: float) -> Dictionary:
@@ -165,7 +196,7 @@ func _island(tag: String, c: Vector2, y: float, r: float, amp: float, depth: flo
 	for i in 5:
 		ph.append(float((h >> (i * 5)) % 628) * 0.01)
 	var isl := {"c": c, "y": y, "r": r, "amp": amp, "depth": depth, "jag": 1.0 if side == DEMON else 0.0,
-		"ph": ph, "tag": tag, "plazas": []}
+		"ph": ph, "tag": tag, "plazas": [], "peaks": []}
 	islands.append(isl)
 	return isl
 
@@ -329,3 +360,67 @@ func _span(from: Dictionary, to: Dictionary) -> void:
 	var arch := length * (0.05 if side == CELESTIAL else -0.045)
 	bridges.append({"a": a + Vector3(0, 0.15, 0), "b": b + Vector3(0, 0.15, 0),
 		"half_w": 3.2 if side == CELESTIAL else 2.6, "arch": arch})
+
+## Mountains, placed last so they keep clear of everything already planned:
+## plazas, the avenue, pools and falls, terraces, bridge landings, the camps
+## near each satellite's centre and each other.
+func _raise_peaks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9133 + side * 77
+	for isl in islands:
+		var r: float = isl.r
+		var plan: Array = []
+		if isl.tag == "main":
+			plan = [["spire", 46.0, 62.0], ["spire", 42.0, 56.0], ["spire", 38.0, 48.0], ["spire", 34.0, 40.0],
+				["summit", 30.0, 26.0], ["summit", 28.0, 22.0], ["hill", 30.0, 16.0], ["hill", 26.0, 13.0],
+				["hill", 22.0, 11.0], ["spire", 24.0, 30.0], ["hill", 20.0, 9.0], ["spire", 20.0, 24.0]]
+		elif r >= 33.0:
+			plan = [["spire" if rng.randf() < 0.6 else "summit", r * 0.46, rng.randf_range(16.0, 30.0)],
+				["hill", r * 0.3, rng.randf_range(6.0, 11.0)]]
+		elif r >= 19.0 and rng.randf() < 0.7:
+			plan = [["spire" if rng.randf() < 0.5 else "hill", r * 0.5, rng.randf_range(8.0, 17.0)]]
+		for want in plan:
+			var pr: float = want[1]
+			for attempt in 90:
+				var c: Vector2 = (isl.c as Vector2) + Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * r * 0.95
+				var pk_r := pr * (1.0 - float(attempt) / 180.0)
+				if _peak_clear(isl, c, pk_r):
+					var pk := {"c": c, "r": pk_r, "h": float(want[2]) * rng.randf_range(0.85, 1.1), "ph": rng.randf() * TAU,
+						"kind": want[0], "island": isl.tag}
+					(isl.peaks as Array).append(pk)
+					peaks.append(pk)
+					break
+
+func _peak_clear(isl: Dictionary, c: Vector2, r: float) -> bool:
+	if edge_distance(isl, c.x, c.y) < 3.0:
+		return false
+	if isl.tag != "main" and c.distance_to(isl.c as Vector2) < r * 1.2 + 22.0:
+		return false
+	for p in isl.plazas:
+		var keep: float = float(p.r) + float(p.fall) + r * 0.85
+		if p.has("b"):
+			var a: Vector2 = p.a
+			var ab: Vector2 = (p.b as Vector2) - a
+			var t := clampf((c - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			if c.distance_to(a + ab * t) < keep:
+				return false
+		elif c.distance_to(p.c as Vector2) < keep:
+			return false
+	for t in terraces:
+		var tc: Vector2 = t.c
+		var half: Vector2 = t.half
+		if absf(c.x - tc.x) < half.x + r + 6.0 and absf(c.y - tc.y) < half.y + r + 6.0:
+			return false
+	for pool in pools:
+		var pc: Vector3 = pool.c
+		if c.distance_to(Vector2(pc.x, pc.z)) < float(pool.r) + r + 6.0:
+			return false
+	for span in bridges:
+		for end in [span.a, span.b]:
+			var e: Vector3 = end
+			if c.distance_to(Vector2(e.x, e.z)) < r + 14.0:
+				return false
+	for pk in isl.peaks:
+		if c.distance_to(pk.c as Vector2) < maxf(r, float(pk.r)) * 0.85:
+			return false
+	return true

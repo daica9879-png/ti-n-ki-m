@@ -48,6 +48,7 @@ static func build(parent: Node3D, zdict: Dictionary, catalog: ModelCatalog) -> v
 	else:
 		_fortress(root, lay, Vector3.ZERO, true)
 		_dress_demon(root, lay, catalog)
+	RealmScenery.build(root, lay, catalog)
 	_debris(root, lay)
 	_vortex(root, side)
 	_backdrop(root, RealmLayout.for_side(1 - side), catalog)
@@ -56,6 +57,11 @@ static func build(parent: Node3D, zdict: Dictionary, catalog: ModelCatalog) -> v
 	ambience.name = "RealmAmbience"
 	root.add_child(ambience)
 	ambience.setup(side, lay)
+
+	var beasts := RealmBeasts.new()
+	beasts.name = "RealmBeasts"
+	root.add_child(beasts)
+	beasts.setup(side, lay)
 
 # ------------------------------------------------------------------ materials
 
@@ -78,11 +84,11 @@ static func terrain_material(side: int, mode: int, face_normals := false) -> Sha
 	m.set_shader_parameter("stone_tex", PbrMaterialEnhancer.mipmapped(TEX_STONE))
 	m.set_shader_parameter("stone_mean", _mean(TEX_STONE))
 	if demon:
-		m.set_shader_parameter("top_a", Color(0.16, 0.11, 0.11))
-		m.set_shader_parameter("top_b", Color(0.30, 0.13, 0.09))
-		m.set_shader_parameter("rock_a", Color(0.24, 0.19, 0.21))
-		m.set_shader_parameter("rock_b", Color(0.09, 0.07, 0.09))
-		m.set_shader_parameter("stone_col", Color(0.15, 0.12, 0.14))
+		m.set_shader_parameter("top_a", Color(0.21, 0.17, 0.18))
+		m.set_shader_parameter("top_b", Color(0.31, 0.19, 0.15))
+		m.set_shader_parameter("rock_a", Color(0.32, 0.25, 0.27))
+		m.set_shader_parameter("rock_b", Color(0.13, 0.10, 0.12))
+		m.set_shader_parameter("stone_col", Color(0.22, 0.18, 0.20))
 		m.set_shader_parameter("vein_col", Vector3(3.6, 0.8, 0.14))
 		m.set_shader_parameter("vein_amount", 1.0)
 	else:
@@ -1234,6 +1240,7 @@ static func _backdrop(root: Node3D, other: RealmLayout, catalog: ModelCatalog) -
 		_palace(holder, other, catalog, offset, false)
 	else:
 		_fortress(holder, other, offset, false)
+	RealmScenery.backdrop(holder, other, catalog, offset)
 	var own_light := Color(1.0, 0.94, 0.84) * 0.95 if other.side == RealmLayout.CELESTIAL else Color(0.62, 0.30, 0.30) * 0.6
 	var far_mats := {}
 	for child in holder.find_children("*", "GeometryInstance3D", true, false):

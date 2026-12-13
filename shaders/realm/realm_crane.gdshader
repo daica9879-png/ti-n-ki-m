@@ -8,6 +8,8 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley;
 uniform float beat = 5.0;
 uniform float sweep = 0.75;
 uniform vec3 tint : source_color = vec3(1.0);
+// Self-glow for the phoenix and the ember-eyed bats; 0 for plain birds.
+uniform float glow = 0.0;
 
 void vertex() {
 	float span = max(abs(VERTEX.x) - 0.22, 0.0);
@@ -19,4 +21,5 @@ void vertex() {
 void fragment() {
 	ALBEDO = COLOR.rgb * tint;
 	ROUGHNESS = 0.8;
+	EMISSION = COLOR.rgb * tint * glow;
 }

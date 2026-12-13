@@ -46,6 +46,19 @@ func _run() -> void:
 		for camp in world.current_zone_dict.camps:
 			check(spec.sample_walkable_height(camp.pos[0], camp.pos[1]) > -10.0, "%s camp %s on land" % [id, camp.id])
 		check(player.global_position.y > -10.0, id + " spawn above the void")
+		check(not lay.peaks.is_empty(), id + " mountains raised")
+		for spot in world.current_zone_dict.portals + world.current_zone_dict.camps:
+			var x: float = spot.pos[0]
+			var z: float = spot.pos[1]
+			var h0: float = spec.sample_walkable_height(x, z)
+			var steep := 0.0
+			for d: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]:
+				steep = maxf(steep, absf(spec.sample_walkable_height(x + d.x, z + d.y) - h0))
+			check(steep < 3.0, "%s %s on level ground (%.2f)" % [id, spot.id, steep])
+		var beasts := game.find_child("RealmBeasts", true, false)
+		check(beasts != null and beasts.get_child_count() >= 3, id + " creatures in flight")
+		var scenery := game.find_child("Scenery", true, false)
+		check(scenery != null and scenery.find_children("*", "MultiMeshInstance3D", true, false).size() > 10, id + " scenery dressed")
 
 		var spawn: Array = world.current_zone_dict.default_spawn
 		var ray := PhysicsRayQueryParameters3D.create(Vector3(spawn[0], 200.0, spawn[1]), Vector3(spawn[0], -200.0, spawn[1]))
@@ -72,6 +85,9 @@ func _run() -> void:
 		var env: Environment = game.get_node("WorldEnvironment").environment
 		check(env.fog_height_density == 0.0 and not env.sky.sky_material.shader.resource_path.ends_with("realm_sky.gdshader"), "mainland sky restored")
 
+	for slot in RealmModels.SLOTS:
+		if not RealmModels.has(slot):
+			check(RealmModels.scene(slot) == null and RealmModels.mesh(slot) == null, "empty model slot %s falls back" % slot)
 	print("twin realms: %d checks, %d failures" % [checked, failures])
 	quit(1 if failures else 0)
 
