@@ -205,8 +205,37 @@ static func _load_unimported_glb(res_path: String) -> Node3D:
 	for child in gen.find_children("*","Camera3D",true,false) + gen.find_children("*","Light3D",true,false):
 		if is_instance_valid(child):
 			child.free()
+	_add_texture_mipmaps(gen)
 	_runtime_gltf_cache[res_path] = gen
 	return gen.duplicate() as Node3D
+
+## GLTFDocument builds runtime textures without mipmaps, so distant surfaces
+## shimmer and anisotropic filtering has nothing to sample. Rebuild each
+## texture once with a full mip chain; duplicates share the result.
+static func _add_texture_mipmaps(root: Node) -> void:
+	var rebuilt := {}
+	for node in root.find_children("*","MeshInstance3D",true,false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for index in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(index) as BaseMaterial3D
+			if mat == null:
+				continue
+			for slot in BaseMaterial3D.TEXTURE_MAX:
+				var tex := mat.get_texture(slot) as ImageTexture
+				if tex == null:
+					continue
+				if not rebuilt.has(tex):
+					rebuilt[tex] = _mipmapped(tex, slot == BaseMaterial3D.TEXTURE_NORMAL)
+				mat.set_texture(slot, rebuilt[tex])
+
+static func _mipmapped(tex: ImageTexture, is_normal: bool) -> ImageTexture:
+	var img := tex.get_image()
+	if img == null or img.has_mipmaps() or img.is_compressed():
+		return tex
+	img.generate_mipmaps(is_normal)
+	return ImageTexture.create_from_image(img)
 
 static func _normalize_to_spec(model: Node3D, target_size: float, axis: String) -> void:
 	var bounds := _compute_merged_aabb(model, Transform3D.IDENTITY)

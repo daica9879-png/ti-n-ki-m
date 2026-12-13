@@ -110,7 +110,9 @@ func _run() -> void:
 	check(world.restore_destination({"zone_id":"thanh_truc_dong_phu"}) and world.frontier_stream==null,"legacy save")
 	check(world.restore_destination({"zone_id":Atlas.ID,"destination":saved}) and world.save_destination()==saved,"restore")
 	await process_frame
-	world.toggle_graphics_preset()
+	check(world.high_graphics_preset,"ultra preset is the default")
+	if not world.high_graphics_preset:
+		world.toggle_graphics_preset()
 	for i in 44:
 		await process_frame
 	check(world.frontier_stream.chunks.size()==49,"high streaming cap")
