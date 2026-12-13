@@ -48,6 +48,16 @@ var _zone_cosmic_flight: bool = false
 var _zone_gravity_mult: float = 1.0
 
 var _summon_time := 0.0
+# Thân pháp: leaps, the air-step chain and Thuấn Bộ (see MovementArts).
+var _ascent: SkyAscent = null
+var _soar := 0.0
+var _leap_count := 0
+var _pending_leap := 0.0
+var _combo_step := 0
+var _combo_timer := 0.0
+var _leap_held := 0.0
+var _blink_timer := 0.0
+var _blink_side := 1
 var _focus_time := 0.0
 var _focus_point := Vector3.ZERO
 
@@ -60,7 +70,15 @@ func _ready() -> void:
 	Events.zone_changed.connect(func(_id,_zone):
 		_focus_time = 0.0
 		_summon_time = 0.0
+		_soar = 0.0
+		_combo_step = 0
+		if _ascent:
+			_ascent.reset_zone(_zone_cosmic_flight)
 	)
+	_ascent = SkyAscent.new()
+	_ascent.name = "SkyAscent"
+	add_child(_ascent)
+	_ascent.setup(self, camera)
 	Events.calligraphy_ultimate_triggered.connect(func(_title: String, _subtitle: String, _color: Color): _summon_time = 3.5)
 	add_to_group("player")
 	_setup_ground_ring()
@@ -295,13 +313,17 @@ func _physics_process(delta: float) -> void:
 			if flight_vfx:
 				flight_vfx.spawn_air_step_ripple(global_position + Vector3(0, 0.12, 0), maxi(3, GameState.realm_tier))
 
-	# Flight Toggle (Space / F)
+	# Flight Toggle (F)
 	if not Events.menu_active and Input.is_action_just_pressed("fly_toggle") and stance != Stance.PLUNGING:
 		set_meditating(false)
 		if is_aerial():
 			_descend_to_ground(false)
 		else:
 			_try_ascend()
+
+	# Thân pháp (Space): leap, leap again to take off on the clouds, keep
+	# stepping to climb; hold to rise. X sinks, and lands when low.
+	_update_body_arts(delta)
 
 	# Active Combat Skills (Q / E / R) — All 20 Unique Skills across 5 Supreme Sects!
 	if stance != Stance.PLUNGING and aerial_skills != null:
@@ -379,6 +401,97 @@ func _perform_spatial_rift_step(dir_xz: Vector3, stats: StatSheet) -> void:
 	var title := "NHẤT BỘ THIÊN LÝ!" if GameState.realm_tier >= 5 else "SÚC ĐỊA THÀNH THỐN!"
 	Events.notification_pushed.emit("%s (Xuyên Không %.0fm)" % [title, entry_pos.distance_to(exit_pos)])
 
+func _update_body_arts(delta: float) -> void:
+	_combo_timer = maxf(0.0, _combo_timer - delta)
+	if _combo_timer <= 0.0:
+		_combo_step = 0
+	if _ascent:
+		_ascent.track(sample_ground_y(global_position.x, global_position.z), delta)
+	if Events.menu_active or stance == Stance.PLUNGING:
+		_leap_held = 0.0
+		return
+	if Input.is_action_just_pressed("leap"):
+		set_meditating(false)
+		if is_aerial():
+			_air_step()
+		elif is_on_floor() or _leap_count == 0:
+			_leap(false)
+		elif _leap_count == 1:
+			# Second press in the air: kick off a cloud and take to the sky.
+			_try_ascend(true)
+			if is_aerial():
+				_air_step()
+			else:
+				_leap(true)
+	if is_aerial() and Input.is_action_pressed("leap"):
+		_leap_held += delta
+		if _leap_held > 0.28:
+			_soar += MovementArts.hold_rise_rate(GameState.realm_tier) * delta
+	else:
+		_leap_held = 0.0
+	if is_aerial() and Input.is_action_pressed("sink"):
+		# Sink quickly from any height: a steady rate plus a share of the height.
+		_soar = maxf(0.0, _soar - (MovementArts.hold_rise_rate(GameState.realm_tier) * 2.0 + _soar * 1.3) * delta)
+	if is_aerial() and Input.is_action_just_pressed("sink") and _soar <= 1.0:
+		_descend_to_ground(false)
+
+func _leap(second: bool) -> void:
+	_leap_count = 2 if second else 1
+	_pending_leap = MovementArts.leap_velocity(GameState.realm_tier, second) * sqrt(maxf(0.2, _zone_gravity_mult))
+	if second:
+		BlinkStepVFX.cloud_kick(get_tree().current_scene, global_position, 1)
+	if rig_adapter:
+		rig_adapter.play_oneshot("fly", 0.42)
+
+## One step of the air-step chain. The third quick step is the great launch.
+func _air_step() -> void:
+	var stats := GameState.player_stats
+	_combo_step = (_combo_step % MovementArts.LAUNCH_STEP) + 1
+	_combo_timer = MovementArts.COMBO_WINDOW
+	var launch := _combo_step >= MovementArts.LAUNCH_STEP
+	var cost := (9.0 if launch else 3.0) if stats and stats.flight_drain > 0.0 else 0.0
+	if cost > 0.0 and not GameState.spend_flight_qi(cost):
+		Events.notification_pushed.emit("Khí Dực không đủ để đạp vân!")
+		_combo_step = 0
+		return
+	var cap := MovementArts.soar_cap(GameState.realm_tier)
+	_soar = minf(cap, _soar + MovementArts.step_gain(GameState.realm_tier, _combo_step))
+	_invulnerable_timer = maxf(_invulnerable_timer, 0.18)
+	var sr := get_tree().current_scene
+	if sr:
+		BlinkStepVFX.cloud_kick(sr, global_position, _combo_step)
+	if flight_vfx:
+		flight_vfx.spawn_air_step_ripple(global_position, GameState.realm_tier)
+	if launch:
+		Events.camera_trauma_requested.emit(0.2)
+		Events.notification_pushed.emit("✦ %s — %.0fm trên mặt đất ✦" % [MovementArts.STEP_NAMES[2], AERIAL_CLEARANCE + _soar])
+	elif _combo_step == 2:
+		Events.notification_pushed.emit(MovementArts.STEP_NAMES[1])
+
+## Thuấn Bộ: one zig-zag micro-blink, leaving an after-image behind.
+func _thuan_bo_step(offset: Vector3) -> void:
+	if offset == Vector3.ZERO:
+		return
+	if test_move(global_transform, offset):
+		var straight := Vector3(offset.x, 0.0, offset.z).rotated(Vector3.UP, -MovementArts.ZIGZAG_ANGLE * float(_blink_side)) * 0.8
+		if test_move(global_transform, straight):
+			return
+		offset = straight
+	var from := global_position
+	var lim := _get_world_bound_radius()
+	var to := from + offset
+	to.x = clampf(to.x, -lim, lim)
+	to.z = clampf(to.z, -lim, lim)
+	to.y = maxf(to.y, sample_ground_y(to.x, to.z) + AERIAL_CLEARANCE * 0.6)
+	var tint := Color(0.86, 0.68, 1.0) if GameState.realm_tier >= 9 else Color(0.55, 0.86, 1.0)
+	var sr := get_tree().current_scene
+	if sr:
+		BlinkStepVFX.ghost(sr, from, visual_pivot.rotation.y, tint)
+		BlinkStepVFX.streak(sr, from, to, tint)
+	global_position = to
+	# Let the camera glide after the body instead of jumping with it.
+	cam_pivot.position -= to - from
+
 func _try_ascend(silent: bool = false) -> void:
 	if GameState.flight_exhausted:
 		if not silent:
@@ -404,6 +517,9 @@ func _force_aerial_for_skill() -> void:
 
 func _descend_to_ground(exhausted: bool) -> void:
 	stance = Stance.GROUND
+	_soar = 0.0
+	_combo_step = 0
+	_leap_count = 1
 	if exhausted:
 		_exhaust_timer = EXHAUST_RECOVERY_SEC
 		GameState.set_flight_exhausted(true)
@@ -414,6 +530,8 @@ func _descend_to_ground(exhausted: bool) -> void:
 
 func _on_plunge_landed() -> void:
 	stance = Stance.GROUND
+	_soar = 0.0
+	_combo_step = 0
 	if flight_vfx and GameState.player_stats:
 		flight_vfx.sync_flight_visuals(false, GameState.player_stats.flight_mode, GameState.realm_tier, _facing_yaw)
 	Events.stance_changed.emit(false, 0.0)
@@ -448,16 +566,33 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 			GameState.restore_flight_qi(12.0 * delta)
 
 		var horiz := (_dash_dir * 32.0) if _dash_timer > 0.0 else (move_dir * spd_air)
+		var blink_walk := _dash_timer <= 0.0 and not cruising and stats != null and MovementArts.uses_blink_walk(GameState.realm_tier, stats.flight_mode)
 		if _dash_timer > 0.0:
 			_dash_timer = maxf(0.0, _dash_timer - delta)
+		_soar = clampf(_soar, 0.0, MovementArts.soar_cap(GameState.realm_tier))
 		var gnd_y := sample_ground_y(global_position.x, global_position.z)
 		# Over empty outer-space void between asteroid islands, maintain heroic celestial cruise altitude!
 		var base_alt := maxf(gnd_y, 1.8) if (_zone_cosmic_flight and gnd_y < -15.0) else gnd_y
 		if cruising:
 			var ahead := global_position + move_dir*22.0
 			base_alt = maxf(base_alt,sample_ground_y(ahead.x,ahead.z))
-		var desired_y := base_alt + (24.0 if cruising else AERIAL_CLEARANCE) + sin(_hover_bob_t) * 0.16
-		var vy := clampf((desired_y - global_position.y) * 7.5, -23.0 if cruising else -14.0, 55.0 if cruising else 14.0)
+		var lift := AERIAL_CLEARANCE + _soar
+		var desired_y := base_alt + (maxf(24.0, lift) if cruising else lift) + sin(_hover_bob_t) * 0.16
+		var gap := desired_y - global_position.y
+		var lim_v := MovementArts.vertical_limits(gap)
+		if cruising:
+			lim_v = Vector2(minf(lim_v.x, -23.0), maxf(lim_v.y, 55.0))
+		var vy := clampf(gap * 7.5, lim_v.x, lim_v.y)
+		if blink_walk and move_dir.length_squared() > 0.01:
+			_blink_timer -= delta
+			if _blink_timer <= 0.0:
+				var interval := MovementArts.blink_interval(GameState.realm_tier)
+				_blink_timer = maxf(_blink_timer + interval, interval * 0.5)
+				_thuan_bo_step(MovementArts.blink_offset(move_dir, spd_air, interval, _blink_side))
+				_blink_side = -_blink_side
+			horiz = Vector3.ZERO
+		else:
+			_blink_timer = 0.0
 		velocity = Vector3(horiz.x, vy, horiz.z)
 		move_and_slide()
 	else:
@@ -472,6 +607,11 @@ func _update_locomotion(delta: float, move_dir: Vector3) -> void:
 			velocity.y -= (24.0 * _zone_gravity_mult) * delta
 		else:
 			velocity.y = 0.0
+			if _pending_leap <= 0.0:
+				_leap_count = 0
+		if _pending_leap > 0.0:
+			velocity.y = _pending_leap
+			_pending_leap = 0.0
 		move_and_slide()
 
 	if world_spec and world_spec.biome == "frontier":
@@ -515,6 +655,8 @@ func _update_visuals_and_camera(delta: float) -> void:
 	_summon_time = maxf(0.0, _summon_time - delta)
 	_focus_time = maxf(0.0, _focus_time - delta)
 	var focus := smoothstep(0.0,0.55,_focus_time)
+	# High above the land, pull back and lift the gaze to the horizon.
+	var sky := _ascent.horizon_blend() if _ascent else 0.0
 	var framing := maxf(focus,smoothstep(0.0,0.65,_summon_time))
 	# Centre the sword tomb between actor and target while keeping the movement basis.
 	var target := Vector3.UP * (1.1 + framing * 2.0)
@@ -537,25 +679,25 @@ func _update_visuals_and_camera(delta: float) -> void:
 	elif camera_mode == 1:
 		# Hybrid 2.5D Orthographic (Zero-distortion architectural framing!)
 		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.size = lerpf(camera.size, 23.5 if is_aerial() else 18.5, delta * 5.0)
+		camera.size = lerpf(camera.size, (23.5 if is_aerial() else 18.5) + 30.0 * sky, delta * 5.0)
 		camera.position.z = lerpf(camera.position.z, 34.0, delta * 5.0)
 		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, -36.0, delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerpf(cam_pivot.rotation_degrees.y, 0.0, delta * 5.0)
 	elif camera_mode == 2:
 		# 360° Action-RPG Over-The-Shoulder (Black Myth / Where Winds Meet feel!)
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-		camera.fov = lerpf(camera.fov, 54.0 if is_aerial() else 48.0, delta * 5.0)
-		camera.position.z = lerpf(camera.position.z, (9.2 if is_aerial() else 6.8) + 7.0 * framing, delta * 5.0)
-		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, -11.0, delta * 5.0)
+		camera.fov = lerpf(camera.fov, (54.0 if is_aerial() else 48.0) + 8.0 * sky, delta * 5.0)
+		camera.position.z = lerpf(camera.position.z, (9.2 if is_aerial() else 6.8) + 7.0 * framing + 8.0 * sky, delta * 5.0)
+		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, lerpf(-11.0, -6.0, sky), delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerp_angle(deg_to_rad(cam_pivot.rotation_degrees.y), deg_to_rad(_cam_yaw_deg), delta * 7.0) * (180.0 / PI)
 	else:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		var target_fov := 45.0 if is_aerial() else (34.0 if is_meditating else 38.0)
 		var target_cam_z := 17.5 if is_aerial() else (11.5 if is_meditating else 14.2)
 		var target_pitch := -33.0 if is_aerial() else (-28.0 if is_meditating else -38.0)
-		camera.fov = lerpf(camera.fov, target_fov, delta * 5.0)
-		camera.position.z = lerpf(camera.position.z, target_cam_z + 5.5 * framing, delta * 5.0)
-		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, target_pitch, delta * 5.0)
+		camera.fov = lerpf(camera.fov, target_fov + 10.0 * sky, delta * 5.0)
+		camera.position.z = lerpf(camera.position.z, target_cam_z + 5.5 * framing + 12.0 * sky, delta * 5.0)
+		cam_pivot.rotation_degrees.x = lerpf(cam_pivot.rotation_degrees.x, lerpf(target_pitch, -13.0, sky), delta * 5.0)
 		cam_pivot.rotation_degrees.y = lerpf(cam_pivot.rotation_degrees.y, 0.0, delta * 5.0)
 
 	var gnd_y := sample_ground_y(global_position.x, global_position.z)

@@ -8,7 +8,7 @@ Siêu dự án hợp nhất toàn diện (thay thế các bản dựng cũ thàn
 
 [Bộ Đại Việt](assets/models/dai_viet/README.md) có sẵn 65 mẫu trong 13 gói GLB. Xem chợ và nhà sàn tại Linh Khê, hồ sen ở Đào Nguyên và Băng Hồ, thạch trụ tại Đan Cốc và U Minh. Mỗi châu có quái riêng. Năm mẫu kiếm từ thư mục gốc dùng được cả trên tay và khi ngự kiếm. Chỉ cần mở dự án để dùng bộ này.
 
-Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **12 × 12 km**. Ba mươi sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để bay, giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
+Nhân vật mới xuất hiện tại Linh Khê Tiên Thành trên lục địa rộng **12 × 12 km**. Ba mươi sáu châu dùng chung hệ tọa độ và địa hình. Băng qua biên giới bằng đường bộ hoặc bấm **Space** để nhảy, bấm tiếp trên không để đạp vân cất cánh và bấm liên tiếp để vọt lên cao (giữ để bay lên, **X** để hạ, **F** bật hoặc tắt bay), giữ **Ctrl** khi di chuyển trên không để tăng tốc. **N** mở Giới Đồ có hai trang Đại Hoang và Bát Giới. Bản lưu cũ vẫn mở tại thế giới đã lưu. Đại Hoang lưu tọa độ X/Z và đặt nhân vật ở cao độ địa hình khi nạp.
 
 - **20 châu ngoại vi** bao quanh 16 châu cũ. Nhấn **N** và chọn Thanh Vân để ngự kiếm qua núi đá, Liên Hoa để ngắm hồ sen hoặc Vân Hải để thăm các đảo nổi. Tìm hoa ngọc, bướm và chuồn chuồn ven quảng trường.
 - Trên la bàn, màu ngọc đánh dấu trung tâm châu, tím đánh dấu điểm thu thập gần đó và vàng đánh dấu thủ lĩnh. Từ trung tâm đi về bắc 200 m để tới linh mạch. Dùng **G** cạnh tài nguyên, NPC hoặc cổng dịch chuyển. Tài nguyên hồi sau 90 giây trong phiên chơi.
@@ -44,7 +44,9 @@ Thả file `.glb` chuẩn PBR vào `assets/aaa_drops/<nhóm>/<tên_slot>.glb` (x
 
 | Phím | Chức Năng |
 | :---: | :--- |
-| **`WASD` · `Space` · `Shift`** | Di chuyển · Ngự Kiếm / Đạp Không · Lướt / Xé Không Gian (`12m–48m`) |
+| **`WASD` · `Space` · `Shift`** | Di chuyển · Nhảy → Đạp Vân → Thê Vân Tung → Cửu Tiêu Thăng Long (bấm liên tiếp, giữ để bay cao) · Lướt / Xé Không Gian (`12m–48m`) |
+| **`F` · `X`** | Bật/tắt Ngự Kiếm · Hạ độ cao (bấm khi sát đất để đáp) |
+| **Cảnh giới ≥ Vấn Đỉnh** | Thuấn Bộ: không bay mà dịch chuyển chớp nhoáng theo đường zig-zag, để lại tàn ảnh |
 | **`LClick / J` · `Q` · `E` · `R`** | Đánh thường (Vệt Kiếm 3D) · 24 Chiêu Độc Bản · Tuyệt Kỹ Thư Pháp `[R]` |
 | **`N` · `G` · `U` · `K`** | Giới Đồ **36 châu và 8 thế giới** · Cổng Truyền Tống / Gặp NPC · Tiên Phủ (Rèn/Đan/Tháp/Lưu) · Vạn Đạo |
 | **`V` · `F7` · `F8`** | Đổi 3 Góc Camera (2.5D / Ortho / 360° OTS) · Cinematic Orbit · Đồ họa HH3D Cân Bằng / Ultra |

@@ -10,6 +10,7 @@ var pending: Array[Vector2i] = []
 var region_index := -1
 var _center := Vector2i(999,999)
 var _radius := 2
+var _ring_bonus := 0
 var _player: CharacterBody3D
 var _spec: WorldSpec
 var _catalog: ModelCatalog
@@ -46,6 +47,12 @@ func _quality(high: bool) -> void:
 func _process(_delta: float) -> void:
 	if is_queued_for_deletion() or not is_instance_valid(_player):
 		return
+	# Widen the streamed ring while the player is high enough to see further.
+	var p := _player.global_position
+	var bonus := MovementArts.stream_ring_bonus(p.y-_spec.frontier.height(p.x,p.z))
+	if bonus != _ring_bonus:
+		_ring_bonus = bonus
+		_center = Vector2i(999,999)
 	sync()
 	if not pending.is_empty():
 		_build(pending.pop_front())
@@ -77,13 +84,14 @@ func sync() -> void:
 		_mirror.queue_free()
 		_mirror = null
 	pending.clear()
+	var radius := _radius+_ring_bonus
 	for key: Vector2i in chunks.keys():
-		if _distance(key)>_radius:
+		if _distance(key)>radius:
 			_herbs.erase(key)
 			chunks[key].queue_free()
 			chunks.erase(key)
-	for x in range(cell.x-_radius,cell.x+_radius+1):
-		for z in range(cell.y-_radius,cell.y+_radius+1):
+	for x in range(cell.x-radius,cell.x+radius+1):
+		for z in range(cell.y-radius,cell.y+radius+1):
 			var key := Vector2i(x,z)
 			if chunks.has(key):
 				continue
