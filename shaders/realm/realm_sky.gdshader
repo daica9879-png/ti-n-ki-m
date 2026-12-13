@@ -35,7 +35,7 @@ float fbm(vec2 p) {
 	return v;
 }
 
-vec3 celestial_sky(vec3 d, vec2 sp, bool detail) {
+vec3 celestial_sky(vec3 d, vec2 sp, bool detail, float sky_time) {
 	float up = d.y;
 	float hz = pow(clamp(1.0 - max(up, 0.0), 0.0, 1.0), 4.0);
 	vec3 col = mix(vec3(0.50, 0.72, 0.96), vec3(0.15, 0.37, 0.80), smoothstep(0.05, 0.85, up));
@@ -47,7 +47,7 @@ vec3 celestial_sky(vec3 d, vec2 sp, bool detail) {
 		return col;
 	}
 	// Towering cumulus near the horizon, lit gold from the sun side.
-	vec2 q = sp * 0.85 + vec2(TIME * 0.0025, 0.0);
+	vec2 q = sp * 0.85 + vec2(sky_time * 0.0025, 0.0);
 	float c = fbm(q + fbm(q * 0.6) * 0.9);
 	float band = smoothstep(-0.03, 0.10, up) * (1.0 - smoothstep(0.30, 0.62, up));
 	float cover = smoothstep(0.46, 0.72, c) * band;
@@ -56,12 +56,12 @@ vec3 celestial_sky(vec3 d, vec2 sp, bool detail) {
 	cloud += vec3(1.0, 0.72, 0.36) * pow(sd, 4.0) * 0.55;
 	col = mix(col, cloud, cover);
 	// Thin high cirrus.
-	float ci = fbm(vec2(sp.x * 0.5, sp.y * 2.2) + vec2(TIME * 0.004, 0.0));
+	float ci = fbm(vec2(sp.x * 0.5, sp.y * 2.2) + vec2(sky_time * 0.004, 0.0));
 	col = mix(col, vec3(1.0, 0.98, 0.94), smoothstep(0.55, 0.85, ci) * smoothstep(0.15, 0.5, up) * 0.35);
 	return col;
 }
 
-vec3 demon_sky(vec3 d, vec2 sp, bool detail) {
+vec3 demon_sky(vec3 d, vec2 sp, bool detail, float sky_time) {
 	float up = d.y;
 	float hz = pow(clamp(1.0 - max(up, 0.0), 0.0, 1.0), 3.0);
 	vec3 col = mix(vec3(0.20, 0.05, 0.15), vec3(0.04, 0.015, 0.07), smoothstep(0.0, 0.75, up));
@@ -73,8 +73,8 @@ vec3 demon_sky(vec3 d, vec2 sp, bool detail) {
 		return col;
 	}
 	// Swirling storm deck, purple above and lava-lit from beneath.
-	vec2 q = sp * 1.5 + vec2(TIME * 0.008, -TIME * 0.005);
-	float st = fbm(q + fbm(q * 0.55 + TIME * 0.003) * 1.6);
+	vec2 q = sp * 1.5 + vec2(sky_time * 0.008, -sky_time * 0.005);
+	float st = fbm(q + fbm(q * 0.55 + sky_time * 0.003) * 1.6);
 	vec3 storm = mix(vec3(0.07, 0.03, 0.10), vec3(0.34, 0.18, 0.40), smoothstep(0.3, 0.8, st));
 	storm += vec3(1.0, 0.20, 0.06) * pow(1.0 - clamp(up * 2.5, 0.0, 1.0), 2.0) * st * 0.34;
 	storm += vec3(0.62, 0.52, 1.0) * flash * smoothstep(0.45, 0.8, st) * 1.6;
@@ -101,7 +101,7 @@ void sky() {
 	float demon = smoothstep(centre - 0.26, centre + 0.26, flat_dir.x + warp);
 	// Seen from Ma Giới the far heaven is dimmed so it reads as distant light,
 	// not a wall of bloom.
-	vec3 col = mix(celestial_sky(d, sp, detail) * mix(1.0, 0.5, realm_side), demon_sky(d, sp, detail), demon);
+	vec3 col = mix(celestial_sky(d, sp, detail, TIME) * mix(1.0, 0.5, realm_side), demon_sky(d, sp, detail, TIME), demon);
 	// Bright seam over the vortex between the realms.
 	col += vec3(1.0, 0.82, 0.62) * pow(max(flat_dir.x * (1.0 - 2.0 * realm_side), 0.0), 24.0)
 		* smoothstep(-0.05, 0.25, d.y) * (1.0 - smoothstep(0.25, 0.7, d.y)) * 0.35;
