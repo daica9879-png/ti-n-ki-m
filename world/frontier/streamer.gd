@@ -15,6 +15,7 @@ var _spec: WorldSpec
 var _catalog: ModelCatalog
 var _terrain: ShaderMaterial
 var _water: ShaderMaterial
+var _mirror: LakeMirror
 var _props := Landmarks.new()
 var _horizon := Node3D.new()
 var _herbs := {}
@@ -33,7 +34,7 @@ func setup(spec: WorldSpec,catalog: ModelCatalog,player: CharacterBody3D,harvest
 	_water.shader = ZoneBuilder.WATER_SHADER
 	Events.surface_created.emit(_water,spec.half_extent)
 	add_child(_horizon)
-	ZoneBuilder.add_ink_horizon_ring(_horizon)
+	ZoneBuilder.add_ink_horizon_ring(_horizon,["#416f68","#537d91","#6d91ad","#96adc7","#badeef"])
 	Events.graphics_quality_changed.connect(_quality)
 	sync()
 
@@ -61,6 +62,20 @@ func sync() -> void:
 	if cell == _center:
 		return
 	_center = cell
+	# Only reflect the five lake districts, with one shared view for all water tiles.
+	var pond := Atlas.center(next)+Vector2(-70,-48)
+	var near_lake: bool = _spec.frontier.regions[next].layout=="lake" and Vector2(cell*Atlas.TILE).distance_to(pond)<185
+	if near_lake and not _mirror:
+		_mirror = LakeMirror.new()
+		_mirror.level = Atlas.SEA
+		add_child(_mirror)
+		_water.set_shader_parameter("mirror_map",_mirror.get_texture())
+		_water.set_shader_parameter("has_mirror",true)
+	elif not near_lake and _mirror:
+		_water.set_shader_parameter("has_mirror",false)
+		_water.set_shader_parameter("mirror_map",null)
+		_mirror.queue_free()
+		_mirror = null
 	pending.clear()
 	for key: Vector2i in chunks.keys():
 		if _distance(key)>_radius:
@@ -95,6 +110,10 @@ func _build(key: Vector2i) -> void:
 		plane.subdivide_width = 31
 		plane.subdivide_depth = 31
 		surface.mesh = plane
+		surface.layers = 1 << 17
+		for child in root.get_children():
+			if child is MeshInstance3D and child.name=="JadeCliffMesh":
+				child.layers = surface.layers
 		surface.material_override = _water
 		surface.position.y = Atlas.SEA
 		surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -61,6 +61,14 @@ func _run() -> void:
 		atlas_ui._select(i)
 		check(state.realms_data.enemy_roles.has(r.mob) and state.realms_data.enemy_roles.has(r.boss),"roles "+r.id)
 		check(world.jump_to_province(i) and stream.region_index==i,"arrival "+r.id)
+		var tile: Node = stream.chunks[Atlas.cell_for(Atlas.center(i))]
+		var garden := tile.find_child("BiomeGarden",false,false) as FrontierGarden
+		check(garden!=null and garden.find_child("Garden_leaf_spray",false,false)!=null,"foliage "+r.id)
+		check(garden!=null and garden.global_position.is_zero_approx(),"tile origin "+r.id)
+		check(is_instance_valid(stream._mirror)==(r.layout=="lake"),"mirror lifetime "+r.id)
+		if r.layout=="lake" and not AssetDropRegistry.has_drop(&"hex_pavilion"):
+			var pond: Node = stream.chunks[Atlas.cell_for(Atlas.center(i))-Vector2i.RIGHT]
+			check(pond.find_child("LakesidePavilion",false,false)!=null,"shore pavilion "+r.id)
 		var p := Atlas.spawn(i)
 		check(Vector2(player.position.x,player.position.z).is_equal_approx(p),"position "+r.id)
 		check(stream.chunks.has(Atlas.cell_for(p)) and stream.chunks.size()<=25,"stream "+r.id)
