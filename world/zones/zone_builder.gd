@@ -143,8 +143,11 @@ static func _build_terrain_mesh(
 	t_mat.set_shader_parameter("water_level", spec.water_level)
 	t_mat.set_shader_parameter("ground_albedo", ground_tex)
 	t_mat.set_shader_parameter("ground_normal", ground_nrm)
-	if spec.expedition:
-		var maps := spec.expedition.ground_path()
+	var grounds := {"snow_peak":"crystal_ice","ancient_ruins":"mossy_stone","blood_sea":"lava_crust","sword_graveyard":"lake_slate"}
+	if spec.expedition or grounds.has(spec.biome):
+		var maps := spec.expedition.ground_path() if spec.expedition else GardenBatch.MAPS+String(grounds[spec.biome])
+		t_mat.set_shader_parameter("ground_albedo",load(maps+"_albedo.png"))
+		t_mat.set_shader_parameter("ground_normal",load(maps+"_normal.png"))
 		t_mat.set_shader_parameter("detail_ground",true)
 		t_mat.set_shader_parameter("ground_rough",load(maps+"_roughness.png"))
 		t_mat.set_shader_parameter("ground_glow",load(maps+"_emissive.png"))
@@ -907,19 +910,24 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 # ==============================================================================
 static func _build_blood_sea(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 280.0, 104, TEX_SWORD_GRAVE, NRM_SWORD_GRAVE, TEX_CLIFF, TEX_COURTYARD, false)
-	add_ink_horizon_ring(parent)
+	add_ink_horizon_ring(parent,["#492039","#693354","#924161","#ba6681"])
 
 	# Glowing Crimson Blood Ocean stretching across the entire 280x280m Blood Sea!
 	var sea := MeshInstance3D.new()
 	var sm := PlaneMesh.new(); sm.size = Vector2(320.0, 320.0); sm.subdivide_width = 24; sm.subdivide_depth = 24
 	sea.mesh = sm
 	sea.position = Vector3(0.0, spec.water_level, 0.0)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.36, 0.04, 0.08, 0.94)
-	bmat.roughness = 0.22; bmat.metallic = 0.20
-	bmat.emission_enabled = true; bmat.emission = Color(0.62, 0.08, 0.14); bmat.emission_energy_multiplier = 0.55
+	var bmat := ShaderMaterial.new()
+	bmat.shader = WATER_SHADER
+	bmat.set_shader_parameter("deep_color",Color("390d27"))
+	bmat.set_shader_parameter("mid_color",Color("751835"))
+	bmat.set_shader_parameter("shallow_color",Color("9c3648"))
+	bmat.set_shader_parameter("sky_reflect_col",Color("b37999"))
+	bmat.set_shader_parameter("foam_color",Color("ed936c"))
+	Events.surface_created.emit(bmat,spec.half_extent)
 	sea.material_override = bmat
 	parent.add_child(sea)
+	LakeMirror.attach(parent,sea,bmat)
 
 	# Giant Iron Chains (Thiết Tỏa) linking Obsidian Blood Islands + Broken Colossus Sword + Cosmic Ruins!
 	spawn_iron_chain_span(parent, catalog, Vector3(0.0, 2.5, 8.0), Vector3(0.0, 2.5, -42.0))
