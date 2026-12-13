@@ -9,6 +9,19 @@ const DROP_BASE := "res://assets/aaa_drops/"
 
 ## Maps ModelCatalog slots -> {path: relative .glb under aaa_drops, target_h: float meters, fit_axis: "y"|"max"}
 const DROP_MAP := {
+	&"beast_thanh_long": {"file":"beasts/thanh_long.glb","target_h":3.0,"axis":"max"},
+	&"beast_bach_ho": {"file":"beasts/bach_ho.glb","target_h":3.0,"axis":"max"},
+	&"beast_chu_tuoc": {"file":"beasts/chu_tuoc.glb","target_h":3.0,"axis":"max"},
+	&"beast_huyen_vu": {"file":"beasts/huyen_vu.glb","target_h":3.0,"axis":"max"},
+	&"beast_cuu_vi": {"file":"beasts/cuu_vi.glb","target_h":3.0,"axis":"max"},
+	&"beast_ky_lan": {"file":"beasts/ky_lan.glb","target_h":3.0,"axis":"max"},
+	&"beast_loi_ung": {"file":"beasts/loi_ung.glb","target_h":3.0,"axis":"max"},
+	&"beast_linh_loc": {"file":"beasts/linh_loc.glb","target_h":3.0,"axis":"max"},
+	&"beast_nham_nguu": {"file":"beasts/nham_nguu.glb","target_h":3.0,"axis":"max"},
+	&"beast_cot_long": {"file":"beasts/cot_long.glb","target_h":3.0,"axis":"max"},
+	&"beast_thao_thiet": {"file":"beasts/thao_thiet.glb","target_h":3.0,"axis":"max"},
+	&"beast_tien_hac": {"file":"beasts/tien_hac.glb","target_h":3.0,"axis":"max"},
+	&"beast_cam_ly": {"file":"beasts/cam_ly.glb","target_h":3.0,"axis":"max"},
 	&"frontier_crystal": {"file":"frontier/crystal.glb","target_h":3.0,"axis":"y"},
 	&"npc_blacksmith": {"file":"npcs/npc_blacksmith.glb","target_h":1.88,"axis":"y"},
 	&"npc_alchemist": {"file":"npcs/npc_alchemist.glb","target_h":1.78,"axis":"y"},

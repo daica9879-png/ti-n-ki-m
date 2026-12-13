@@ -27,6 +27,7 @@ var _dragons: Array[Dictionary] = []
 var _riders: Array[Dictionary] = []
 ## Birds and bats: {mm: MultiMesh, paths: Array[Dictionary]} or slot nodes.
 var _flocks: Array[Dictionary] = []
+var _wildlife: Array[MythicRig] = []
 
 func setup(p_side: int, lay: RealmLayout) -> void:
 	side = p_side
@@ -44,6 +45,8 @@ func setup(p_side: int, lay: RealmLayout) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	for i in _wildlife.size():
+		_swim_or_fly(_wildlife[i],i)
 	for d in _dragons:
 		_update_dragon(d)
 	for r in _riders:
@@ -418,3 +421,22 @@ func _update_flock(f: Dictionary) -> void:
 			mm.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * s), pos))
 		else:
 			nodes[i].global_transform = Transform3D(Basis.looking_at(vel, Vector3.UP, true), pos)
+
+static func wildlife(root: Node3D,catalog: ModelCatalog,cranes: bool) -> void:
+	var flock := RealmBeasts.new()
+	root.add_child(flock)
+	for i in (12 if cranes else 7):
+		var fish := i<7
+		var animal := catalog.mythical("cam_ly" if fish else "tien_hac",0.92 if fish else 3.4)
+		flock.add_child(animal)
+		flock._wildlife.append(animal)
+		flock._swim_or_fly(animal,i)
+
+func _swim_or_fly(animal: MythicRig,i: int) -> void:
+	var fish := animal.species=="cam_ly"
+	var angle := _t*(0.45 if fish else 0.19)+i*(0.82 if fish else 0.14)
+	var radius := 3.2+i*0.22 if fish else 28.0+absf(i-9)*3.0
+	var y := -0.19+sin(angle*3)*0.09 if fish else 14+sin(angle*2)*2.0
+	animal.position = Vector3((11 if fish else 0)+cos(angle)*radius,y,(8 if fish else 35)+sin(angle)*radius)
+	animal.rotation.y = -angle
+	animal.pose(_t+i,1,0)

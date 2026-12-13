@@ -298,6 +298,7 @@
   },
   {
     "id": "xich_dia",
+    "guardian": "ky_lan",
     "expedition": "xich_viem_dung_nham",
     "short": "Xích Địa",
     "name": "Xích Diệm Ma Thành",
@@ -407,6 +408,7 @@
   },
   {
     "id": "u_minh",
+    "guardian": "cot_long",
     "expedition": "u_minh_hoang_tuyen",
     "short": "U Minh",
     "name": "U Minh Động Thiên",
@@ -732,6 +734,7 @@
   },
   {
     "id": "linh_son",
+    "guardian": "linh_loc",
     "expedition": "van_thu_linh_son",
     "short": "Linh Sơn",
     "name": "Linh Sơn Trúc Viện",

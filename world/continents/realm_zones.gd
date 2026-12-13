@@ -64,7 +64,7 @@ static func _celestial() -> Dictionary:
 			_camp(lay, "tg_c1", "Thiên Binh Liên Trì", "lotus_isle", Vector2(12, -10), ["co_than_anh", "phi_yeu", "phi_yeu"], true),
 			_camp(lay, "tg_c2", "Hạc Đài Thủ Vệ", "crane_terrace", Vector2(8, 10), ["phi_yeu", "phi_yeu", "tinh_mang"], false),
 			_camp(lay, "tg_c3", "Ngọc Bộc Thần Tướng", "jade_falls", Vector2(-14, 12), ["co_than_anh", "co_than_anh", "tinh_mang"], true),
-			_camp(lay, "tg_c4", "Vân Viên Tiên Thú", "sky_garden", Vector2(10, 8), ["tinh_mang", "tinh_mang", "phi_yeu"], false),
+			_camp(lay, "tg_c4", "Vân Viên Tiên Thú", "sky_garden", Vector2(10, 8), ["linh_loc", "tinh_mang", "loi_ung"], false),
 		],
 	}
 
@@ -103,7 +103,7 @@ static func _demon() -> Dictionary:
 		"camps": [
 			_camp(lay, "mg_c1", "Huyết Tế Đàn", "blood_altar", Vector2(12, -12), ["huyet_kiem_linh", "huyet_kiem_linh", "yeu_binh"], true),
 			_camp(lay, "mg_c2", "Xích Long Trụ Ma Vệ", "chain_spire", Vector2(6, 8), ["yeu_binh", "yeu_binh", "yeu_soai"], false),
-			_camp(lay, "mg_c3", "Cốt Lò Ma Tượng", "bone_forge", Vector2(-14, -10), ["huyet_kiem_linh", "co_than_anh", "yeu_binh"], true),
+			_camp(lay, "mg_c3", "Cốt Lò Ma Tượng", "bone_forge", Vector2(-14, -10), ["cot_long", "co_than_anh", "thao_thiet"], true),
 			_camp(lay, "mg_c4", "Giác Nham Kiếm Ma", "horn_rock", Vector2(10, 10), ["huyet_kiem_linh", "huyet_kiem_linh", "yeu_soai"], false),
 		],
 	}
@@ -168,11 +168,13 @@ const FIELDS := ["van_thu_linh_son","xich_viem_dung_nham","u_minh_hoang_tuyen"]
 
 static func expedition_camps(id: String) -> Array[Dictionary]:
 	var camps: Array[Dictionary] = []
+	var guardians := ["thanh_long_boss","bach_ho_boss","chu_tuoc_boss","huyen_vu_boss"]
+	var fauna: Array = [["linh_loc","cuu_vi","loi_ung","nham_nguu"],["ky_lan","nham_nguu","thao_thiet"],["cot_long","cuu_vi","thao_thiet"]][FIELDS.find(id)]
 	for row in 4:
 		for col in 4:
 			var i := row*4+col
 			var p := Vector2((col-1.5)*82.0,[-145,-78,72,142][row])
 			camps.append({"id":"%s_%02d" % [id,i],"name":"Thú sào %02d" % (i+1),
-				"roles":["truc_vuong" if col==row else "truc_yeu_lang","yeu_binh"],
+				"roles":[guardians[row] if col==row else fauna[i%fauna.size()],fauna[(i+1)%fauna.size()]],
 				"pos":[p.x,p.y],"vein":col==row,"respawn":120.0})
 	return camps

@@ -15,6 +15,8 @@ static func _mesh(root: Node3D,mesh: Mesh,p: Vector3,mat: Material=null) -> Mesh
 static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	var lay := spec.expedition
 	var k := lay.kind
+	if k!=1:
+		RealmBeasts.wildlife(root,catalog,k==0)
 	var color: Color = [Color("#77ffc1"),Color("#ff681c"),Color("#9473ff")][k]
 	ZoneBuilder._build_terrain_mesh(root,spec,lay.half*2,int(lay.half),RealmBuilder.TEX_GROUND if k==0 else RealmBuilder.TEX_CLIFF,RealmBuilder.NRM_GROUND,RealmBuilder.TEX_CLIFF,RealmBuilder.TEX_STONE,true)
 	ZoneBuilder.add_ink_horizon_ring(root)

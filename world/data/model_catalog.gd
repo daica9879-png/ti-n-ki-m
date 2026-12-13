@@ -7,6 +7,19 @@ var decor := DecorLibrary.new()
 const CLOTH_SHADER := preload("res://shaders/cloth_wind.gdshader")
 
 const SLOT_PATHS := {
+	&"beast_thanh_long": "res://assets/models/beasts/thanh_long.glb",
+	&"beast_bach_ho": "res://assets/models/beasts/bach_ho.glb",
+	&"beast_chu_tuoc": "res://assets/models/beasts/chu_tuoc.glb",
+	&"beast_huyen_vu": "res://assets/models/beasts/huyen_vu.glb",
+	&"beast_cuu_vi": "res://assets/models/beasts/cuu_vi.glb",
+	&"beast_ky_lan": "res://assets/models/beasts/ky_lan.glb",
+	&"beast_loi_ung": "res://assets/models/beasts/loi_ung.glb",
+	&"beast_linh_loc": "res://assets/models/beasts/linh_loc.glb",
+	&"beast_nham_nguu": "res://assets/models/beasts/nham_nguu.glb",
+	&"beast_cot_long": "res://assets/models/beasts/cot_long.glb",
+	&"beast_thao_thiet": "res://assets/models/beasts/thao_thiet.glb",
+	&"beast_tien_hac": "res://assets/models/beasts/tien_hac.glb",
+	&"beast_cam_ly": "res://assets/models/beasts/cam_ly.glb",
 	&"player": "res://assets/models/actors/player.glb",
 	&"enemy_walker": "res://assets/models/actors/enemy_walker.glb",
 	# 5 High-Poly Sculpted Phi Kiếm / Tiên Khí
@@ -281,3 +294,8 @@ static func weapon_slot_for_sect(sect_id: String) -> StringName:
 		"thien_loi_chien_vien": return &"sword_thien_loi"
 		"co_than_nhat_mach": return &"sword_xich_viem"
 		_: return &"sword_thanh_lien"
+
+func mythical(id: String,span: float) -> MythicRig:
+	var rig := MythicRig.new()
+	rig.setup(spawn_raw(StringName("beast_"+id)),id,span)
+	return rig
