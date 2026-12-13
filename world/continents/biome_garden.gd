@@ -95,7 +95,7 @@ func _clear(p: Vector2) -> bool:
 				return false
 	if spec.biome=="cosmic_battlefield" and spec.sample_height(p.x,p.y)<=-27:
 		return false
-	if spec.sample_path_weight(p.x,p.y)>.18:
+	if spec.on_bridge_approach(p.x,p.y) or spec.sample_path_weight(p.x,p.y)>.18:
 		return false
 	for center in reserved:
 		if center.distance_squared_to(p)<25:
