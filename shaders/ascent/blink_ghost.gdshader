@@ -7,10 +7,12 @@ uniform vec4 tint : source_color = vec4(0.55, 0.85, 1.0, 1.0);
 uniform float energy = 2.4;
 uniform float life = 1.0;
 
+uniform bool snapshot = false;
+uniform float body_origin = 0.0;
 varying float v_h;
 
 void vertex() {
-	v_h = VERTEX.y;
+	v_h = snapshot ? (MODEL_MATRIX * vec4(VERTEX, 1.0)).y - body_origin - 0.9 : VERTEX.y;
 }
 
 void fragment() {

@@ -49,13 +49,57 @@ static func _spawn(parent: Node, mesh: Mesh, tint: Color, energy: float, life: f
 	parent.add_child(fx)
 	return fx
 
-## After-image standing where the body just left.
-static func ghost(parent: Node, feet: Vector3, yaw: float, tint: Color) -> void:
+## Freeze the current pose without duplicating animations, scripts or textures.
+static func _freeze_rig(source: Skeleton3D, fx: BlinkStepVFX) -> Skeleton3D:
+	var frozen := Skeleton3D.new()
+	for i in source.get_bone_count():
+		frozen.add_bone(source.get_bone_name(i))
+	for i in source.get_bone_count():
+		frozen.set_bone_parent(i, source.get_bone_parent(i))
+		frozen.set_bone_rest(i, source.get_bone_rest(i))
+		frozen.set_bone_pose_position(i, source.get_bone_pose_position(i))
+		frozen.set_bone_pose_rotation(i, source.get_bone_pose_rotation(i))
+		frozen.set_bone_pose_scale(i, source.get_bone_pose_scale(i))
+	fx.add_child(frozen)
+	frozen.global_transform = source.global_transform
+	return frozen
+
+static func ghost(parent: Node, feet: Vector3, yaw: float, tint: Color, model: Node3D = null) -> void:
 	_meshes()
 	var fx := _spawn(parent, _ghost_mesh, tint, 2.2, 0.34)
 	fx.global_position = feet + Vector3(0.0, 0.95, 0.0)
 	fx.rotation.y = yaw
-	fx._swell = Vector3(0.4, 0.1, 0.4)
+	var fallback := fx.get_child(0) as MeshInstance3D
+	if is_instance_valid(model):
+		var rigs := {}
+		var parts := model.find_children("*", "MeshInstance3D", true, false)
+		if model is MeshInstance3D:
+			parts.append(model)
+		for part in parts:
+			var src := part as MeshInstance3D
+			if not src.is_visible_in_tree() or not src.mesh is ArrayMesh:
+				continue
+			var copy := MeshInstance3D.new()
+			copy.mesh = src.mesh
+			copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			copy.material_override = fx._mat
+			var rig := src.get_node_or_null(src.skeleton) as Skeleton3D
+			if rig != null and src.skin != null:
+				if not rigs.has(rig):
+					rigs[rig] = _freeze_rig(rig, fx)
+				copy.skin = src.skin
+				copy.skeleton = NodePath("..")
+				rigs[rig].add_child(copy)
+			else:
+				fx.add_child(copy)
+			copy.global_transform = src.global_transform
+			fallback.visible = false
+	if fallback.visible:
+		fx._swell = Vector3(0.4, 0.1, 0.4)
+	else:
+		fallback.free()
+		fx._mat.set_shader_parameter("body_origin", feet.y)
+		fx._mat.set_shader_parameter("snapshot", true)
 
 ## Thread of light from one blink to the next, at chest height.
 static func streak(parent: Node, from_feet: Vector3, to_feet: Vector3, tint: Color) -> void:

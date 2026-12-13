@@ -46,9 +46,11 @@ var _action_clip: String = ""
 var _action_timer: float = 0.0
 var _stride_phase: float = 0.0
 var _last_step_half: int = -1
+var _preserve_outfit := false
 var _sway_t: float = 0.0
 
-func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = true) -> bool:
+func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = true, preserve_outfit: bool = false) -> bool:
+	_preserve_outfit = preserve_outfit
 	_is_demon = is_demon
 	skeleton = _find_skeleton(char_root)
 	if skeleton == null:
@@ -69,10 +71,12 @@ func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = 
 		lib.add_animation(clip_name, _bake_clip(clip_name, skel_rel))
 	anim_player.add_animation_library(&"", lib)
 
-	_apply_xianxia_robe_shader(char_root)
+	if not _preserve_outfit:
+		_apply_xianxia_robe_shader(char_root)
 	if not is_demon:
 		_attach_hand_spirit_sword()
-		_setup_fashion_bone_anchors()
+		if not _preserve_outfit:
+			_setup_fashion_bone_anchors()
 	if enable_ik and ClassDB.class_exists("TwoBoneIK3D"):
 		_setup_foot_ik(char_root)
 
@@ -99,6 +103,8 @@ func apply_sect_outfit(sect_dict: Dictionary) -> void:
 	var sid := String(sect_dict.get("id", "thai_thanh_kiem_cac"))
 	_swap_hand_sculpted_weapon(ModelCatalog.weapon_slot_for_sect(sid))
 
+	if _preserve_outfit:
+		return
 	# Rebuild 3D Fashion Attachments (Hair, Sect Crown, Flowing Robe Panels, Back Relic!)
 	for old in _outfit_props_root:
 		if is_instance_valid(old):

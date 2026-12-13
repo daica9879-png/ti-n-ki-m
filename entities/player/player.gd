@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const FittedHero := preload("res://entities/player/fitted_hero.gd")
 const Relic := preload("res://vfx/relic_aura.gd")
 const FX := preload("res://vfx/spell_volume.gd")
 
@@ -42,6 +43,7 @@ var _exhaust_timer: float = 0.0
 var _hover_bob_t: float = 0.0
 var _meditate_pulse_t: float = 0.0
 var _combo_idx: int = 0
+var _fitted_style := ""
 var _model_root: Node3D = null
 var _zone_meditation_mult: float = 1.0
 var _zone_cosmic_flight: bool = false
@@ -114,6 +116,8 @@ func rebuild_hero_visual() -> void:
 		rig_adapter = null
 
 	# PRIORITY 1: User's Dropped AAA .glb in assets/aaa_drops/chars/hero_male_sword.glb!
+	# Fitted 23-bone outfits take precedence over the bundled rigs.
+	_fitted_style = ""
 	# PRIORITY 2: High-Poly 24-Bone ti-n-ki-m Sect Rig (12k–16k tris, 9 embedded animations!)
 	# PRIORITY 3: Classic Procedural Cultivator Rig
 	var used_aaa_or_24bone := false
@@ -122,7 +126,12 @@ func rebuild_hero_visual() -> void:
 		_model_root = AssetDropRegistry.try_spawn_drop(&"player", 1.0)
 		used_aaa_or_24bone = (_model_root != null)
 		custom_hero = used_aaa_or_24bone
-	if not used_aaa_or_24bone and GameState.use_highpoly_24bone_rig and GameState.builder != null:
+	if not custom_hero and GameState.builder != null:
+		var key := FittedHero.style(GameState.builder.dao_path_id, GameState.builder.sect_id)
+		_model_root = FittedHero.spawn(key)
+		if _model_root:
+			_fitted_style = key
+	if not _model_root and GameState.use_highpoly_24bone_rig and GameState.builder != null:
 		var slot := ModelCatalog.sect_rig_slot(GameState.builder.sect_id)
 		var ps := catalog.resolve_scene(slot)
 		if ps != null:
@@ -139,13 +148,14 @@ func rebuild_hero_visual() -> void:
 		rig_adapter.bind_model(_model_root)
 		Relic.bind_hero(_model_root,rig_adapter,GameState.builder.sect_id,not custom_hero)
 	else:
-		_model_root = catalog.spawn_normalized(&"player", 1.0)
+		if not _model_root:
+			_model_root = catalog.spawn_normalized(&"player", 1.0)
 		_model_root.name = "Hero3DRig"
 		visual_pivot.add_child(_model_root)
 		animator = CultivatorAnimator.new()
 		animator.name = "CultivatorAnimator"
 		add_child(animator)
-		animator.attach_to_rig(_model_root, false, true)
+		animator.attach_to_rig(_model_root, false, true, not _fitted_style.is_empty())
 		animator.air_step_planted.connect(_on_air_step_planted)
 		animator.set_realm_aura(GameState.realm_tier)
 		if GameState.builder != null:
@@ -234,6 +244,11 @@ func _on_realm_changed(r_tier: int, _sub: int, _label: String) -> void:
 		flight_vfx.sync_flight_visuals(is_aerial(), GameState.player_stats.flight_mode, r_tier, _facing_yaw)
 
 func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:
+	if GameState.builder:
+		var key := FittedHero.style(GameState.builder.dao_path_id, GameState.builder.sect_id)
+		if key != _fitted_style and (_fitted_style != "" or (key != "" and ResourceLoader.exists(FittedHero.FOLDER + key + ".glb"))):
+			rebuild_hero_visual()
+			return
 	if animator:
 		animator.apply_sect_outfit(sect_dict)
 	elif GameState.use_highpoly_24bone_rig:
@@ -486,7 +501,7 @@ func _thuan_bo_step(offset: Vector3) -> void:
 	var tint := Color(0.86, 0.68, 1.0) if GameState.realm_tier >= 9 else Color(0.55, 0.86, 1.0)
 	var sr := get_tree().current_scene
 	if sr:
-		BlinkStepVFX.ghost(sr, from, visual_pivot.rotation.y, tint)
+		BlinkStepVFX.ghost(sr, from, visual_pivot.rotation.y, tint, _model_root)
 		BlinkStepVFX.streak(sr, from, to, tint)
 	global_position = to
 	# Let the camera glide after the body instead of jumping with it.
