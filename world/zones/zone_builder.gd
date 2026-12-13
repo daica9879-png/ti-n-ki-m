@@ -29,6 +29,10 @@ static func build_zone(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catal
 		RealmExpedition.build(parent,spec,catalog)
 		return
 	match biome:
+		"lotus_isle":
+			var garden := LotusIsle.new()
+			parent.add_child(garden)
+			garden.build(spec,catalog)
 		"bamboo_courtyard":
 			_build_bamboo_courtyard(parent, zdict, spec, catalog)
 		"bamboo_town":
@@ -139,8 +143,11 @@ static func _build_terrain_mesh(
 	t_mat.set_shader_parameter("water_level", spec.water_level)
 	t_mat.set_shader_parameter("ground_albedo", ground_tex)
 	t_mat.set_shader_parameter("ground_normal", ground_nrm)
-	if spec.expedition:
-		var maps := spec.expedition.ground_path()
+	var grounds := {"snow_peak":"lake_granite","ancient_ruins":"mossy_stone","blood_sea":"lava_crust","sword_graveyard":"lake_slate"}
+	if spec.expedition or grounds.has(spec.biome):
+		var maps := spec.expedition.ground_path() if spec.expedition else GardenBatch.MAPS+String(grounds[spec.biome])
+		t_mat.set_shader_parameter("ground_albedo",load(maps+"_albedo.png"))
+		t_mat.set_shader_parameter("ground_normal",load(maps+"_normal.png"))
 		t_mat.set_shader_parameter("detail_ground",true)
 		t_mat.set_shader_parameter("ground_rough",load(maps+"_roughness.png"))
 		t_mat.set_shader_parameter("ground_glow",load(maps+"_emissive.png"))
@@ -401,6 +408,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	Events.surface_created.emit(wmat, spec.half_extent)
 	lake.material_override = wmat
 	parent.add_child(lake)
+	LakeMirror.attach(parent,lake,wmat)
 
 	var br := catalog.spawn_raw(&"wooden_bridge", 1.0)
 	br.position = Vector3(17.0, 0.0, -10.0)
@@ -425,7 +433,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 
 	# 6. HH3D Translucent Card-Canopy Peach Blossom Trees & Cliff Pines (ZERO blob spheres!)
 	for pt in [[12.5, -18.0, 1.15, 20.0], [34.0, -4.0, 1.08, -60.0], [-18.5, -14.0, 1.10, 45.0], [14.0, 22.0, 1.05, -25.0]]:
-		var peach := catalog.spawn_hh3d_tree("peach", float(pt[2]))
+		var peach := BiomeGarden.blossom(float(pt[2]),hash(pt))
 		peach.position = Vector3(float(pt[0]), spec.sample_height(float(pt[0]), float(pt[1])) - 0.1, float(pt[1]))
 		peach.rotation_degrees.y = float(pt[3])
 		parent.add_child(peach)
@@ -486,6 +494,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 	Events.surface_created.emit(wmat, spec.half_extent)
 	river.material_override = wmat
 	parent.add_child(river)
+	LakeMirror.attach(parent,river,wmat)
 
 	# 2. Three Arched Wooden Footbridges + Moored Wooden Sampan Boats + White-Jade Lotuses!
 	for br_pos in [Vector2(6.5, 22.0), Vector2(5.5, -6.0), Vector2(4.2, -38.0)]:
@@ -567,7 +576,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 		parent.add_child(ban)
 
 	for pt in [[-10.0, 28.0, 1.12], [-10.0, -18.0, 1.08], [22.0, -14.0, 1.15], [74.0, -56.0, 1.25], [88.0, 50.0, 1.20]]:
-		var peach := catalog.spawn_hh3d_tree("peach", float(pt[2]))
+		var peach := BiomeGarden.blossom(float(pt[2]),hash(pt))
 		peach.position = Vector3(float(pt[0]), spec.sample_height(float(pt[0]), float(pt[1])) - 0.1, float(pt[1]))
 		parent.add_child(peach)
 
@@ -859,6 +868,7 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 	if tmesh and tmesh.mesh != null:
 		var tmat := tmesh.mesh.surface_get_material(0) as ShaderMaterial
 		if tmat:
+			tmat.set_shader_parameter("snow_cover",true)
 			tmat.set_shader_parameter("stone_path_col", Color(0.84, 0.92, 0.98))
 			tmat.set_shader_parameter("sand_shore_col", Color(0.76, 0.88, 0.96))
 	add_ink_horizon_ring(parent)
@@ -901,19 +911,24 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 # ==============================================================================
 static func _build_blood_sea(parent: Node3D, zdict: Dictionary, spec: WorldSpec, catalog: ModelCatalog) -> void:
 	_build_terrain_mesh(parent, spec, 280.0, 104, TEX_SWORD_GRAVE, NRM_SWORD_GRAVE, TEX_CLIFF, TEX_COURTYARD, false)
-	add_ink_horizon_ring(parent)
+	add_ink_horizon_ring(parent,["#492039","#693354","#924161","#ba6681"])
 
 	# Glowing Crimson Blood Ocean stretching across the entire 280x280m Blood Sea!
 	var sea := MeshInstance3D.new()
 	var sm := PlaneMesh.new(); sm.size = Vector2(320.0, 320.0); sm.subdivide_width = 24; sm.subdivide_depth = 24
 	sea.mesh = sm
 	sea.position = Vector3(0.0, spec.water_level, 0.0)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color(0.36, 0.04, 0.08, 0.94)
-	bmat.roughness = 0.22; bmat.metallic = 0.20
-	bmat.emission_enabled = true; bmat.emission = Color(0.62, 0.08, 0.14); bmat.emission_energy_multiplier = 0.55
+	var bmat := ShaderMaterial.new()
+	bmat.shader = WATER_SHADER
+	bmat.set_shader_parameter("deep_color",Color("390d27"))
+	bmat.set_shader_parameter("mid_color",Color("751835"))
+	bmat.set_shader_parameter("shallow_color",Color("9c3648"))
+	bmat.set_shader_parameter("sky_reflect_col",Color("b37999"))
+	bmat.set_shader_parameter("foam_color",Color("ed936c"))
+	Events.surface_created.emit(bmat,spec.half_extent)
 	sea.material_override = bmat
 	parent.add_child(sea)
+	LakeMirror.attach(parent,sea,bmat)
 
 	# Giant Iron Chains (Thiết Tỏa) linking Obsidian Blood Islands + Broken Colossus Sword + Cosmic Ruins!
 	spawn_iron_chain_span(parent, catalog, Vector3(0.0, 2.5, 8.0), Vector3(0.0, 2.5, -42.0))

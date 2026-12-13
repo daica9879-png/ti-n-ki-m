@@ -19,7 +19,11 @@ PALETTE = {
     'ferry_ground': ('221938','63638e','7095ff'),
     'red_cedar': ('492018','eb9952','ffad50'),
     'forge_iron': ('151126','78645a','ff4509'),
-    'ghost_lacquer': ('170d30','635487','66ceff')
+    'ghost_lacquer': ('170d30','635487','66ceff'),
+    'lake_granite': ('52504a','eee8d9','191e12'),
+    'lake_wood': ('663121','ffbc83','562913'),
+    'lake_slate': ('192034','788297','1c1923'),
+    'lake_leaf': ('739348','e5ff9c','364320')
 }
 N = 512
 y,x = np.indices((N,N))/N
@@ -85,6 +89,16 @@ def bake(key):
         scroll = np.cos(tau*4*y+np.sin(tau*4*x)*2)+np.cos(tau*6*x)
         h = .78*noise+.12*(1+scroll)
         glow = np.exp(-np.abs(scroll)*38)*.56
+    elif key.startswith('lake_'):
+        h = .53*noise+.29*field(77)+.18*field(259)
+        if key=='lake_granite':
+            seam = np.abs(np.cos(tau*(x*2+y*3+noise*.42)))
+            h += .16*np.sin(tau*(x+y*2+noise))-.28*np.exp(-seam*21)
+        elif key=='lake_wood':
+            h += .1*np.sin(tau*(x*21+.63*noise))+.05*np.sin(tau*x*83)
+        elif key=='lake_leaf':
+            h += .1*np.sin(tau*7*(y+abs(x-.5)))-.1*np.exp(-abs(x-.5)*80)
+        glow = .02*noise
     low,high,fire = map(rgb,PALETTE[key])
     color = low+(high-low)*np.clip((h-.5)*1.55+.5,0,1)[...,None]
     if a is not None:

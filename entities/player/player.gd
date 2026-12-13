@@ -520,7 +520,14 @@ func _update_visuals_and_camera(delta: float) -> void:
 	var target := Vector3.UP * (1.1 + framing * 2.0)
 	target += (_focus_point - global_position).limit_length(16.0) * (0.86 * focus)
 	cam_pivot.position = cam_pivot.position.lerp(target,1.0 - exp(-delta*7.4))
-	if cinematic_orbit:
+	if cinematic_orbit and world_spec and world_spec.biome=="lotus_isle":
+		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		_cam_yaw_deg += delta * 8.0
+		cam_pivot.global_position = Vector3(0,3.7,0)
+		cam_pivot.rotation_degrees = Vector3(-22,_cam_yaw_deg,0)
+		camera.position.z = lerpf(camera.position.z,68.0,1.0-exp(-delta*3.0))
+		camera.fov = lerpf(camera.fov,36.0,1.0-exp(-delta*3.0))
+	elif cinematic_orbit:
 		camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 		_cam_yaw_deg += delta * 18.0
 		cam_pivot.rotation_degrees.y = _cam_yaw_deg

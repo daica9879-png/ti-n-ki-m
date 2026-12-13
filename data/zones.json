@@ -1,5 +1,44 @@
 {
   "default_zone": "thanh_truc_dong_phu",
+  "garden": {
+    "id": "thanh_lien_tien_dao",
+    "name": "Thanh Liên Tiên Đảo",
+    "biome": "lotus_isle",
+    "size_label": "Hồ Thanh Liên · Bản mẫu",
+    "half_extent": 44,
+    "tier_label": "Tĩnh cảnh",
+    "recommended_realm": 0,
+    "recommended_realm_name": "Luyện Khí",
+    "meditation_mult": 1.25,
+    "default_spawn": [
+      0,
+      12.6
+    ],
+    "description": "Theo bậc đá tới đình ngắm hồ. F7 ngắm toàn đảo, V đổi góc nhìn. Mở lại Giới Đồ để rời đảo.",
+    "environment": {
+      "sun_pitch": -41,
+      "sun_yaw": 32,
+      "fog_density": 0.0014,
+      "fog_color": [
+        0.52,
+        0.67,
+        0.82
+      ]
+    },
+    "pois": [
+      {
+        "name": "Thanh Liên Đình",
+        "pos": [
+          0,
+          0
+        ],
+        "radius": 3,
+        "type": "landmark"
+      }
+    ],
+    "portals": [],
+    "camps": []
+  },
   "expeditions": [
     {
       "id": "van_thu_linh_son",

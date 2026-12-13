@@ -22,7 +22,11 @@ func setup(spec: WorldSpec,catalog: ModelCatalog) -> void:
 	_catalog = catalog
 
 func _place(root: Node3D,slot: StringName,x: float,z: float,scale := 1.0,yaw := 0.0,lift := 0.0) -> Node3D:
-	var model := _catalog.spawn_raw(slot,scale)
+	var model: Node3D
+	if slot == &"hex_pavilion" and not AssetDropRegistry.has_drop(slot):
+		model = FrontierGarden.pavilion(scale)
+	else:
+		model = _catalog.spawn_raw(slot,scale)
 	model.position = Vector3(x,_spec.sample_height(root.position.x+x,root.position.z+z)+lift,z)
 	model.rotation_degrees.y = yaw
 	root.add_child(model)
@@ -62,6 +66,7 @@ func decorate(root: Node3D,cell: Vector2i) -> void:
 		if Atlas.road_distance(Atlas.local(origin+at))>20:
 			_place(root,slot,at.x,at.y,rng.randf_range(0.72,1.8),rng.randf()*360,-0.75)
 	_grove(root,region,rng,origin)
+	FrontierGarden.decorate(root,_spec,origin,region)
 	# Use an independent seed so more flowers cannot move existing trees.
 	rng.seed = hash(cell) ^ 91871
 	if hub:
@@ -272,6 +277,15 @@ func _farm(root: Node3D) -> void:
 # This tile is 100 m west of the plaza. The pond's centre is (30,-48).
 # Water is at a fixed world level independent of the sloped lake bed.
 func _pond(root: Node3D) -> void:
+	# Face the existing inlet and sink a second course of stone into its slope.
+	var hall := _place(root,&"hex_pavilion",1,-31,1.0,120,.16)
+	if hall is GardenBatch:
+		hall.name = "LakesidePavilion"
+		hall._model("plinth",Vector3.DOWN*1.04)
+		var floor_shape := CylinderShape3D.new()
+		floor_shape.height = 1.08
+		floor_shape.radius = 3.21
+		RealmBuilder._static_body(hall,floor_shape,Transform3D(Basis.IDENTITY,Vector3.DOWN*.5))
 	_piece(root,"willow",18,-16,9.8,-20,-0.32)
 	_piece(root,"bamboo",45,-18,5.2,31,-0.3)
 	_piece(root,"moss_rock",23,-20,2.6,33,-0.42)
@@ -408,13 +422,13 @@ func _tree(tint: Color,snow: bool) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_crown(st,Vector3.ZERO,0.32,0.18,5,Color("#594238"))
 	for i in 3:
-		var center := Vector3(cos(2.4*i),3.7+1.18*i,sin(2.4*i)) if not snow else Vector3.UP*(2.6+1.87*i)
+		var center := Vector3(1.37*cos(2.4*i),3.7+.83*i,1.37*sin(2.4*i)) if not snow else Vector3.UP*(2.6+1.87*i)
 		var radius := 2.4-0.36*i
 		var shade := tint.darkened(0.27-0.13*i)
 		_crown(st,center,radius*0.45,radius,0.7,shade.darkened(0.19))
-		_crown(st,center+Vector3.UP*0.7,radius,0.07 if snow else radius*0.52,2.5 if snow else 1.4,shade)
+		_crown(st,center+Vector3.UP*0.7,radius,0.07 if snow else radius*0.77,2.5 if snow else .88,shade)
 		if not snow:
-			_crown(st,center+Vector3.UP*2.1,radius*0.52,0.02,0.52,shade.lightened(0.14))
+			_crown(st,center+Vector3.UP*1.58,radius*0.77,.12,.48,shade.lightened(0.14))
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/immortal_grove.gdshader")
 	mat.set_shader_parameter("foliage",tint)

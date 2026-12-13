@@ -5,6 +5,7 @@ uniform vec3 glade : source_color = vec3(0.176,0.431,0.243);
 uniform vec3 meadow : source_color = vec3(0.408,0.659,0.275);
 uniform vec3 sun_patch : source_color = vec3(0.651,0.784,0.353);
 uniform bool frontier = false;
+uniform bool snow_cover = false;
 uniform bool detail_ground = false;
 uniform sampler2D ground_rough : filter_linear_mipmap, repeat_enable;
 uniform sampler2D ground_glow : source_color, filter_linear_mipmap, repeat_enable;
@@ -109,6 +110,10 @@ void fragment() {
 
 	float joints = 1.0 - tile_grid;
 	flagstone = mix(flagstone * vec3(0.80,0.88,0.91), glade, joints * mid_n * 0.68);
+	if (snow_cover) {
+		vec3 snow = mix(vec3(.35,.53,.72),vec3(.84,.91,.98),smoothstep(.18,.84,macro_n+mid_n*.18));
+		grass = mix(grass,snow,.72);
+	}
 	vec3 col = mix(grass, flagstone, path_mask * 0.94);
 	col = mix(col, shore, dry_shore * 0.88);
 	col = mix(col, rock, rock_mask);

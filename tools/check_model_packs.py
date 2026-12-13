@@ -17,6 +17,13 @@ PARTS = {
     **{key+"_lamp": {"cage", "wick"} for key in ("jade", "fire", "spirit")}
 }
 
+LAKE = {
+    "moon_roof": {"finial"} | {f"{part}_{i}" for part in ("tile", "hip") for i in range(6)},
+    "vermilion_frame": {f"pillar_{i}" for i in range(6)} | {f"rail_{i}" for i in (1,2,4,5)},
+    "old_pine": {"body"} | {f"bud_{i}" for i in range(1,41)},
+    **{key: {"body"} for key in ("plinth","sedge","leaf_spray","schist_0","schist_1","schist_2")}
+}
+
 def verify(file):
     raw = file.read_bytes()
     magic, version, length, n, chunk = struct.unpack_from("<4sIII4s", raw)
@@ -24,6 +31,8 @@ def verify(file):
         raise ValueError("invalid GLB header or excessive file size")
     gltf = json.loads(raw[20:20+n])
     nodes = {p["name"] for p in gltf["nodes"] if "mesh" in p}
+    if file.parent.name=="lake" and LAKE[file.stem] - nodes:
+        raise ValueError(f"missing garden parts {LAKE[file.stem] - nodes}")
     if file.parent.name=="crossings":
         missing = (PARTS[file.stem] | {"body"}) - nodes
         if missing:
@@ -57,7 +66,8 @@ if __name__=="__main__":
     inventories = {
         "beasts": set(re.findall(r'res://assets/models/beasts/(\w+)\.glb', catalog)),
         "details": {Path(cfg["file"]).stem for cfg in decor["micro"].values()},
-        "crossings": expected
+        "crossings": expected,
+        "lake": set(LAKE)
     }
     for folder, registered in inventories.items():
         files = sorted((ROOT/"assets/models"/folder).glob("*.glb"))

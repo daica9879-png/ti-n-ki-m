@@ -48,6 +48,7 @@ var _sun: DirectionalLight3D = null
 var _player: Node3D = null
 var _weather_particles: GPUParticles3D = null
 var _fireflies: GPUParticles3D = null
+var _before_blood_moon := -1
 var _base_env_cfg: Dictionary = {}
 
 func setup(p_env: WorldEnvironment, p_sun: DirectionalLight3D, p_player: Node3D) -> void:
@@ -63,12 +64,16 @@ func _province(_index: int, region: Dictionary) -> void:
 	apply_atmosphere()
 
 func on_zone_loaded(zdict: Dictionary) -> void:
+	if _before_blood_moon >= 0:
+		tod_idx = _before_blood_moon
+		_before_blood_moon = -1
 	current_biome = String(zdict.get("biome", "bamboo_courtyard"))
 	_base_env_cfg = zdict.get("environment", {})
 	# Auto-set signature weather per exotic biome while keeping [F4] manual override!
 	if current_biome == "snow_peak":
 		weather_idx = 3 # snow
 	elif current_biome == "blood_sea":
+		_before_blood_moon = tod_idx
 		tod_idx = 3 # blood_moon
 		weather_idx = 1
 	elif current_biome == "sword_graveyard":
@@ -76,12 +81,11 @@ func on_zone_loaded(zdict: Dictionary) -> void:
 	elif current_biome == "cloud_peaks" or current_biome == "celestial_realm":
 		weather_idx = 4 # petals
 	else:
-		if tod_idx == 3:
-			tod_idx = 0
 		weather_idx = 0
 	apply_atmosphere()
 
 func cycle_time_of_day() -> String:
+	_before_blood_moon = -1
 	tod_idx = (tod_idx + 1) % TOD_ORDER.size()
 	apply_atmosphere()
 	var tid: String = TOD_ORDER[tod_idx]

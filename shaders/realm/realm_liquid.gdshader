@@ -4,6 +4,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 // Still pools on the continents: jade lotus ponds in Thiên Giới (lava = 0) and
 // crusted lava lakes in Ma Giới (lava = 1), whose seams glow and drift.
 
+uniform bool has_mirror = false;
+uniform sampler2D mirror_map : filter_linear, repeat_disable;
 uniform float lava = 0.0;
 uniform float souls = 0.0;
 uniform vec3 deep_col : source_color = vec3(0.04, 0.24, 0.26);
@@ -81,6 +83,12 @@ void fragment() {
 		vec3 v_ws = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		float fres = pow(1.0 - clamp(dot(n_ws, v_ws), 0.0, 1.0), 4.0);
 		vec3 body = mix(deep_col, shallow_col, smoothstep(0.55, 1.0, r));
+		if (has_mirror) {
+			vec2 uv = vec2(SCREEN_UV.x,1.0-SCREEN_UV.y)+(vec2(n1,n2)-.5)*vec2(.014,.04);
+			vec4 reflected = texture(mirror_map,clamp(uv,vec2(.001),vec2(.999)));
+			vec3 color = OUTPUT_IS_SRGB ? reflected.rgb : pow(max(reflected.rgb,vec3(0.)),vec3(2.2));
+			body = mix(body,color,reflected.a*(.42+.38*fres));
+		}
 		ALBEDO = body * (1.0 - fres * 0.6);
 		EMISSION = sky_col * (fres * 0.55 + souls * (0.26 + 0.55 * n1 * n2));
 		ROUGHNESS = 0.06;
