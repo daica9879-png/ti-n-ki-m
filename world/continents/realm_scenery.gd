@@ -429,10 +429,68 @@ static func _trees(holder: Node3D, catalog: ModelCatalog, slot: String, kind: St
 	if xfs.is_empty():
 		return
 	var supplied := RealmModels.mesh(slot)
+	# The library's cliff pine (about 35k vertices) is light enough to
+	# instance by the hundred; the AAA peach is not, so peaches stay low-poly.
+	if supplied == null and kind == "pine":
+		supplied = _drop_mesh(&"cliff_pine")
 	if supplied == null:
 		RealmBuilder._trees(holder, catalog, kind, xfs, s_min, s_max)
 		return
 	RealmBuilder._mesh_scatter(holder, "Trees_" + slot, supplied, _scaled(xfs, s_min, s_max, xfs.size()), null, true, 700.0)
+
+static var _drops := {}
+
+## A drop-in library model merged into one mesh at its normalised size.
+static func _drop_mesh(slot: StringName) -> Mesh:
+	if _drops.has(slot):
+		return _drops[slot]
+	var mesh: ArrayMesh = null
+	var node := AssetDropRegistry.try_spawn_drop(slot)
+	if node != null:
+		mesh = ArrayMesh.new()
+		_merge_into(node, Transform3D.IDENTITY, mesh)
+		node.free()
+		if mesh.get_surface_count() == 0:
+			mesh = null
+	_drops[slot] = mesh
+	return mesh
+
+## Bakes every surface under `node` into `out`. Custom channels are dropped:
+## they need format flags that add_surface_from_arrays cannot infer.
+static func _merge_into(node: Node, parent: Transform3D, out: ArrayMesh) -> void:
+	var xf := parent
+	if node is Node3D:
+		xf = parent * (node as Node3D).transform
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mi := node as MeshInstance3D
+		var normal_basis := xf.basis.inverse().transposed()
+		for s in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(s)
+			if arrays.is_empty():
+				continue
+			for k in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				arrays[k] = null
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in verts.size():
+				verts[i] = xf * verts[i]
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+				var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				for i in normals.size():
+					normals[i] = (normal_basis * normals[i]).normalized()
+				arrays[Mesh.ARRAY_NORMAL] = normals
+			if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+				var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+				for i in range(0, tangents.size(), 4):
+					var t := (xf.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])).normalized()
+					tangents[i] = t.x
+					tangents[i + 1] = t.y
+					tangents[i + 2] = t.z
+				arrays[Mesh.ARRAY_TANGENT] = tangents
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			out.surface_set_material(out.get_surface_count() - 1, mi.get_active_material(s))
+	for child in node.get_children():
+		_merge_into(child, xf, out)
 
 static func _dead_trees(holder: Node3D, xfs: Array[Transform3D], s_min: float, s_max: float, seed_value: int) -> void:
 	if xfs.is_empty():

@@ -63,7 +63,11 @@ func _run() -> void:
 			look.free()
 
 	for id in lib.models:
-		check(used.has(id), "model %s is placed somewhere" % id)
+		var wearable := bool(lib.models[id].get("wearable", false))
+		if wearable:
+			check(not used.has(id), "wearable %s is not scattered as scenery" % id)
+		else:
+			check(used.has(id), "model %s is placed somewhere" % id)
 
 	print("DECOR LIBRARY %d passed, %d failed" % [total - failures, failures])
 	AssetDropRegistry.release_cache()

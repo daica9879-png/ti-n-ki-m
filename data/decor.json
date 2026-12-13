@@ -1,21 +1,21 @@
 {
-  "_doc": "Scenery and creature looks for the 43 library models in assets/models/decor. size = metres along axis (y = height, max = longest side). block = keep-out radius in metres. Set coordinates are metres inside the 100 m tile; market sets are written for the east side and mirrored for the west. wild/ground_cover entries pick by weight among those whose climates match the province (empty = every climate). creatures replace a Đại Việt creature look; scale multiplies the enemy's own span.",
+  "_doc": "Scenery and creature looks for the 43 library models in assets/models/decor. size = metres along axis (y = height, max = longest side). block = keep-out radius in metres. Set coordinates are metres inside the 100 m tile; market sets are written for the east side and mirrored for the west. wearable = garment or accessory kept for character gear, never placed as scenery. wild/ground_cover entries pick by weight among those whose climates match the province (empty = every climate). creatures replace a Đại Việt creature look; scale multiplies the enemy's own span.",
   "models": {
-    "straw_hat":        {"file": "res://assets/models/decor/straw_hat.glb",        "size": 0.62, "axis": "max", "name": "Nón lá tua đỏ"},
-    "leather_vest":     {"file": "res://assets/models/decor/leather_vest.glb",     "size": 0.78, "axis": "y",   "name": "Giáp da"},
-    "gourd_flask":      {"file": "res://assets/models/decor/gourd_flask.glb",      "size": 0.46, "axis": "y",   "name": "Hồ lô"},
-    "belt_plain":       {"file": "res://assets/models/decor/belt_plain.glb",       "size": 0.42, "axis": "max", "name": "Đai lưng"},
-    "belt_pouches":     {"file": "res://assets/models/decor/belt_pouches.glb",     "size": 0.46, "axis": "max", "name": "Đai túi"},
-    "demon_mask":       {"file": "res://assets/models/decor/demon_mask.glb",       "size": 0.32, "axis": "max", "name": "Mặt nạ quỷ"},
-    "cloak_black":      {"file": "res://assets/models/decor/cloak_black.glb",      "size": 1.62, "axis": "y",   "name": "Áo choàng đen"},
-    "cloak_hooded":     {"file": "res://assets/models/decor/cloak_hooded.glb",     "size": 1.66, "axis": "y",   "name": "Áo choàng mũ trùm"},
-    "cape_red_gold":    {"file": "res://assets/models/decor/cape_red_gold.glb",    "size": 1.18, "axis": "y",   "name": "Áo khoác gấm đỏ"},
-    "robe_ragged":      {"file": "res://assets/models/decor/robe_ragged.glb",      "size": 1.52, "axis": "y",   "name": "Áo vải sờn"},
-    "robe_black":       {"file": "res://assets/models/decor/robe_black.glb",       "size": 1.56, "axis": "y",   "name": "Áo dài đen"},
-    "robe_beige":       {"file": "res://assets/models/decor/robe_beige.glb",       "size": 1.58, "axis": "y",   "name": "Áo dài vải mộc"},
-    "trousers":         {"file": "res://assets/models/decor/trousers.glb",         "size": 1.04, "axis": "y",   "name": "Quần vải"},
-    "leg_wraps":        {"file": "res://assets/models/decor/leg_wraps.glb",        "size": 0.52, "axis": "y",   "name": "Xà cạp"},
-    "cloth_shoes":      {"file": "res://assets/models/decor/cloth_shoes.glb",      "size": 0.30, "axis": "max", "name": "Giày vải"},
+    "straw_hat":        {"file": "res://assets/models/decor/straw_hat.glb",        "size": 0.62, "axis": "max", "wearable": true, "name": "Nón lá tua đỏ"},
+    "leather_vest":     {"file": "res://assets/models/decor/leather_vest.glb",     "size": 0.78, "axis": "y",   "wearable": true, "name": "Giáp da"},
+    "gourd_flask":      {"file": "res://assets/models/decor/gourd_flask.glb",      "size": 0.46, "axis": "y",   "wearable": true, "name": "Hồ lô"},
+    "belt_plain":       {"file": "res://assets/models/decor/belt_plain.glb",       "size": 0.42, "axis": "max", "wearable": true, "name": "Đai lưng"},
+    "belt_pouches":     {"file": "res://assets/models/decor/belt_pouches.glb",     "size": 0.46, "axis": "max", "wearable": true, "name": "Đai túi"},
+    "demon_mask":       {"file": "res://assets/models/decor/demon_mask.glb",       "size": 0.32, "axis": "max", "wearable": true, "name": "Mặt nạ quỷ"},
+    "cloak_black":      {"file": "res://assets/models/decor/cloak_black.glb",      "size": 1.62, "axis": "y",   "wearable": true, "name": "Áo choàng đen"},
+    "cloak_hooded":     {"file": "res://assets/models/decor/cloak_hooded.glb",     "size": 1.66, "axis": "y",   "wearable": true, "name": "Áo choàng mũ trùm"},
+    "cape_red_gold":    {"file": "res://assets/models/decor/cape_red_gold.glb",    "size": 1.18, "axis": "y",   "wearable": true, "name": "Áo khoác gấm đỏ"},
+    "robe_ragged":      {"file": "res://assets/models/decor/robe_ragged.glb",      "size": 1.52, "axis": "y",   "wearable": true, "name": "Áo vải sờn"},
+    "robe_black":       {"file": "res://assets/models/decor/robe_black.glb",       "size": 1.56, "axis": "y",   "wearable": true, "name": "Áo dài đen"},
+    "robe_beige":       {"file": "res://assets/models/decor/robe_beige.glb",       "size": 1.58, "axis": "y",   "wearable": true, "name": "Áo dài vải mộc"},
+    "trousers":         {"file": "res://assets/models/decor/trousers.glb",         "size": 1.04, "axis": "y",   "wearable": true, "name": "Quần vải"},
+    "leg_wraps":        {"file": "res://assets/models/decor/leg_wraps.glb",        "size": 0.52, "axis": "y",   "wearable": true, "name": "Xà cạp"},
+    "cloth_shoes":      {"file": "res://assets/models/decor/cloth_shoes.glb",      "size": 0.30, "axis": "max", "wearable": true, "name": "Giày vải"},
 
     "war_elephant":     {"file": "res://assets/models/decor/war_elephant.glb",     "size": 3.4,  "axis": "y",   "block": 2.4, "name": "Chiến tượng"},
     "deity_statue":     {"file": "res://assets/models/decor/deity_statue.glb",     "size": 4.6,  "axis": "y",   "block": 1.6, "name": "Tượng Thiên Thủ"},
@@ -27,7 +27,7 @@
     "wooden_horse":     {"file": "res://assets/models/decor/wooden_horse.glb",     "size": 1.7,  "axis": "y",   "name": "Ngựa gỗ tập võ"},
     "mammoth_skeleton": {"file": "res://assets/models/decor/mammoth_skeleton.glb", "size": 4.4,  "axis": "y",   "block": 2.2, "name": "Hài cốt cự thú"},
 
-    "acacia_tree":      {"file": "res://assets/models/decor/acacia_tree.glb",      "size": 7.5,  "axis": "y",   "name": "Cây keo tán phẳng"},
+    "acacia_tree":      {"file": "res://assets/models/decor/acacia_tree.glb",      "size": 6.0,  "axis": "y",   "name": "Cây keo tán phẳng"},
     "golden_tree":      {"file": "res://assets/models/decor/golden_tree.glb",      "size": 6.4,  "axis": "y",   "name": "Cây lá vàng"},
     "island_tree":      {"file": "res://assets/models/decor/island_tree.glb",      "size": 4.6,  "axis": "y",   "name": "Cây bụi đảo"},
     "small_tree":       {"file": "res://assets/models/decor/small_tree.glb",       "size": 4.2,  "axis": "y",   "name": "Cây non"},
@@ -51,24 +51,9 @@
 
   "sets": {
     "market_east": [
-      {"id": "leather_vest",  "x": 3.9, "z": 2.2, "yaw": -70},
-      {"id": "trousers",      "x": 3.6, "z": 3.2, "yaw": -70},
-      {"id": "leg_wraps",     "x": 3.8, "z": 4.1, "yaw": -40},
-      {"id": "cloth_shoes",   "x": 4.1, "z": 4.7, "yaw": -80},
-      {"id": "straw_hat",     "x": 5.0, "z": 2.4, "yaw": 25},
-      {"id": "demon_mask",    "x": 6.2, "z": 3.4, "yaw": -90, "lift": 0.72},
-      {"id": "gourd_flask",   "x": 5.5, "z": 6.95, "yaw": 0, "lift": 0.9},
-      {"id": "belt_pouches",  "x": 4.6, "z": 7.6, "yaw": 60},
-      {"id": "belt_plain",    "x": 5.2, "z": 8.3, "yaw": 15},
       {"id": "lantern_post",  "x": 3.0, "z": 9.2, "yaw": -90}
     ],
     "market_west": [
-      {"id": "robe_beige", "x": 14.0, "z": 1.5, "yaw": -90},
-      {"id": "robe_black", "x": 14.0, "z": 2.6, "yaw": -90},
-      {"id": "robe_ragged", "x": 14.0, "z": 3.7, "yaw": -90},
-      {"id": "cloak_hooded", "x": 14.0, "z": 4.8, "yaw": -90},
-      {"id": "cloak_black", "x": 14.0, "z": 5.9, "yaw": -90},
-      {"id": "cape_red_gold", "x": 14.0, "z": 7.0, "yaw": -90, "lift": 0.35},
       {"id": "lantern_post",  "x": 3.0, "z": 9.2, "yaw": -90}
     ],
     "farm": [

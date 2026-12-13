@@ -234,7 +234,7 @@ func _market(root: Node3D,side: int) -> void:
 	light.distance_fade_begin = 20.0
 	light.distance_fade_length = 9.0
 	lamp.add_child(light)
-	# East stall sells gear laid out on the ground; the west stall hangs robes.
+	# Garments and accessories in the library are character gear, not stock.
 	_decor_set(root,"market_east" if side>0 else "market_west",side)
 
 func _farm(root: Node3D) -> void:
@@ -304,13 +304,32 @@ func _decor(root: Node3D,id: String,x: float,z: float,size := 0.0,yaw := 0.0,lif
 	var model := _catalog.decor.make(id,size)
 	if model == null:
 		return null
-	model.position = Vector3(x,_spec.sample_height(root.position.x+x,root.position.z+z)+lift,z)
+	model.position = Vector3(x,_footing(root,model,x,z)+lift,z)
 	model.rotation_degrees.y = yaw
 	root.add_child(model)
 	var block := _catalog.decor.block_radius(id)
 	if block > 0.0:
 		_keep_out(root,model.position,block)
 	return model
+
+# Pieces on a slope settle to the lowest ground under their footprint, so the
+# downhill side never shows a gap under a wagon, a log or a tuft of grass.
+func _footing(root: Node3D,model: Node3D,x: float,z: float) -> float:
+	var centre := _spec.sample_height(root.position.x+x,root.position.z+z)
+	# Trees and shrubs stand on a trunk, not on their canopy's footprint.
+	var id := String(model.name)
+	if id.contains("tree") or id.contains("shrub") or id.contains("bramble"):
+		return centre
+	var box := AssetDropRegistry.bounds_of(model)
+	var reach := maxf(box.size.x,box.size.z)*model.scale.x*0.42
+	if reach<0.15:
+		return centre
+	var low := centre
+	for i in 8:
+		var d := Vector2.from_angle(i*TAU/8.0)*reach
+		low = minf(low,_spec.sample_height(root.position.x+x+d.x,root.position.z+z+d.y))
+	# Sink no deeper than a third of the piece's height.
+	return maxf(low,centre-box.size.y*model.scale.y*0.34)
 
 # One library tree, rock or log beside the clearing, then a ring of ground cover.
 func _wild_decor(root: Node3D,region: Dictionary,focus: Vector2,origin: Vector2,rng: RandomNumberGenerator) -> void:
