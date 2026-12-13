@@ -1,0 +1,159 @@
+{
+  "_doc": "Scenery and creature looks for the 43 library models in assets/models/decor. size = metres along axis (y = height, max = longest side). block = keep-out radius in metres. Set coordinates are metres inside the 100 m tile; market sets are written for the east side and mirrored for the west. wild/ground_cover entries pick by weight among those whose climates match the province (empty = every climate). creatures replace a Đại Việt creature look; scale multiplies the enemy's own span.",
+  "models": {
+    "straw_hat":        {"file": "res://assets/models/decor/straw_hat.glb",        "size": 0.62, "axis": "max", "name": "Nón lá tua đỏ"},
+    "leather_vest":     {"file": "res://assets/models/decor/leather_vest.glb",     "size": 0.78, "axis": "y",   "name": "Giáp da"},
+    "gourd_flask":      {"file": "res://assets/models/decor/gourd_flask.glb",      "size": 0.46, "axis": "y",   "name": "Hồ lô"},
+    "belt_plain":       {"file": "res://assets/models/decor/belt_plain.glb",       "size": 0.42, "axis": "max", "name": "Đai lưng"},
+    "belt_pouches":     {"file": "res://assets/models/decor/belt_pouches.glb",     "size": 0.46, "axis": "max", "name": "Đai túi"},
+    "demon_mask":       {"file": "res://assets/models/decor/demon_mask.glb",       "size": 0.32, "axis": "max", "name": "Mặt nạ quỷ"},
+    "cloak_black":      {"file": "res://assets/models/decor/cloak_black.glb",      "size": 1.62, "axis": "y",   "name": "Áo choàng đen"},
+    "cloak_hooded":     {"file": "res://assets/models/decor/cloak_hooded.glb",     "size": 1.66, "axis": "y",   "name": "Áo choàng mũ trùm"},
+    "cape_red_gold":    {"file": "res://assets/models/decor/cape_red_gold.glb",    "size": 1.18, "axis": "y",   "name": "Áo khoác gấm đỏ"},
+    "robe_ragged":      {"file": "res://assets/models/decor/robe_ragged.glb",      "size": 1.52, "axis": "y",   "name": "Áo vải sờn"},
+    "robe_black":       {"file": "res://assets/models/decor/robe_black.glb",       "size": 1.56, "axis": "y",   "name": "Áo dài đen"},
+    "robe_beige":       {"file": "res://assets/models/decor/robe_beige.glb",       "size": 1.58, "axis": "y",   "name": "Áo dài vải mộc"},
+    "trousers":         {"file": "res://assets/models/decor/trousers.glb",         "size": 1.04, "axis": "y",   "name": "Quần vải"},
+    "leg_wraps":        {"file": "res://assets/models/decor/leg_wraps.glb",        "size": 0.52, "axis": "y",   "name": "Xà cạp"},
+    "cloth_shoes":      {"file": "res://assets/models/decor/cloth_shoes.glb",      "size": 0.30, "axis": "max", "name": "Giày vải"},
+
+    "war_elephant":     {"file": "res://assets/models/decor/war_elephant.glb",     "size": 3.4,  "axis": "y",   "block": 2.4, "name": "Chiến tượng"},
+    "deity_statue":     {"file": "res://assets/models/decor/deity_statue.glb",     "size": 4.6,  "axis": "y",   "block": 1.6, "name": "Tượng Thiên Thủ"},
+    "hitching_post":    {"file": "res://assets/models/decor/hitching_post.glb",    "size": 1.9,  "axis": "y",   "name": "Cọc buộc ngựa"},
+    "lantern_post":     {"file": "res://assets/models/decor/lantern_post.glb",     "size": 2.6,  "axis": "y",   "block": 0.35, "name": "Cột đèn treo"},
+    "covered_wagon":    {"file": "res://assets/models/decor/covered_wagon.glb",    "size": 3.6,  "axis": "max", "block": 1.7, "name": "Xe mui bạt"},
+    "rope_fence":       {"file": "res://assets/models/decor/rope_fence.glb",       "size": 2.4,  "axis": "max", "name": "Rào dây thừng"},
+    "spiked_fence":     {"file": "res://assets/models/decor/spiked_fence.glb",     "size": 2.6,  "axis": "max", "name": "Rào cọc nhọn"},
+    "wooden_horse":     {"file": "res://assets/models/decor/wooden_horse.glb",     "size": 1.7,  "axis": "y",   "name": "Ngựa gỗ tập võ"},
+    "mammoth_skeleton": {"file": "res://assets/models/decor/mammoth_skeleton.glb", "size": 4.4,  "axis": "y",   "block": 2.2, "name": "Hài cốt cự thú"},
+
+    "acacia_tree":      {"file": "res://assets/models/decor/acacia_tree.glb",      "size": 7.5,  "axis": "y",   "name": "Cây keo tán phẳng"},
+    "golden_tree":      {"file": "res://assets/models/decor/golden_tree.glb",      "size": 6.4,  "axis": "y",   "name": "Cây lá vàng"},
+    "island_tree":      {"file": "res://assets/models/decor/island_tree.glb",      "size": 4.6,  "axis": "y",   "name": "Cây bụi đảo"},
+    "small_tree":       {"file": "res://assets/models/decor/small_tree.glb",       "size": 4.2,  "axis": "y",   "name": "Cây non"},
+    "blue_shrub":       {"file": "res://assets/models/decor/blue_shrub.glb",       "size": 2.3,  "axis": "y",   "name": "Bụi sương lam"},
+    "dead_bramble":     {"file": "res://assets/models/decor/dead_bramble.glb",     "size": 1.4,  "axis": "y",   "name": "Bụi gai khô"},
+    "boulder":          {"file": "res://assets/models/decor/boulder.glb",          "size": 1.5,  "axis": "y",   "name": "Tảng đá"},
+    "mossy_boulder":    {"file": "res://assets/models/decor/mossy_boulder.glb",    "size": 1.8,  "axis": "y",   "name": "Đá rêu"},
+    "mossy_log":        {"file": "res://assets/models/decor/mossy_log.glb",        "size": 3.2,  "axis": "max", "name": "Khúc gỗ mục"},
+    "tree_stump":       {"file": "res://assets/models/decor/tree_stump.glb",       "size": 1.2,  "axis": "y",   "name": "Gốc cây"},
+    "grass_clump":      {"file": "res://assets/models/decor/grass_clump.glb",      "size": 0.62, "axis": "y",   "name": "Khóm cỏ"},
+    "fern_grass":       {"file": "res://assets/models/decor/fern_grass.glb",       "size": 0.58, "axis": "y",   "name": "Cỏ lá dài"},
+    "wild_weeds":       {"file": "res://assets/models/decor/wild_weeds.glb",       "size": 0.40, "axis": "y",   "name": "Cỏ dại hoa vàng"},
+    "dandelion":        {"file": "res://assets/models/decor/dandelion.glb",        "size": 0.36, "axis": "y",   "name": "Bồ công anh"},
+    "dry_grass":        {"file": "res://assets/models/decor/dry_grass.glb",        "size": 0.70, "axis": "y",   "name": "Cỏ khô"},
+    "red_geranium":     {"file": "res://assets/models/decor/red_geranium.glb",     "size": 0.95, "axis": "y",   "name": "Khóm hoa đỏ"},
+
+    "frog_warrior":     {"file": "res://assets/models/decor/frog_warrior.glb",     "size": 1.9,  "axis": "y",   "name": "Ếch chiến binh"},
+    "mantis_warrior":   {"file": "res://assets/models/decor/mantis_warrior.glb",   "size": 1.9,  "axis": "y",   "name": "Bọ ngựa chiến binh"},
+    "crab_beast":       {"file": "res://assets/models/decor/crab_beast.glb",       "size": 1.9,  "axis": "max", "name": "Giải yêu càng đỏ"}
+  },
+
+  "sets": {
+    "market_east": [
+      {"id": "leather_vest",  "x": 3.9, "z": 2.2, "yaw": -70},
+      {"id": "trousers",      "x": 3.6, "z": 3.2, "yaw": -70},
+      {"id": "leg_wraps",     "x": 3.8, "z": 4.1, "yaw": -40},
+      {"id": "cloth_shoes",   "x": 4.1, "z": 4.7, "yaw": -80},
+      {"id": "straw_hat",     "x": 5.0, "z": 2.4, "yaw": 25},
+      {"id": "demon_mask",    "x": 6.2, "z": 3.4, "yaw": -90, "lift": 0.72},
+      {"id": "gourd_flask",   "x": 5.5, "z": 6.95, "yaw": 0, "lift": 0.9},
+      {"id": "belt_pouches",  "x": 4.6, "z": 7.6, "yaw": 60},
+      {"id": "belt_plain",    "x": 5.2, "z": 8.3, "yaw": 15},
+      {"id": "lantern_post",  "x": 3.0, "z": 9.2, "yaw": -90}
+    ],
+    "market_west": [
+      {"id": "robe_beige", "x": 14.0, "z": 1.5, "yaw": -90},
+      {"id": "robe_black", "x": 14.0, "z": 2.6, "yaw": -90},
+      {"id": "robe_ragged", "x": 14.0, "z": 3.7, "yaw": -90},
+      {"id": "cloak_hooded", "x": 14.0, "z": 4.8, "yaw": -90},
+      {"id": "cloak_black", "x": 14.0, "z": 5.9, "yaw": -90},
+      {"id": "cape_red_gold", "x": 14.0, "z": 7.0, "yaw": -90, "lift": 0.35},
+      {"id": "lantern_post",  "x": 3.0, "z": 9.2, "yaw": -90}
+    ],
+    "farm": [
+      {"id": "covered_wagon", "x": -1.5, "z": 25.0, "yaw": 24},
+      {"id": "hitching_post", "x": 11.6, "z": 19.4, "yaw": 90},
+      {"id": "wooden_horse",  "x": 13.5, "z": 13.0, "yaw": -35},
+      {"id": "war_elephant",  "x": 12.5, "z": 31.0, "yaw": -150},
+      {"id": "rope_fence",    "x": -3.6, "z": 17.4, "yaw": 90},
+      {"id": "rope_fence",    "x": -3.6, "z": 19.9, "yaw": 90},
+      {"id": "spiked_fence",  "x": 13.0, "z": 23.6, "yaw": 0},
+      {"id": "spiked_fence",  "x": 15.7, "z": 23.6, "yaw": 0},
+      {"id": "lantern_post",  "x": 2.2, "z": 12.4, "yaw": 0},
+      {"id": "grass_clump",   "x": -8.6, "z": 19.0, "yaw": 0},
+      {"id": "dry_grass",     "x": 7.4, "z": 22.6, "yaw": 50},
+      {"id": "wild_weeds",    "x": -5.2, "z": 13.2, "yaw": 110}
+    ],
+    "waystation": [
+      {"id": "lantern_post",  "x": -5.8, "z": -4.2, "yaw": 30},
+      {"id": "covered_wagon", "x": -3.5, "z": 14.5, "yaw": 72},
+      {"id": "mossy_log",     "x": 15.0, "z": 5.5, "yaw": 18},
+      {"id": "tree_stump",    "x": -15.0, "z": 2.5, "yaw": 0},
+      {"id": "grass_clump",   "x": 7.5, "z": -3.0, "yaw": 0},
+      {"id": "fern_grass",    "x": -9.0, "z": 11.5, "yaw": 80}
+    ],
+    "hub_common": [
+      {"id": "red_geranium",  "x": 6.8, "z": -6.2, "yaw": 0},
+      {"id": "red_geranium",  "x": -6.8, "z": -6.2, "yaw": 140},
+      {"id": "dandelion",     "x": 3.4, "z": -9.4, "yaw": 0},
+      {"id": "wild_weeds",    "x": -3.2, "z": -9.6, "yaw": 70}
+    ],
+    "hub_sect": [
+      {"id": "deity_statue",  "x": 16.0, "z": 4.0, "yaw": -90},
+      {"id": "deity_statue",  "x": -16.0, "z": 4.0, "yaw": 90},
+      {"id": "wooden_horse",  "x": -12.5, "z": 12.5, "yaw": 30}
+    ],
+    "hub_arena": [
+      {"id": "wooden_horse",  "x": 10.5, "z": 10.5, "yaw": -30},
+      {"id": "wooden_horse",  "x": -10.5, "z": 10.5, "yaw": 30},
+      {"id": "spiked_fence",  "x": 14.5, "z": -2.0, "yaw": 90}
+    ],
+    "hub_ruin": [
+      {"id": "mammoth_skeleton", "x": 13.0, "z": 9.0, "yaw": -40},
+      {"id": "mossy_boulder", "x": -12.0, "z": 8.0, "yaw": 25},
+      {"id": "dead_bramble",  "x": 9.0, "z": 14.0, "yaw": 0}
+    ],
+    "hub_grotto": [
+      {"id": "mossy_log",     "x": 7.5, "z": 12.0, "yaw": -15},
+      {"id": "tree_stump",    "x": -7.0, "z": 13.0, "yaw": 0},
+      {"id": "fern_grass",    "x": 5.5, "z": 9.5, "yaw": 40}
+    ],
+    "hub_lake": [
+      {"id": "blue_shrub",    "x": 12.0, "z": 9.0, "yaw": 0},
+      {"id": "red_geranium",  "x": -12.0, "z": 9.0, "yaw": 60}
+    ],
+    "pond": [
+      {"id": "red_geranium",  "x": 21.0, "z": -13.5, "yaw": 0},
+      {"id": "fern_grass",    "x": 43.0, "z": -15.5, "yaw": 30}
+    ]
+  },
+
+  "wild": [
+    {"id": "acacia_tree",   "weight": 3, "climates": ["sand", "ember", "jade", "gold"]},
+    {"id": "golden_tree",   "weight": 3, "climates": ["gold", "bloom", "jade", "ember"]},
+    {"id": "island_tree",   "weight": 2, "climates": ["jade", "mist", "bloom"]},
+    {"id": "small_tree",    "weight": 2, "climates": ["jade", "mist", "bloom", "gold"]},
+    {"id": "blue_shrub",    "weight": 3, "climates": ["snow", "mist"]},
+    {"id": "dead_bramble",  "weight": 3, "climates": ["sand", "ember", "snow"]},
+    {"id": "boulder",       "weight": 2, "climates": []},
+    {"id": "mossy_boulder", "weight": 2, "climates": ["jade", "mist", "bloom", "gold"]},
+    {"id": "mossy_log",     "weight": 2, "climates": ["jade", "mist", "bloom"]},
+    {"id": "tree_stump",    "weight": 2, "climates": []}
+  ],
+
+  "ground_cover": [
+    {"id": "grass_clump",   "weight": 4, "climates": ["jade", "mist", "bloom", "gold"]},
+    {"id": "fern_grass",    "weight": 3, "climates": ["jade", "mist", "bloom"]},
+    {"id": "wild_weeds",    "weight": 3, "climates": ["jade", "bloom", "gold"]},
+    {"id": "dandelion",     "weight": 2, "climates": ["jade", "bloom", "gold"]},
+    {"id": "dry_grass",     "weight": 4, "climates": ["sand", "ember", "snow", "gold"]},
+    {"id": "red_geranium",  "weight": 1, "climates": ["bloom", "jade"]}
+  ],
+
+  "creatures": {
+    "jade_toad": {"model": "frog_warrior",   "scale": 1.05},
+    "spider":    {"model": "mantis_warrior", "scale": 1.05},
+    "crab":      {"model": "crab_beast",     "scale": 1.25}
+  }
+}

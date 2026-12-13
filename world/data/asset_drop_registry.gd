@@ -93,6 +93,8 @@ static func release_cache() -> void:
 			(v as Node).free()
 	_runtime_gltf_cache.clear()
 	_invalid.clear()
+	_mip_rebuilt.clear()
+	_mip_ready.clear()
 
 static func clear_cache() -> void:
 	release_cache()
@@ -177,7 +179,10 @@ static func _read_glb(path: String) -> Node3D:
 	if ResourceLoader.exists(path):
 		var scene := ResourceLoader.load(path) as PackedScene
 		if scene:
-			return scene.instantiate() as Node3D
+			var node := scene.instantiate() as Node3D
+			if node:
+				_add_texture_mipmaps(node)
+			return node
 	return _load_unimported_glb(path) if FileAccess.file_exists(path) else null
 
 static func _load_unimported_glb(res_path: String) -> Node3D:
@@ -205,8 +210,42 @@ static func _load_unimported_glb(res_path: String) -> Node3D:
 	for child in gen.find_children("*","Camera3D",true,false) + gen.find_children("*","Light3D",true,false):
 		if is_instance_valid(child):
 			child.free()
+	_add_texture_mipmaps(gen)
 	_runtime_gltf_cache[res_path] = gen
 	return gen.duplicate() as Node3D
+
+## GLTFDocument and glTF scenes imported with embedded textures carry them
+## without mipmaps, so distant surfaces shimmer and anisotropic filtering has
+## nothing to sample. Rebuild each texture once with a full mip chain; later
+## instances share the materials and find their textures already rebuilt.
+static var _mip_rebuilt := {}  # source ImageTexture -> mipmapped ImageTexture
+static var _mip_ready := {}  # textures known to carry mipmaps
+
+static func _add_texture_mipmaps(root: Node) -> void:
+	var rebuilt := _mip_rebuilt
+	for node in root.find_children("*","MeshInstance3D",true,false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for index in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(index) as BaseMaterial3D
+			if mat == null:
+				continue
+			for slot in BaseMaterial3D.TEXTURE_MAX:
+				var tex := mat.get_texture(slot) as ImageTexture
+				if tex == null or _mip_ready.has(tex):
+					continue
+				if not rebuilt.has(tex):
+					rebuilt[tex] = _mipmapped(tex, slot == BaseMaterial3D.TEXTURE_NORMAL)
+					_mip_ready[rebuilt[tex]] = true
+				mat.set_texture(slot, rebuilt[tex])
+
+static func _mipmapped(tex: ImageTexture, is_normal: bool) -> ImageTexture:
+	var img := tex.get_image()
+	if img == null or img.has_mipmaps() or img.is_compressed():
+		return tex
+	img.generate_mipmaps(is_normal)
+	return ImageTexture.create_from_image(img)
 
 static func _normalize_to_spec(model: Node3D, target_size: float, axis: String) -> void:
 	var bounds := _compute_merged_aabb(model, Transform3D.IDENTITY)

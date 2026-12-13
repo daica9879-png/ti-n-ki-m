@@ -64,7 +64,15 @@ func _run() -> void:
 				for j in camp.members.size():
 					var mob: Node = camp.members[j]
 					var expected: String = camp.models[j]
-					check(mob.role_id == camp.roles[j] and mob._creature != null and mob._creature.name == "Viet_"+expected,"role "+camp.id)
+					# data/decor.json may give a creature a sculpted library look instead.
+					var looks: Dictionary = director.catalog.decor.creatures
+					var look := "Decor_"+str(looks[expected].model) if looks.has(expected) else "Viet_"+expected
+					# A model dropped into assets/aaa_drops for this role wins over the province look.
+					if mob._local_enemy():
+						check(mob.role_id == camp.roles[j] and mob._creature == null,"local drop "+camp.id)
+						spawned[expected] = true
+						continue
+					check(mob.role_id == camp.roles[j] and mob._creature != null and mob._creature.name == look,"role %s: %s, expected %s" % [camp.id, mob._creature.name if mob._creature else "none", look])
 					spawned[expected] = true
 	check(spawned.size()==24,"all province monsters spawned")
 	var equipped := {}

@@ -90,6 +90,10 @@ func decorate(root: Node3D,cell: Vector2i) -> void:
 					var idle := critter.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
 					idle.tween_property(critter,"rotation:y",yaw+0.43,1.7)
 					idle.tween_property(critter,"rotation:y",yaw,2.4)
+				# Library scenery uses its own seed so the clearing above stays put.
+				var wild_rng := RandomNumberGenerator.new()
+				wild_rng.seed = hash(cell) ^ 61331
+				_wild_decor(root,region,focus,origin,wild_rng)
 
 func _crag(root: Node3D,region: Dictionary,at: Vector2,height: float,rng: RandomNumberGenerator) -> void:
 	if not _stone.has(region.climate):
@@ -183,6 +187,8 @@ func _hub(root: Node3D,region: Dictionary) -> void:
 		_farm(root)
 	elif region.layout == "sect":
 		_piece(root,"incense",0,-10,1.63)
+	_decor_set(root,"hub_common")
+	_decor_set(root,"hub_"+str(region.layout))
 
 
 	_piece(root,"archer",4.6,-5.6,1.93,-24)
@@ -228,6 +234,8 @@ func _market(root: Node3D,side: int) -> void:
 	light.distance_fade_begin = 20.0
 	light.distance_fade_length = 9.0
 	lamp.add_child(light)
+	# East stall sells gear laid out on the ground; the west stall hangs robes.
+	_decor_set(root,"market_east" if side>0 else "market_west",side)
 
 func _farm(root: Node3D) -> void:
 	var home := _piece(root,"stilt_house",-13,26,10.4,118,-0.25)
@@ -240,6 +248,7 @@ func _farm(root: Node3D) -> void:
 	_piece(root,"rooster",-6,14,0.72,-65)
 	_piece(root,"dog",5.25,15,1.05,92)
 	_piece(root,"village_cat",4.6,7.55,0.58,-52)
+	_decor_set(root,"farm")
 
 # This tile is 100 m west of the plaza. The pond's centre is (30,-48).
 # Water is at a fixed world level independent of the sloped lake bed.
@@ -268,6 +277,7 @@ func _pond(root: Node3D) -> void:
 	for i in 10:
 		var flower := _piece(root,"lotus" if i%3 else "buds",20+1.7*i,-25+2.4*sin(i*1.6),1.05,67*i)
 		flower.position.y = Atlas.SEA-0.43
+	_decor_set(root,"pond")
 
 
 func _waystation(root: Node3D,region: Dictionary,rng: RandomNumberGenerator) -> void:
@@ -282,6 +292,43 @@ func _waystation(root: Node3D,region: Dictionary,rng: RandomNumberGenerator) -> 
 			_piece(root,"stilt_house",-14,-12,8.4,40,-0.36)
 
 		_piece(root,"dog",-7,-6,0.91,-70)
+	_decor_set(root,"waystation")
+
+## Places a set from data/decor.json. mirror = -1 flips it to the west side.
+func _decor_set(root: Node3D,set_name: String,mirror := 1) -> void:
+	for item: Dictionary in _catalog.decor.sets.get(set_name,[]):
+		_decor(root,String(item.id),float(item.x)*mirror,float(item.z),0.0,
+			float(item.get("yaw",0.0))*mirror,float(item.get("lift",0.0)))
+
+func _decor(root: Node3D,id: String,x: float,z: float,size := 0.0,yaw := 0.0,lift := 0.0) -> Node3D:
+	var model := _catalog.decor.make(id,size)
+	if model == null:
+		return null
+	model.position = Vector3(x,_spec.sample_height(root.position.x+x,root.position.z+z)+lift,z)
+	model.rotation_degrees.y = yaw
+	root.add_child(model)
+	var block := _catalog.decor.block_radius(id)
+	if block > 0.0:
+		_keep_out(root,model.position,block)
+	return model
+
+# One library tree, rock or log beside the clearing, then a ring of ground cover.
+func _wild_decor(root: Node3D,region: Dictionary,focus: Vector2,origin: Vector2,rng: RandomNumberGenerator) -> void:
+	var lib := _catalog.decor
+	var climate := str(region.climate)
+	var hero := lib.pick(lib.wild,climate,rng)
+	var angle := rng.randf()*TAU
+	var at := focus+Vector2(cos(angle),sin(angle))*rng.randf_range(6.5,11.0)
+	if hero != "" and Atlas.road_distance(Atlas.local(origin+at))>8 and _spec.sample_height(origin.x+at.x,origin.y+at.y)>0.6:
+		var size := float(lib.models[hero].size)*rng.randf_range(0.8,1.25)
+		_decor(root,hero,at.x,at.y,size,rng.randf()*360,-0.12)
+	for n in rng.randi_range(4,7):
+		var tuft := lib.pick(lib.ground_cover,climate,rng)
+		var spot := focus+Vector2.from_angle(rng.randf()*TAU)*rng.randf_range(1.8,6.5)
+		if tuft == "" or _spec.sample_height(origin.x+spot.x,origin.y+spot.y)<0.6:
+			continue
+		var size := float(lib.models[tuft].size)*rng.randf_range(0.75,1.3)
+		_decor(root,tuft,spot.x,spot.y,size,rng.randf()*360)
 
 # A single low-poly instanced stand fills the distance. The hero trees near
 # roads and buildings keep their full models and support GLB substitutions.

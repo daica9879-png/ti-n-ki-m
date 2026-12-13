@@ -2,6 +2,7 @@ class_name ModelCatalog
 extends Resource
 ## Base rigs, props and lazy-loaded packs used across the world.
 var viet := preload("res://world/data/viet_collection.gd").new()
+var decor := DecorLibrary.new()
 
 const CLOTH_SHADER := preload("res://shaders/cloth_wind.gdshader")
 

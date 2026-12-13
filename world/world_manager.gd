@@ -18,7 +18,7 @@ var zones_by_id: Dictionary = {}
 var current_zone_id: String = ""
 var current_zone_dict: Dictionary = {}
 var enforce_realm_gate: bool = false
-var high_graphics_preset: bool = false # Default Balanced HH3D (fast Intel UHD FPS + Mist Ribbons/God Rays; [F8] toggles Ultra Volumetric+SSAO!)
+var high_graphics_preset: bool = true # Ultra by default (Volumetric + SSAO + 4-split shadows); [F8] drops to Balanced for weaker GPUs
 
 var world_spec: WorldSpec = null
 var model_catalog: ModelCatalog = null
