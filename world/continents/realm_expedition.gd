@@ -39,12 +39,15 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	river.size = Vector2(2*lay.half,60)
 	_mesh(root,river,Vector3.ZERO,flow).name = "Current"
 	var stone := StandardMaterial3D.new()
-	stone.albedo_texture = RealmBuilder.TEX_STONE
+	stone.albedo_texture = preload("res://assets/textures/pbr_details/mossy_stone_albedo.png")
 	stone.uv1_scale = Vector3(3,5,1)
 	stone.albedo_color = Color("#89ac86") if k==0 else Color("#776b89")
 	stone.roughness = 0.79
 	stone.normal_enabled = true
-	stone.normal_texture = ZoneBuilder.NRM_CLIFF
+	stone.normal_texture = preload("res://assets/textures/pbr_details/mossy_stone_normal.png")
+	stone.roughness_texture = preload("res://assets/textures/pbr_details/mossy_stone_roughness.png")
+	stone.emission_enabled = true
+	stone.emission_texture = preload("res://assets/textures/pbr_details/mossy_stone_emissive.png")
 	if k==1:
 		stone.albedo_texture = preload("res://assets/textures/pbr_details/lava_crust_albedo.png")
 		stone.normal_texture = preload("res://assets/textures/pbr_details/lava_crust_normal.png")
@@ -55,7 +58,7 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	var light := RealmBuilder._flat_material("seal_"+spec.biome,color,color,1.6)
 	for j in range(-1,2):
 		var pos := Vector3(0,3.5,j*lay.SPAN)
-		var deck := RealmBuilder._block(root,pos,Vector3(lay.WIDTH,1,lay.SPAN),RealmBuilder._iron() if k==1 else stone)
+		var deck := RealmBuilder._block(root,pos,Vector3(lay.WIDTH,1,lay.SPAN),stone)
 		deck.name = "Span%d" % (j+2)
 		for side in [-1,1]:
 			var edge := Vector3(side*4.8,4,pos.z)
@@ -64,9 +67,10 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 			else:
 				RealmBuilder._block(root,edge+Vector3.UP*0.45,Vector3(0.38,0.9,20),stone,0,false)
 			RealmBuilder._block(root,edge,Vector3(0.84,3.6,0.84),stone,0,false)
-			var orb := SphereMesh.new()
-			_mesh(root,orb,edge+Vector3.UP*2.1,light)
 			RealmBuilder._block(root,Vector3(side*4,-0.6,pos.z-10),Vector3(1.2,8.2,1.2),stone,0,false)
+	var crossing := RiverCrossing.new()
+	root.add_child(crossing)
+	crossing.assemble(catalog,lay,color)
 	var shrine := Vector3(0,4,-74)
 	RealmBuilder._block(root,shrine-Vector3.UP*0.49,Vector3(26,0.98,24),stone)
 	if k==0:
@@ -103,7 +107,7 @@ static func build(root: Node3D,spec: WorldSpec,catalog: ModelCatalog) -> void:
 	for i in 116:
 		var x := rng.randf_range(22,lay.half-7)*(-1 if i%2 else 1)
 		var z := rng.randf_range(-lay.half+5,lay.half-5)
-		if absf(z)<28 and k!=1:
+		if (x<0 and x> -31 and z>10 and z<46) or (absf(z)<28 and k!=1):
 			continue
 		var at := Vector3(x,spec.sample_height(x,z)-0.7,z)
 		if k==1:

@@ -3,6 +3,8 @@ extends RefCounted
 ## Terrain vertices are two metres apart. Query the same diagonal used by ZoneBuilder.
 const DECK := 4.0
 const SPAN := 20.0
+const PIER := Vector2(-14,25)
+const PIER_SIZE := Vector2(4,10.58)
 const WIDTH := 10.0
 const SHRINE := Vector2(0,-74)
 var half: float
@@ -30,6 +32,8 @@ func floor_at(x: float,z: float) -> float:
 	return river+trail*(n*7.0+smoothstep(0.1,0.76,n)*17.0)+wall*(42.0+30.0*n)*smoothstep(25,48,d)
 
 func surface(x: float,z: float) -> float:
+	if kind==2 and Rect2(PIER-PIER_SIZE*0.5,PIER_SIZE).has_point(Vector2(x,z)):
+		return DECK
 	if absf(x)<=13 and absf(z+74)<=12:
 		return DECK
 	if absf(x)<=WIDTH*0.5 and absf(z)<=SPAN*1.5:

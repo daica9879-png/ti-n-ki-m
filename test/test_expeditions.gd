@@ -54,6 +54,23 @@ func _run() -> void:
 			var mat := mm.mesh.surface_get_material(0) as StandardMaterial3D
 			check(mm.instance_count>0 and batch.cast_shadow==0 and mat.vertex_color_use_as_albedo and mat.albedo_texture!=null and mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission_texture!=null,"batch "+item.name)
 			seen[String(item.name).trim_prefix("Details_")] = true
+		var crossing: Node = world._zone_root.find_child("RiverCrossing",false,false)
+		var kit: Dictionary = catalog.decor.crossings[id]
+		check(crossing.get_node_or_null(NodePath(kit.landmark))!=null and crossing.get_node_or_null(NodePath(kit.companion))!=null,"landmark and companion "+id)
+		check(crossing.find_children("wick","MeshInstance3D",true,false).size()==6,"six lights "+id)
+		for node: Node in crossing.find_children("*","MeshInstance3D",true,false):
+			var part := node as MeshInstance3D
+			var mat := part.get_active_material(0) as StandardMaterial3D
+			check(mat!=null and mat.vertex_color_use_as_albedo and mat.albedo_texture!=null and mat.normal_enabled and mat.normal_texture!=null and mat.roughness_texture!=null and mat.emission_enabled and mat.emission_texture!=null,"PBR "+str(part.get_path()))
+		var before: Transform3D = crossing.moving.transform
+		crossing._process(0.3)
+		check(not crossing.moving.transform.is_equal_approx(before),"movement "+id)
+		if id=="u_minh_hoang_tuyen":
+			for z: float in [20.0,25.0,29.0]:
+				var start := Vector3(-14,10,z)
+				var ray := PhysicsRayQueryParameters3D.create(start,start-Vector3.UP*16,1)
+				var surface: Dictionary = game.player.get_world_3d().direct_space_state.intersect_ray(ray)
+				check(surface.has("position") and absf(surface.position.y-spec.sample_walkable_height(start.x,z))<0.015,"pier "+str(z))
 		var mob: Node = load("res://entities/enemy/enemy.tscn").instantiate()
 		game.add_child(mob)
 		mob.setup_3d_enemy(zone.camps[0].roles[0],spec,catalog)

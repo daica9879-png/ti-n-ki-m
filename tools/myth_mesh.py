@@ -96,7 +96,7 @@ class Sculpt:
             doc['images'].append(dict(bufferView=view(stream.getvalue()),mimeType='image/png'))
             doc['textures'].append(dict(source=i))
         doc['materials']=[dict(name=self.skin,doubleSided=True,alphaMode='MASK' if self.skin.endswith('_card') else 'OPAQUE',
-            pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=2),metallicFactor=.61 if self.skin=='aged_bronze' else .07),
+            pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicRoughnessTexture=dict(index=2),metallicFactor=.61 if self.skin in ('aged_bronze','forge_iron') else .07),
             normalTexture=dict(index=1,scale=.66),emissiveTexture=dict(index=3),emissiveFactor=[.74]*3)]
         foot = min((blk[0][:,1]+pivot[1]).min() for pivot,blocks in self.parts.values() for blk in blocks)
         total = 0

@@ -6,6 +6,7 @@ extends RefCounted
 
 const DATA_PATH := "res://data/decor.json"
 
+var crossings: Dictionary = {}
 var micro: Dictionary = {}
 var models: Dictionary = {}
 var sets: Dictionary = {}
@@ -18,6 +19,7 @@ func _init(path := DATA_PATH) -> void:
 	if not raw is Dictionary:
 		push_error("DecorLibrary: cannot parse " + path)
 		return
+	crossings = raw.get("crossings", {})
 	micro = raw.get("micro", {})
 	models = raw.get("models", {})
 	sets = raw.get("sets", {})
@@ -102,6 +104,9 @@ func scatter_micro(root: Node3D,spec: WorldSpec) -> void:
 					"pool": p = Vector2(side*rng.randf_range(7,24),rng.randf_range(-15,15))
 					"bank": p = Vector2(side*rng.randf_range(6,75),rng.randf_range(30,39)*(1 if i%4<2 else -1))
 					_: p = Vector2(side*rng.randf_range(8,104),rng.randf_range(33,112)*(1 if i%4<2 else -1))
+			# Reserve the western waterfront for the landmark and its approach.
+			if field and p.x>-25 and p.x< -7 and p.y>14 and p.y<40:
+				p.x -= 20
 			var at := p+origin
 			var h := spec.sample_height(at.x,at.y)
 			if cfg.placement=="pool":

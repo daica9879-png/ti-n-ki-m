@@ -16,7 +16,10 @@ PALETTE = {
     'spirit_herb_card': ('116645','c6ffcc','5dffd7'),
     'sanctuary_ground': ('244532','97ae61','96ffac'),
     'caldera_ground': ('241827','814939','ff520d'),
-    'ferry_ground': ('221938','63638e','7095ff')
+    'ferry_ground': ('221938','63638e','7095ff'),
+    'red_cedar': ('492018','eb9952','ffad50'),
+    'forge_iron': ('151126','78645a','ff4509'),
+    'ghost_lacquer': ('170d30','635487','66ceff')
 }
 N = 512
 y,x = np.indices((N,N))/N
@@ -69,6 +72,19 @@ def bake(key):
         glyph = np.abs(np.cos(tau*x*4)+np.sin(tau*y*4))
         h -= .26*(glyph<.12)
         glow = np.exp(-glyph*32)*.26
+    elif key=='red_cedar':
+        grain = tau*(y*16+noise*2.1+.22*np.sin(tau*x*2))
+        h = .65*noise+.21*(1+np.cos(grain))+.08*np.sin(grain*4)
+        glow = .13*np.maximum(0,np.cos(grain*2)-.74)
+    elif key=='forge_iron':
+        h = .56*noise+.22*field(112)+.22*field(250)
+        seam = np.abs(np.sin(tau*4*y+.24*np.sin(tau*x*3)))
+        glow = np.exp(-seam*22)*noise
+        h -= glow*.3
+    elif key=='ghost_lacquer':
+        scroll = np.cos(tau*4*y+np.sin(tau*4*x)*2)+np.cos(tau*6*x)
+        h = .78*noise+.12*(1+scroll)
+        glow = np.exp(-np.abs(scroll)*38)*.56
     low,high,fire = map(rgb,PALETTE[key])
     color = low+(high-low)*np.clip((h-.5)*1.55+.5,0,1)[...,None]
     if a is not None:
@@ -77,7 +93,7 @@ def bake(key):
     h = gaussian_filter(h,1.2,mode='wrap')
     n = np.stack([4*(np.roll(h,1,i)-np.roll(h,-1,i)) for i in (1,0)]+[np.ones_like(h)],axis=2)
     normal = 127.5+127.5*n/np.linalg.norm(n,axis=2,keepdims=True)
-    rough = (127 if key in ['crystal_ice','aged_bronze'] else 205)-h*69
+    rough = (127 if key in ['crystal_ice','aged_bronze','ghost_lacquer','forge_iron'] else 205)-h*69
     for suffix,arr in [('albedo',color),('normal',normal),('roughness',rough),('emissive',fire*glow[...,None])]:
         Image.fromarray(np.clip(arr,0,255).astype('uint8')).save(OUT/f'{key}_{suffix}.png')
 

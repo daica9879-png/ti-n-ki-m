@@ -1,5 +1,10 @@
 {
   "_doc": "Scenery and creature looks for the 43 library models in assets/models/decor. size = metres along axis (y = height, max = longest side). block = keep-out radius in metres. Set coordinates are metres inside the 100 m tile; market sets are written for the east side and mirrored for the west. wild/ground_cover entries pick by weight among those whose climates match the province (empty = every climate). creatures replace a Đại Việt creature look; scale multiplies the enemy's own span.",
+  "crossings": {
+    "van_thu_linh_son": {"landmark":"bell_house","companion":"waterwheel","lamp":"jade_lamp"},
+    "xich_viem_dung_nham": {"landmark":"phoenix_forge","companion":"anvil","lamp":"fire_lamp"},
+    "u_minh_hoang_tuyen": {"landmark":"pier","companion":"soul_ferry","lamp":"spirit_lamp"}
+  },
   "micro": {
     "tea_table": {"file": "res://assets/models/details/tea_table.glb", "zones": ["legacy", "van_thu_linh_son"], "count": 4, "placement": "trail"},
     "stele": {"file": "res://assets/models/details/stele.glb", "zones": [], "count": 4, "placement": "trail"},
