@@ -2,9 +2,18 @@ extends RefCounted
 ## One Cartesian coordinate system for terrain, the parchment map, and saves.
 ## Rows run north to south, starting in the north-west corner.
 const ID := "dai_hoang"
-const HALF := 4000.0
-const SIDE := 4
+const SIDE := 6
 const REGION := 2000.0
+const HALF := REGION*SIDE*0.5
+# Preserve all original province indices, save coordinates and portal locations.
+const CELLS := [
+	16,17,18,19,20,21,
+	22, 0, 1, 2, 3,23,
+	24, 4, 5, 6, 7,25,
+	26, 8, 9,10,11,27,
+	28,12,13,14,15,29,
+	30,31,32,33,34,35
+]
 const START := 9
 const TILE := 100
 const GRID := 400
@@ -31,9 +40,10 @@ func _init() -> void:
 
 static func region_at(p: Vector2) -> int:
 	var cell := Vector2i(((p + Vector2.ONE*HALF)/REGION).floor())
-	return clampi(cell.y,0,SIDE-1)*SIDE + clampi(cell.x,0,SIDE-1)
+	return CELLS[clampi(cell.y,0,SIDE-1)*SIDE + clampi(cell.x,0,SIDE-1)]
 
-static func center(index: int) -> Vector2:
+static func center(province: int) -> Vector2:
+	var index := CELLS.find(province)
 	return (Vector2(index % SIDE, floori(float(index)/SIDE))+Vector2(0.5,0.5))*REGION - Vector2.ONE*HALF
 
 static func cell_for(p: Vector2) -> Vector2i:
@@ -50,9 +60,9 @@ func index_for(region_id: String) -> int:
 
 func zone() -> Dictionary:
 	var point := spawn(START)
-	return {"id":ID,"name":"Đại Hoang","biome":"frontier","size_label":"16 châu · 8 × 8 km",
+	return {"id":ID,"name":"Đại Hoang","biome":"frontier","size_label":"36 châu · 12 × 12 km",
 		"half_extent":HALF,"default_spawn":[point.x,point.y],"portals":[],
-		"environment":{"fog_density":0.0035,"fog_enabled":true,"volumetric_fog":false}}
+		"environment":{"fog_density":0.00185,"fog_enabled":true,"volumetric_fog":false}}
 
 # Local coordinates of the nearest roadside settlement. The paths meet at
 # the same coordinates on both sides of every chunk and province boundary.
@@ -84,6 +94,12 @@ func height(x: float,z: float) -> float:
 	var hill := smoothstep(-0.26,0.78,valley+outcrop*0.24)
 	var hill_y := hill*relief - 4.7*smoothstep(0.03,0.57,-valley)
 	var surface := lerpf(valley*3.5,hill_y,smoothstep(6.0,95.0,road))
+	# Real, climbable karst shoulders. Keep roads, plazas and seams level.
+	if i >= 16:
+		var notch := _noise.get_noise_2d(x*5.3,z*5.3)
+		var ridge := smoothstep(0.22,0.61,valley+outcrop*0.42+notch*0.19)
+		var interior := 1.0-smoothstep(750.0,1000.0,maxf(edge.x,edge.y))
+		surface += ridge*interior*smoothstep(25.0,76.0,road)*relief*(0.46+0.16*notch)
 	var height_m := 4.0 + surface * smoothstep(39.0,132.0,distance)
 	if regions[i].layout == "lake" and maxf(edge.x,edge.y)<145:
 		var pond := (p-center(i)-Vector2(-70,-48)).length()
@@ -102,8 +118,9 @@ func pigment(p: Vector2, path: float) -> Color:
 		dx = 0
 	if wz <= 0.0 or absf(p.y)>HALF-100.0:
 		dz = 0
-	var low := _pigments[i].lerp(_pigments[i+dx],wx)
-	var high := _pigments[i+dz*SIDE].lerp(_pigments[i+dz*SIDE+dx],wx)
+	var cell := CELLS.find(i)
+	var low := _pigments[i].lerp(_pigments[CELLS[cell+dx]],wx)
+	var high := _pigments[CELLS[cell+dz*SIDE]].lerp(_pigments[CELLS[cell+dz*SIDE+dx]],wx)
 	var rgb := low.lerp(high,wz)
 	return Color(path,rgb.r,rgb.g,rgb.b)
 

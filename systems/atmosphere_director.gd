@@ -184,7 +184,9 @@ func apply_atmosphere() -> void:
 		_sun.light_energy = [1.22,1.05,0.49,0.76,1.10][tod_idx]
 		_sun.rotation_degrees = Vector3([-35,-16,-26,-22,-20][tod_idx], [42,22,-24,14,52][tod_idx], 0)
 		env.ambient_light_energy = [0.44,0.40,0.32,0.29,0.42][tod_idx]
-		env.fog_light_color = Color(rims[tod_idx]).lerp(Color(tops[tod_idx]), 0.16)
+		var mainland := current_biome == "frontier"
+		env.fog_light_color = Color(rims[tod_idx]).lerp(Color(tops[tod_idx]), 0.46 if mainland else 0.16)
+		env.fog_light_energy = 0.68 if mainland else 1.0
 		env.fog_density = minf(0.0035, float(_base_env_cfg.get("fog_density", 0.0028)))
 		lantern_boost = [0.12,0.74,1.05,0.90,0.42][tod_idx]
 

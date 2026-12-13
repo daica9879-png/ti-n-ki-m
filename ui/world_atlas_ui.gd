@@ -27,7 +27,7 @@ var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	var page := Kit.folio(self,"Giới Đồ","")
-	_tabs.append(Kit.button(page,"Đại Hoang  ·  16 châu",Rect2(518,28,196,36),_page.bind(true)))
+	_tabs.append(Kit.button(page,"Đại Hoang  ·  36 châu",Rect2(518,28,196,36),_page.bind(true)))
 	_tabs.append(Kit.button(page,"Bát Giới",Rect2(725,28,151,36),_page.bind(false)))
 	_land = Control.new()
 	_land.clip_contents = true
@@ -35,7 +35,7 @@ func _ready() -> void:
 	_land.draw.connect(_paint_land)
 	for i in Atlas.SIDE*Atlas.SIDE:
 		var at := _project(Atlas.center(i))
-		var btn := Kit.button(_land,"",Rect2(at+Vector2(-64,6),Vector2(128,32)),_select.bind(i))
+		var btn := Kit.button(_land,"",Rect2(at+Vector2(-51,3),Vector2(102,29)),_select.bind(i))
 		btn.add_theme_font_size_override("font_size",14)
 		_pins.append(btn)
 	_cursor = Control.new()
@@ -153,7 +153,8 @@ func _paint_land() -> void:
 		_land.draw_rect(Rect2(corner,tile),Color(Kit.BRONZE,0.4),false,1)
 	for i in regions.size():
 		var at := _project(Atlas.center(i))+Vector2(0,-17)
-		for j in [i+1,i+Atlas.SIDE]:
+		for axis in [Vector2.RIGHT,Vector2.DOWN]:
+			var j := Atlas.region_at(Atlas.center(i)+axis*Atlas.REGION)
 			if j<regions.size() and Atlas.center(i).distance_to(Atlas.center(j))==Atlas.REGION:
 				_land.draw_dashed_line(at,_project(Atlas.center(j))+Vector2(0,-17),Kit.BRONZE,1.5,5)
 		Kit.polygon(_land,at,20 if _chosen==i else 15,8,Kit.TEXT)

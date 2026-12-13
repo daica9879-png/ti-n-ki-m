@@ -12,6 +12,10 @@ const COPSE := {"snow":"#D1E8E9","ember":"#A64129","mist":"#39746A","bloom":"#ED
 var _spec: WorldSpec
 var _catalog: ModelCatalog
 var _meshes := {}
+var _garden := preload("res://world/frontier/spirit_garden.gd").new()
+var _summits := {}
+var _stone := {}
+const KARST := preload("res://shaders/jade_karst.gdshader")
 
 func setup(spec: WorldSpec,catalog: ModelCatalog) -> void:
 	_spec = spec
@@ -58,6 +62,63 @@ func decorate(root: Node3D,cell: Vector2i) -> void:
 		if Atlas.road_distance(Atlas.local(origin+at))>20:
 			_place(root,slot,at.x,at.y,rng.randf_range(0.72,1.8),rng.randf()*360,-0.75)
 	_grove(root,region,rng,origin)
+	# Use an independent seed so more flowers cannot move existing trees.
+	rng.seed = hash(cell) ^ 91871
+	if hub:
+		for side in [-1,1]:
+			_garden.scatter(root,_spec,origin,Vector2(side*10,15),rng)
+			_crag(root,region,Vector2(side*36,-35),41.0 if i>=16 else 24.0,rng)
+			_crag(root,region,Vector2(side*23,-41),21.0 if i>=16 else 14.0,rng)
+		_piece(root,"moss_rock",-8.7,12,2.1,57,-0.26)
+		_piece(root,"kingfisher",-8.7,12,0.49,-65,0.61)
+		_piece(root,"frog",8,10,0.52,-37)
+	elif region.layout=="lake" and origin==Atlas.center(i)-Vector2(Atlas.TILE,0):
+		_garden.scatter(root,_spec,origin,Vector2(27,-15),rng)
+	elif origin != Atlas.center(i)+Atlas.BOSS_OFFSET:
+		var focus := Vector2(rng.randf_range(-32,32),rng.randf_range(-32,32))
+		var d := Atlas.local(origin+focus)
+		if Atlas.road_distance(d)>18 and d.length()>41:
+			if _spec.sample_height(origin.x+focus.x,origin.y+focus.y)>1.0:
+				_garden.scatter(root,_spec,origin,focus,rng)
+				_piece(root,"moss_rock",focus.x,focus.y,2.5,41,-0.42)
+				if i>=16 or rng.randf()<0.33:
+					_crag(root,region,focus+Vector2(8,-6),rng.randf_range(12,33),rng)
+				if rng.randf()<0.52:
+					var animal: String = ["goat","rooster","dog","village_cat","kingfisher","frog"][rng.randi_range(0,5)]
+					var critter := _piece(root,animal,focus.x-2,focus.y,1.21 if animal=="goat" else 0.66,rng.randf()*360)
+					var yaw := critter.rotation.y
+					var idle := critter.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+					idle.tween_property(critter,"rotation:y",yaw+0.43,1.7)
+					idle.tween_property(critter,"rotation:y",yaw,2.4)
+
+func _crag(root: Node3D,region: Dictionary,at: Vector2,height: float,rng: RandomNumberGenerator) -> void:
+	if not _stone.has(region.climate):
+		var mat := ShaderMaterial.new()
+		mat.shader = KARST
+		mat.set_shader_parameter("stone",WorldChunkBuilder.TEX_CLIFF)
+		mat.set_shader_parameter("lichen",WorldChunkBuilder.TEX_GROUND)
+		mat.set_shader_parameter("crown",Color(COPSE[region.climate]))
+		_stone[region.climate] = mat
+	var peak := _piece(root,"spire_c" if height>22 else "spire_b",at.x,at.y,height,rng.randf()*360,-height*0.15)
+	peak.material_override = _stone[region.climate]
+	# Collision follows the real silhouette so players can land on ledges.
+	if not _meshes.has(peak.mesh):
+		_meshes[peak.mesh] = peak.mesh.create_trimesh_shape()
+		var summit := Vector3.ZERO
+		for point: Vector3 in peak.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			if point.y>summit.y:
+				summit = point
+		_summits[peak.mesh] = summit
+	if height>=23:
+		var tree := _catalog.spawn_raw(&"cliff_pine",0.78)
+		tree.position = peak.transform * _summits[peak.mesh] - Vector3.UP*0.52
+		tree.rotation.y = peak.rotation.y
+		root.add_child(tree)
+	var body := StaticBody3D.new()
+	var hit := CollisionShape3D.new()
+	hit.shape = _meshes[peak.mesh]
+	body.add_child(hit)
+	peak.add_child(body)
 
 func _hub(root: Node3D,region: Dictionary) -> void:
 	var plan: Dictionary = region.landmark
@@ -226,7 +287,7 @@ func _waystation(root: Node3D,region: Dictionary,rng: RandomNumberGenerator) -> 
 # roads and buildings keep their full models and support GLB substitutions.
 func _grove(root: Node3D,reg: Dictionary,rng: RandomNumberGenerator,origin: Vector2) -> void:
 	var transforms: Array[Transform3D] = []
-	var count := 14 if reg.climate in ["sand","ember"] else 52
+	var count := 21 if reg.climate in ["sand","ember"] else 78
 	var detailed := 0
 	for j in count:
 		var point := Vector2(rng.randf_range(-49,49),rng.randf_range(-49,49))
@@ -235,7 +296,7 @@ func _grove(root: Node3D,reg: Dictionary,rng: RandomNumberGenerator,origin: Vect
 		if d.length()<37 or Atlas.road_distance(d)<6.5:
 			continue
 		var h := _spec.sample_height(p.x,p.y)
-		if h<0.6:
+		if h<0.6 or absf(h-_spec.sample_height(p.x+2.0,p.y+1.0))>2.35:
 			continue
 		if detailed<2:
 			_place(root,reg.tree,point.x,point.y,rng.randf_range(0.82,1.36),rng.randf()*360)
@@ -269,11 +330,9 @@ func _tree(tint: Color,snow: bool) -> ArrayMesh:
 		_crown(st,center+Vector3.UP*0.7,radius,0.07 if snow else radius*0.52,2.5 if snow else 1.4,shade)
 		if not snow:
 			_crown(st,center+Vector3.UP*2.1,radius*0.52,0.02,0.52,shade.lightened(0.14))
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 1
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/immortal_grove.gdshader")
+	mat.set_shader_parameter("foliage",tint)
 	st.set_material(mat)
 	return st.commit()
 
@@ -284,4 +343,5 @@ func _crown(st: SurfaceTool,origin: Vector3,base: float,top: float,h: float,col:
 			var radial := Vector3(cos(angle),0,sin(angle))
 			st.set_normal((radial+Vector3.UP*0.65).normalized())
 			st.set_color(col)
+			st.set_uv(Vector2(1.0 if base<0.4 else 0.0,float(k>=2)))
 			st.add_vertex(origin+radial*(top if k>=2 else base)+Vector3.UP*(h if k>=2 else 0.0))

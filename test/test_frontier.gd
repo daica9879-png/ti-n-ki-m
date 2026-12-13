@@ -24,16 +24,30 @@ func _run() -> void:
 	var atlas_ui: Control = game.hud.world_atlas
 	var stream: Node = world.frontier_stream
 	var spec = game.world_spec
-	check(spec.biome=="frontier" and spec.half_extent==4000.0,"mainland bounds")
+	check(spec.biome=="frontier" and spec.half_extent==6000.0,"mainland bounds")
 	check(stream.region_index==Atlas.START,"Linh Khe spawn")
 	check(world.get_all_zones().size()==8 and world.current_zone_dict.portals.filter(func(p): return str(p.id).begins_with("gate_") and p.id != "gate_thien_gioi").size()==8,"legacy portals")
 	for portal in world.current_zone_dict.portals:
 		check(world.zones_by_id.has(portal.target_zone),"gate "+portal.id)
 	var camps: Array = world.encounter_director.camps
-	check(camps.size()==416 and camps.filter(func(c): return c.vein).size()==16,"encounters")
-	check(spec.frontier.regions.size()==16,"16 provinces")
+	check(camps.size()==936 and camps.filter(func(c): return c.vein).size()==36,"encounters")
+	check(spec.frontier.regions.size()==36,"36 provinces")
 	events.world_atlas_toggle_requested.emit()
-	check(atlas_ui.visible and atlas_ui._pins.size()==16,"atlas")
+	check(atlas_ui.visible and atlas_ui._pins.size()==36,"atlas")
+	var pins: Array[Rect2] = []
+	for pin in atlas_ui._pins:
+		var box: Rect2 = pin.get_rect()
+		check(Rect2(Vector2.ZERO,atlas_ui._land.size).encloses(box),"atlas bounds")
+		for other in pins:
+			if other.intersects(box):
+				check(false,"map pins overlap")
+		pins.append(box)
+	for i in 16:
+		check(Atlas.center(i)==Vector2((i%4)*2000-3000,floori(i/4.0)*2000-3000),"old coordinates "+str(i))
+	var hub: Node = stream.chunks[Atlas.cell_for(Atlas.center(Atlas.START))]
+	for cluster in ["Butterflies","Dragonflies","Fireflies","JadeLotus"]:
+		var patch := hub.find_child(cluster,false,false) as MultiMeshInstance3D
+		check(patch!=null and patch.multimesh.visible_instance_count>0,cluster)
 	atlas_ui._page(false)
 	check(atlas_ui._buttons.size()==8,"old page")
 	atlas_ui._page(true)
@@ -42,7 +56,7 @@ func _run() -> void:
 	check(atlas_ui._travel.disabled and not world.jump_to_province(2),"realm lock")
 	atlas_ui._gate(false)
 	atlas_ui.hide()
-	for i in 16:
+	for i in 36:
 		var r: Dictionary = spec.frontier.regions[i]
 		atlas_ui._select(i)
 		check(state.realms_data.enemy_roles.has(r.mob) and state.realms_data.enemy_roles.has(r.boss),"roles "+r.id)
@@ -52,8 +66,8 @@ func _run() -> void:
 		check(stream.chunks.has(Atlas.cell_for(p)) and stream.chunks.size()<=25,"stream "+r.id)
 		check(is_equal_approx(spec.sample_height(p.x,p.y),4.0),"safe spawn "+r.id)
 		await process_frame
-	check(not world.jump_to_province(-1) and not world.jump_to_province(16),"unknown province")
-	for pos: Vector2 in [Vector2(-3996,-3996),Vector2(3996,-3996),Vector2(-3996,3996),Vector2(3996,3996)]:
+	check(not world.jump_to_province(-1) and not world.jump_to_province(36),"unknown province")
+	for pos: Vector2 in [Vector2(-5996,-5996),Vector2(5996,-5996),Vector2(-5996,5996),Vector2(5996,5996)]:
 		player.position = Vector3(pos.x,48,pos.y)
 		stream.sync()
 		check(stream.chunks.has(Atlas.cell_for(pos)),"edge "+str(pos))

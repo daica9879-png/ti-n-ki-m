@@ -43,7 +43,7 @@ func _run() -> void:
 	check(all.size()==65 and Viet.PACKS.size()==13,"complete collection")
 
 	var spawned := {}
-	for i in 16:
+	for i in 36:
 		wm.jump_to_province(i)
 		await process_frame
 		var plaza: Node = stream.chunks[Atlas.cell_for(Atlas.center(i))]
