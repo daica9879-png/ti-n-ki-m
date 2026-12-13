@@ -3,6 +3,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 #include "res://shaders/element_surface.gdshaderinc"
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+uniform bool has_mirror = false;
+uniform sampler2D mirror_map : filter_linear, repeat_disable;
 uniform float winter = 0.0;
 uniform vec3 deep_color : source_color = vec3(0.03, 0.22, 0.28);
 uniform vec3 mid_color : source_color = vec3(0.06, 0.38, 0.40);
@@ -65,6 +67,12 @@ void fragment() {
 	float fresnel = pow(1.0 - ndv, 3.0);
 	vec3 water_col = mix(body_col, sky_reflect_col, fresnel * 0.62);
 
+	if (has_mirror) {
+		vec2 uv = vec2(SCREEN_UV.x,1.0-SCREEN_UV.y) + (vec2(n1,n2)-.5)*vec2(.012,.035);
+		vec4 reflected = texture(mirror_map,clamp(uv,vec2(.001),vec2(.999)));
+		vec3 color = OUTPUT_IS_SRGB ? reflected.rgb : pow(max(reflected.rgb,vec3(0.)),vec3(2.2));
+		water_col = mix(water_col,color,reflected.a*(.38+.42*fresnel));
+	}
 	float shore_band = 1.0 - smoothstep(0.02, 0.30, v_depth);
 	float shore_wave = 0.5 + 0.5 * sin(v_depth * 24.0 - TIME * 2.6 + n1 * 4.5);
 	float shore_foam = shore_band * smoothstep(0.38, 0.78, shore_wave * (0.55 + n2 * 0.65)) * 0.72;

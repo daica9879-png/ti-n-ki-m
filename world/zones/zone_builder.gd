@@ -405,6 +405,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 	Events.surface_created.emit(wmat, spec.half_extent)
 	lake.material_override = wmat
 	parent.add_child(lake)
+	LakeMirror.attach(parent,lake,wmat)
 
 	var br := catalog.spawn_raw(&"wooden_bridge", 1.0)
 	br.position = Vector3(17.0, 0.0, -10.0)
@@ -429,7 +430,7 @@ static func _build_bamboo_courtyard(parent: Node3D, zdict: Dictionary, spec: Wor
 
 	# 6. HH3D Translucent Card-Canopy Peach Blossom Trees & Cliff Pines (ZERO blob spheres!)
 	for pt in [[12.5, -18.0, 1.15, 20.0], [34.0, -4.0, 1.08, -60.0], [-18.5, -14.0, 1.10, 45.0], [14.0, 22.0, 1.05, -25.0]]:
-		var peach := catalog.spawn_hh3d_tree("peach", float(pt[2]))
+		var peach := BiomeGarden.blossom(float(pt[2]),hash(pt))
 		peach.position = Vector3(float(pt[0]), spec.sample_height(float(pt[0]), float(pt[1])) - 0.1, float(pt[1]))
 		peach.rotation_degrees.y = float(pt[3])
 		parent.add_child(peach)
@@ -490,6 +491,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 	Events.surface_created.emit(wmat, spec.half_extent)
 	river.material_override = wmat
 	parent.add_child(river)
+	LakeMirror.attach(parent,river,wmat)
 
 	# 2. Three Arched Wooden Footbridges + Moored Wooden Sampan Boats + White-Jade Lotuses!
 	for br_pos in [Vector2(6.5, 22.0), Vector2(5.5, -6.0), Vector2(4.2, -38.0)]:
@@ -571,7 +573,7 @@ static func _build_bamboo_town(parent: Node3D, zdict: Dictionary, spec: WorldSpe
 		parent.add_child(ban)
 
 	for pt in [[-10.0, 28.0, 1.12], [-10.0, -18.0, 1.08], [22.0, -14.0, 1.15], [74.0, -56.0, 1.25], [88.0, 50.0, 1.20]]:
-		var peach := catalog.spawn_hh3d_tree("peach", float(pt[2]))
+		var peach := BiomeGarden.blossom(float(pt[2]),hash(pt))
 		peach.position = Vector3(float(pt[0]), spec.sample_height(float(pt[0]), float(pt[1])) - 0.1, float(pt[1]))
 		parent.add_child(peach)
 

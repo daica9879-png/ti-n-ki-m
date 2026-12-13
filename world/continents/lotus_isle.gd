@@ -1,12 +1,8 @@
 class_name LotusIsle
-extends Node3D
+extends GardenBatch
 ## A self-contained garden, built only when its atlas destination is selected.
 const LAKE_LAYER := 1 << 17
-const DIR := "res://assets/models/lake/"
-const MAPS := "res://assets/textures/pbr_details/"
-var rng := RandomNumberGenerator.new()
-var batches: Dictionary = {}
-var mirror: SubViewport
+var mirror: LakeMirror
 var eye: Camera3D
 var lake: ShaderMaterial
 var fauna: Array[MythicRig] = []
@@ -31,17 +27,6 @@ func build(spec: WorldSpec,catalog: ModelCatalog) -> void:
 		add_child(animal)
 		fauna.append(animal)
 	_update_flock()
-
-func _model(id: String,at: Vector3) -> Node3D:
-	var source := load(DIR+id+".glb") as PackedScene
-	var model := source.instantiate() as Node3D
-	model.name = id
-	add_child(model,true)
-	model.position = at
-	for part: Node in model.get_children():
-		if part is MeshInstance3D:
-			PbrMaterialEnhancer.use_painted_colors(part)
-	return model
 
 func _pavilion() -> void:
 	_model("plinth",Vector3.UP*4.05)
@@ -75,12 +60,6 @@ func _pavilion() -> void:
 		ramp.size = Vector3(2.36,.23,Vector2(LotusLayout.RUN,LotusLayout.RISE).length()+.024)
 		var basis := Basis(Vector3.RIGHT,slope)
 		RealmBuilder._static_body(self,ramp,Transform3D(basis,p-basis.y*.115))
-
-func _scatter(id: String,p: Vector3,s: Vector3,tilt:=0.0) -> void:
-	if not batches.has(id):
-		batches[id] = []
-	var basis := Basis(Vector3.UP,rng.randf_range(0,TAU))*Basis(Vector3.RIGHT,tilt)
-	batches[id].append(Transform3D(basis * Basis.from_scale(s),p))
 
 func _grove() -> void:
 	_pine(4.35,-1.4,.88,-.42)
@@ -133,53 +112,10 @@ func _banks() -> void:
 			if LotusLayout.height(p.x,p.z)<-.05:
 				_scatter("lotus",p,Vector3.ONE*rng.randf_range(.42,1.03))
 
-func _flush() -> void:
-	for id: String in batches:
-		var source := _model(id,Vector3.ZERO) if id!="lotus" else (load("res://assets/models/details/lotus.glb") as PackedScene).instantiate() as Node3D
-		var part := source.get_child(0) as MeshInstance3D
-		PbrMaterialEnhancer.use_painted_colors(part)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = part.mesh
-		var poses: Array = batches[id]
-		mm.instance_count = poses.size()
-		for i in poses.size():
-			var pose: Transform3D = poses[i]
-			mm.set_instance_transform(i,pose*part.transform)
-		var batch := MultiMeshInstance3D.new()
-		batch.multimesh = mm
-		if id.begins_with("schist"):
-			var stone := part.get_active_material(0).duplicate() as StandardMaterial3D
-			stone.albedo_color = Color("adae99")
-			stone.normal_scale = .48
-			batch.material_override = stone
-		if id in ["leaf_spray","sedge"]:
-			var mat := ShaderMaterial.new()
-			mat.shader = preload("res://shaders/realm/lotus_leaves.gdshader")
-			var src := part.get_active_material(0) as StandardMaterial3D
-			mat.set_shader_parameter("pigment",src.albedo_texture)
-			mat.set_shader_parameter("relief",src.normal_texture)
-			mat.set_shader_parameter("grain",src.roughness_texture)
-			mat.set_shader_parameter("light_map",src.emission_texture)
-			batch.material_override = mat
-		if id in ["sedge","lotus"]:
-			batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		source.free()
-		batch.name = "Garden_"+id
-		add_child(batch)
-	batches.clear()
-
 func _pool() -> void:
-	mirror = SubViewport.new()
-	mirror.name = "LakeMirror"
-	mirror.transparent_bg = true
-	mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	mirror.size = Vector2i(640,360)
+	mirror = LakeMirror.new()
 	add_child(mirror)
-	eye = Camera3D.new()
-	eye.cull_mask = 1
-	mirror.add_child(eye)
-	eye.current = true
+	eye = mirror.eye
 	lake = ShaderMaterial.new()
 	lake.shader = preload("res://shaders/realm/lotus_water.gdshader")
 	lake.set_shader_parameter("reflection",mirror.get_texture())
@@ -201,22 +137,6 @@ func _pool() -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	_update_flock()
-	var cam := get_viewport().get_camera_3d()
-	if not cam:
-		return
-	var size := get_viewport().get_visible_rect().size
-	var width := clampi(int(size.x*.6),320,1024)
-	var target := Vector2i(width,maxi(1,roundi(width*size.y/maxf(1,size.x))))
-	if mirror.size!=target:
-		mirror.size = target
-	eye.projection = cam.projection
-	eye.size = cam.size
-	eye.fov = cam.fov
-	eye.far = cam.far
-	eye.keep_aspect = cam.keep_aspect
-	var xf := cam.global_transform
-	var flip := Vector3(1,-1,1)
-	eye.global_transform = Transform3D(Basis(xf.basis.x*flip,-xf.basis.y*flip,xf.basis.z*flip),xf.origin*flip)
 
 func _update_flock() -> void:
 	for i in fauna.size():

@@ -255,7 +255,7 @@ static func _build_cloud_sanctuary_core(chunk_root: Node3D, spec: WorldSpec, cat
 
 	# 7. HH3D Translucent Backlit Peach Blossom Immortal Trees (Đào Hoa Tiên Thụ — ZERO blob spheres!)
 	for pt in [[-10.2, 8.8, 1.12, 30.0], [5.8, 8.2, 1.04, -50.0], [25.5, -4.5, 1.14, 120.0], [-10.5, -14.8, 1.08, 15.0]]:
-		var peach := catalog.spawn_hh3d_tree("peach", float(pt[2]))
+		var peach := BiomeGarden.blossom(float(pt[2]),hash(pt))
 		var px: float = pt[0]; var pz: float = pt[1]
 		peach.position = Vector3(px, maxf(spec.sample_height(px, pz) - 0.15, 2.2), pz)
 		peach.rotation_degrees.y = float(pt[3])

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_disabled;
+uniform vec3 tint : source_color = vec3(1.);
 uniform sampler2D pigment : source_color, filter_linear_mipmap;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap;
 uniform sampler2D grain : filter_linear_mipmap;
@@ -12,6 +13,10 @@ void vertex(){
 }
 void fragment(){
 	vec3 leaf=texture(pigment,UV).rgb*COLOR.rgb*vec3(.76,.82,.81);
+	// Retain the value pattern of the painted leaves in winter and ember palettes.
+	if (tint.r+tint.g+tint.b<2.99) {
+		leaf=mix(leaf, tint*dot(leaf,vec3(.4,.95,.22)),.88);
+	}
 	ALBEDO=leaf;
 	ROUGHNESS=texture(grain,UV).r;
 	NORMAL_MAP=texture(relief,UV).rgb;
