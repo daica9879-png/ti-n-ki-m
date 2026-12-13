@@ -143,7 +143,7 @@ static func _build_terrain_mesh(
 	t_mat.set_shader_parameter("water_level", spec.water_level)
 	t_mat.set_shader_parameter("ground_albedo", ground_tex)
 	t_mat.set_shader_parameter("ground_normal", ground_nrm)
-	var grounds := {"snow_peak":"crystal_ice","ancient_ruins":"mossy_stone","blood_sea":"lava_crust","sword_graveyard":"lake_slate"}
+	var grounds := {"snow_peak":"lake_granite","ancient_ruins":"mossy_stone","blood_sea":"lava_crust","sword_graveyard":"lake_slate"}
 	if spec.expedition or grounds.has(spec.biome):
 		var maps := spec.expedition.ground_path() if spec.expedition else GardenBatch.MAPS+String(grounds[spec.biome])
 		t_mat.set_shader_parameter("ground_albedo",load(maps+"_albedo.png"))
@@ -868,6 +868,7 @@ static func _build_snow_peak(parent: Node3D, zdict: Dictionary, spec: WorldSpec,
 	if tmesh and tmesh.mesh != null:
 		var tmat := tmesh.mesh.surface_get_material(0) as ShaderMaterial
 		if tmat:
+			tmat.set_shader_parameter("snow_cover",true)
 			tmat.set_shader_parameter("stone_path_col", Color(0.84, 0.92, 0.98))
 			tmat.set_shader_parameter("sand_shore_col", Color(0.76, 0.88, 0.96))
 	add_ink_horizon_ring(parent)

@@ -40,6 +40,11 @@ func _run() -> void:
 			check(mirror!=null and is_equal_approx(mirror.level,game.world_spec.water_level),"reflection level")
 		print(zone.id," instances ",count)
 		tested += 1
+	var original: int = wm.atmosphere.tod_idx
+	wm.atmosphere.on_zone_loaded(wm.zones_by_id["huyet_hai_ma_vuc"])
+	check(wm.atmosphere.tod_idx==3,"blood moon")
+	wm.atmosphere.on_zone_loaded(wm.zones_by_id["tuyet_vuc_han_phong"])
+	check(wm.atmosphere.tod_idx==original,"restore snow lighting")
 	check(tested==BiomeGarden.SITES.size(),"coverage")
 	game.queue_free()
 	await process_frame
