@@ -112,7 +112,8 @@ func refresh() -> void:
 		stamp.queue_redraw()
 	_body.select(CultivationBuilder.BODIES.keys().find(b.body_id)+1)
 	_outfit.set_item_text(0, "Theo đạo tu" if b.body_id == "" else "Đồ cơ bản")
-	_outfit.select(CultivationBuilder.OUTFITS.keys().find(b.outfit_id)+1)
+	_outfit.disabled = b.body_id != ""
+	_outfit.select(0 if _outfit.disabled else CultivationBuilder.OUTFITS.keys().find(b.outfit_id)+1)
 	_stats.text = "Sinh mệnh  %d      ·      Công  %d      ·      Giáp  %d      ·      Phá thế  %.0f%%      ·      Lướt  %.1f m      ·      Tu vi  %.0f / %.0f" % [
 		GameState.get_max_hp(),GameState.get_atk(),GameState.player_stats.armor,
 		GameState.player_stats.posture_pwr*100,GameState.player_stats.blink_range,GameState.current_qi,GameState.get_qi_need()]

@@ -49,6 +49,40 @@ var _last_step_half: int = -1
 var _preserve_outfit := false
 var _sway_t: float = 0.0
 
+# Tripo binds its bones in local axes. Convert game-space rotations once
+# while baking clips, leaving the original skeleton and mesh untouched.
+var _rest_axes := {}
+var _hip_origin := Vector3.ZERO
+
+func _bind_axes() -> void:
+	_rest_axes.clear()
+	if skeleton.find_bone("LeftHandIndex1") < 0:
+		return
+	_hip_origin = skeleton.get_bone_rest(skeleton.find_bone("Hips")).origin
+	for joint in ALL_BONES:
+		if joint == "Root":
+			continue
+		var idx := skeleton.find_bone(joint)
+		var parent := skeleton.get_bone_parent(idx)
+		var before := Quaternion.IDENTITY if parent < 0 else skeleton.get_bone_global_rest(parent).basis.get_rotation_quaternion().inverse()
+		var after := skeleton.get_bone_global_rest(idx).basis.get_rotation_quaternion()
+		_rest_axes[joint] = [before, after]
+
+func _retarget(pose: Dictionary, clip: String) -> void:
+	pose["Hips_pos"] += _hip_origin - Vector3.UP * HIPS_REST_Y
+	if clip == "idle":
+		pose["Hips_pos"] = _hip_origin
+		for side in ["Left", "Right"]:
+			for part in ["UpperLeg", "LowerLeg", "Foot"]:
+				pose[side+part] = Quaternion.IDENTITY
+	# The source arms already spread out in an A pose.
+	for side in ["Left", "Right"]:
+		var arm: String = side+"UpperArm"
+		pose[arm] *= Quaternion(Vector3.BACK, deg_to_rad(-16.0 if side == "Left" else 16.0))
+	for joint in _rest_axes:
+		var axes: Array = _rest_axes[joint]
+		pose[joint] = (axes[0] * pose[joint] * axes[1]).normalized()
+
 func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = true, preserve_outfit: bool = false) -> bool:
 	_preserve_outfit = preserve_outfit
 	_is_demon = is_demon
@@ -56,6 +90,7 @@ func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = 
 	if skeleton == null:
 		return false
 
+	_bind_axes()
 	var skel_rel := String(char_root.get_path_to(skeleton))
 	anim_player = AnimationPlayer.new()
 	anim_player.name = "CultivatorAnimPlayer"
@@ -77,7 +112,7 @@ func attach_to_rig(char_root: Node3D, is_demon: bool = false, enable_ik: bool = 
 		_attach_hand_spirit_sword()
 		if not _preserve_outfit:
 			_setup_fashion_bone_anchors()
-	if enable_ik and ClassDB.class_exists("TwoBoneIK3D"):
+	if enable_ik and _rest_axes.is_empty() and ClassDB.class_exists("TwoBoneIK3D"):
 		_setup_foot_ik(char_root)
 
 	_play_clip("idle", 0.0)
@@ -369,6 +404,9 @@ func _swap_hand_sculpted_weapon(slot: StringName) -> void:
 	hand_sword.position = Vector3(0.0, -0.02, 0.04)
 	hand_sword.rotation_degrees = Vector3(72.0, 0.0, 0.0)
 	hand_sword.scale = Vector3.ONE * 0.72
+	if not _rest_axes.is_empty():
+		var rest := skeleton.get_bone_global_rest(skeleton.find_bone("RightHand"))
+		hand_sword.transform = Transform3D(rest.basis.inverse(), Vector3.ZERO) * hand_sword.transform
 	_r_hand_att.add_child(hand_sword)
 
 func _setup_foot_ik(char_root: Node3D) -> void:
@@ -659,6 +697,8 @@ func _bake_clip(clip_name: String, skel_rel: String) -> Animation:
 	for i in range(steps + 1):
 		var t := length * float(i) / float(steps)
 		var pose := _sample_pose(clip_name, t)
+		if not _rest_axes.is_empty():
+			_retarget(pose, clip_name)
 		if draped:
 			_drape(pose, clip_name, TAU*t/length)
 		anim.position_track_insert_key(tracks["Hips_pos"], t, pose["Hips_pos"])

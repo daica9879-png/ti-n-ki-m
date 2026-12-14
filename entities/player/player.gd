@@ -247,7 +247,7 @@ func _on_realm_changed(r_tier: int, _sub: int, _label: String) -> void:
 		flight_vfx.sync_flight_visuals(is_aerial(), GameState.player_stats.flight_mode, r_tier, _facing_yaw)
 
 func _dress(key: String) -> void:
-	if _fitted_style != "":
+	if _fitted_style in FittedHero.STYLES:
 		FittedHero.dress(_model_root, key if key != "" else _fitted_style)
 
 func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:

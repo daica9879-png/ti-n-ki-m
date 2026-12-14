@@ -1,12 +1,13 @@
 # Trang phục nhân vật
 
-Trong Bí Tịch, chọn Dáng (Tự động, Nam hoặc Nữ) và Y phục. Tự động lấy đầu và đồ mặc định theo đạo tu. Với Nam hoặc Nữ, chọn Đồ cơ bản để khôi phục thân gốc. Hai khóa body_id và outfit_id được lưu độc lập với chỉ số trang bị. Bản lưu cũ mặc định dùng Tự động.
+Trong Bí Tịch → Dáng, chọn Nam hoặc Nữ để dùng nguyên mẫu FBX toàn thân. Tự động dùng hệ trang phục 31 khớp theo đạo tu. Lựa chọn y phục cũ được lưu riêng và chỉ có hiệu lực ở chế độ Tự động.
 
 ## Dáng nền Tripo
 
-- base_nam.glb và base_nu.glb dùng đầu của FBX toàn thân. Cổ cắt tại 1,585 m trên cùng khung 31 khớp. HemMesh trên dáng cơ bản là phần dưới cơ thể, chỉ dùng xương cơ thể. Tám khớp vải dành cho bộ đồ có tà.
-- Bảy bộ cũ thay cả thân và chân, giữ đầu đang chọn. Tỉ lệ tay, chân và màu da có thể thay đổi khi mặc. Tóc và đồ lót vẫn gắn với mesh gốc. Chưa có blend shape khuôn mặt.
-- Để dựng lại, giải nén từng ZIP riêng, giữ thư mục .fbm cạnh FBX và chạy `python3 tools/fit_athletes.py THU_MUC_NAM THU_MUC_NU assets/models/cultivators` với Blender 4.3, NumPy, Pillow và SciPy. Giữ kiem_tu.glb làm mẫu khung xương. Chỉ dùng công cụ này với hai FBX Tripo đã căn. Bản nữ dùng độ nhám cố định do thiếu texture độ nhám.
+- base_nam.glb và base_nu.glb có một BodyMesh liền đầu, cổ và thân. Giữ khung 65 xương của từng FBX, kể cả ngón tay. Chỉ đổi đơn vị đồng đều, đổi tên xương theo game và gắn các đỉnh thiếu trọng số trên đầu nam vào xương Head.
+- CultivatorAnimator chuyển góc xoay của clip sang hệ trục nghỉ của từng mẫu và giữ vị trí hông gốc lúc đứng. IK chân của bộ 31 khớp được tắt trên hai mẫu này.
+- Để làm trang phục mới, nhập GLB tương ứng, giữ nguyên tư thế nghỉ và khung xương, dựng vải thành mesh riêng, sao chép trọng số và kiểm tra khi co tay chân. Trang phục cũ chứa cả phần thân nên bị khóa trên hai mẫu này.
+- Để dựng lại, giải nén từng ZIP riêng, giữ thư mục .fbm cạnh FBX và chạy `python3 tools/fit_athletes.py THU_MUC_NAM THU_MUC_NU assets/models/cultivators` với Blender 4.3 và Pillow. Bản nữ dùng độ nhám cố định do thiếu texture độ nhám.
 
 ## Cấu trúc bản 31 khớp
 

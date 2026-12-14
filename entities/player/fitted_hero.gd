@@ -24,7 +24,7 @@ static func spawn(key: String) -> Node3D:
 	if not scene:
 		return null
 	var model := scene.instantiate() as Node3D
-	if compatible(model):
+	if compatible(model) and (key in CultivationBuilder.BODIES) == (model.find_child("HeadMesh", true, false) == null):
 		model.set_meta("outfit", key)
 		return model
 	push_warning("Rig or skin mismatch in " + path)
@@ -36,6 +36,8 @@ static func compatible(model: Node3D) -> bool:
 	if rigs.size() != 1:
 		return false
 	var rig := rigs[0] as Skeleton3D
+	if rig.find_bone("LeftHandIndex1") >= 0:
+		return _intact_body(model, rig)
 	var reference := (load("res://assets/models/actors/player.glb") as PackedScene).instantiate()
 	var base := reference.find_child("*Skeleton*", true, false) as Skeleton3D
 	var valid := base != null and _matches(rig, base)
@@ -46,6 +48,21 @@ static func compatible(model: Node3D) -> bool:
 			if mesh.mesh and mesh.skin and mesh.get_node_or_null(mesh.skeleton) == rig:
 				return true
 	return false
+
+static func _intact_body(model: Node3D, rig: Skeleton3D) -> bool:
+	var parts := model.find_children("*", "MeshInstance3D", true, false)
+	if parts.size() != 1 or rig.get_bone_parent(rig.find_bone("LeftHandIndex1")) != rig.find_bone("LeftHand"):
+		return false
+	var body := parts[0] as MeshInstance3D
+	if not body.mesh or not body.skin or body.get_node_or_null(body.skeleton) != rig:
+		return false
+	for name in CultivatorAnimator.ALL_BONES:
+		if name == "Root":
+			continue
+		var idx := rig.find_bone(name)
+		if idx < 0 or rig.get_bone_rest(idx).origin.length_squared() < 0.000001:
+			return false
+	return rig.get_bone_parent(rig.find_bone("Hips")) == -1
 
 static func _matches(rig: Skeleton3D, base: Skeleton3D) -> bool:
 	# Clip translations and rotations are authored in the template's joint axes.
@@ -70,7 +87,7 @@ static func _matches(rig: Skeleton3D, base: Skeleton3D) -> bool:
 # Keep the active skeleton, head, animation state and attachments. Swap both
 # halves of a set together so the belt seam always matches.
 static func dress(model: Node3D, key: String) -> bool:
-	if not is_instance_valid(model) or (key not in STYLES and key not in CultivationBuilder.BODIES):
+	if not is_instance_valid(model) or key not in STYLES or model.get_meta("outfit", "") in CultivationBuilder.BODIES:
 		return false
 	if model.get_meta("outfit", "") == key:
 		return true

@@ -87,7 +87,7 @@ func switch_supreme_sect(index: int) -> void:
 	var sect := builder.apply_sect_preset(index)
 	rebuild_player_stats(true)
 	var default_name := "Đồ cơ bản" if builder.body_id != "" else String(sect.get("outfit", {}).get("name", ""))
-	var worn := String(CultivationBuilder.OUTFITS.get(builder.outfit_id, default_name))
+	var worn := default_name if builder.body_id != "" else String(CultivationBuilder.OUTFITS.get(builder.outfit_id, default_name))
 	Events.notification_pushed.emit("Chuyển Thế Lực: %s — %s" % [String(sect.get("name", "")), worn])
 
 func change_body(key: String) -> void:
@@ -96,7 +96,7 @@ func change_body(key: String) -> void:
 		Events.body_changed.emit()
 
 func change_outfit(key: String) -> void:
-	if builder != null and (key == "" or key in CultivationBuilder.OUTFITS):
+	if builder != null and builder.body_id == "" and (key == "" or key in CultivationBuilder.OUTFITS):
 		builder.outfit_id = key
 		Events.outfit_changed.emit(builder.outfit_id)
 

@@ -70,6 +70,11 @@ func _probe(world: Node3D, model: Node3D) -> void:
 	driver.anim_player.play("run")
 	driver.anim_player.advance(0.18)
 	var rig := driver.skeleton
+	if rig.find_bone("LeftHandIndex1") >= 0:
+		var hip := rig.find_bone("Hips")
+		check(rig.get_bone_pose_position(hip).y > 0.92, "retain native hip height")
+		var neck := rig.find_bone("Neck")
+		check(rig.get_bone_pose_rotation(neck).is_equal_approx(rig.get_bone_rest(neck).basis.get_rotation_quaternion()), "native neck axis")
 	if rig.find_bone("HemFrontL") >= 0:
 		var hem := rig.find_bone("HemFrontL")
 		var rotation := rig.get_bone_pose_rotation(hem)
@@ -119,11 +124,19 @@ func _check_switches(world: Node3D) -> void:
 		GameState.change_body(key)
 		model = player.get("_model_root") as Node3D
 		check(player.get("_fitted_style") == key, "base " + key)
-		var head := model.find_child("HeadMesh", true, false) as MeshInstance3D
-		var face := head.mesh
+		var parts := model.find_children("*", "MeshInstance3D", true, false)
+		var body := model.find_child("BodyMesh", true, false) as MeshInstance3D
+		var rig := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		check(body != null and rig.get_bone_count() == 65, key + " original skeleton")
+		check(not model.find_child("HeadMesh", true, false), key + " intact neck")
+		for part in parts:
+			if part.skin:
+				check(part == body, key + " single skinned body")
+		var mesh := body.mesh
 		for outfit in Fit.STYLES:
 			GameState.change_outfit(outfit)
-			check(model.get_meta("outfit") == outfit and head.mesh == face, key + outfit)
+			check(not Fit.dress(model, outfit), key + " blocks " + outfit)
+			check(model.get_meta("outfit") == key and body.mesh == mesh, key + " intact")
 		GameState.switch_supreme_sect(1)
 		check(player.get("_model_root") == model, "base survives sect change")
 		GameState.change_outfit("")
@@ -136,8 +149,8 @@ func _check_switches(world: Node3D) -> void:
 
 func _check_wardrobe() -> void:
 	var models := {}
-	# Keep all nine source scenes loaded for the full wardrobe matrix.
-	var keys := Fit.STYLES + CultivationBuilder.BODIES.keys()
+	# Only legacy split outfits can exchange meshes.
+	var keys := Fit.STYLES
 	var sources: Array[PackedScene] = []
 	for key in keys:
 		sources.append(load(Fit.FOLDER + key + ".glb") as PackedScene)
