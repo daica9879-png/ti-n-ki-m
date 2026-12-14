@@ -9,6 +9,7 @@ var _cards: Array[Button] = []
 var _options: Array[OptionButton] = []
 var _stamps: Array[Control] = []
 var _stats: Label
+var _body := OptionButton.new()
 var _outfit := OptionButton.new()
 var _page: Control
 
@@ -22,7 +23,18 @@ func _ready() -> void:
 	Kit.label(_page,"Chiêu thức",Rect2(572,284,290,38),21,Kit.LIGHT,false,true)
 	for i in AXES.size():
 		_selector(i)
-	Kit.label(_page,"Trang phục",Rect2(44,488,102,40),15,Kit.JADE)
+	Kit.label(_page,"Dáng",Rect2(44,488,53,40),15,Kit.JADE)
+	_body.fit_to_longest_item = false
+	_body.add_item("Tự động")
+	_body.set_item_metadata(0, "")
+	for key in CultivationBuilder.BODIES:
+		_body.add_item(CultivationBuilder.BODIES[key])
+		_body.set_item_metadata(_body.item_count-1, key)
+	_body.item_selected.connect(func(index): GameState.change_body(_body.get_item_metadata(index)))
+	Kit.place(_page,_body,Rect2(98,488,126,39))
+	Events.body_changed.connect(refresh)
+	Kit.label(_page,"Y phục",Rect2(236,488,65,40),15,Kit.JADE)
+	_outfit.clip_text = true
 	_outfit.fit_to_longest_item = false
 	_outfit.add_item("Theo đạo tu")
 	_outfit.set_item_metadata(0, "")
@@ -30,7 +42,7 @@ func _ready() -> void:
 		_outfit.add_item(CultivationBuilder.OUTFITS[key])
 		_outfit.set_item_metadata(_outfit.item_count-1, key)
 	_outfit.item_selected.connect(func(index): GameState.change_outfit(_outfit.get_item_metadata(index)))
-	Kit.place(_page,_outfit,Rect2(148,488,355,39))
+	Kit.place(_page,_outfit,Rect2(302,488,201,39))
 	Events.outfit_changed.connect(func(_key): refresh())
 	Kit.line(_page,Rect2(40,539,998,1))
 	_stats = Kit.label(_page,"",Rect2(40,545,998,34),15,Kit.PAPER,true)
@@ -98,6 +110,8 @@ func refresh() -> void:
 				break
 	for stamp in _stamps:
 		stamp.queue_redraw()
+	_body.select(CultivationBuilder.BODIES.keys().find(b.body_id)+1)
+	_outfit.set_item_text(0, "Theo đạo tu" if b.body_id == "" else "Đồ cơ bản")
 	_outfit.select(CultivationBuilder.OUTFITS.keys().find(b.outfit_id)+1)
 	_stats.text = "Sinh mệnh  %d      ·      Công  %d      ·      Giáp  %d      ·      Phá thế  %.0f%%      ·      Lướt  %.1f m      ·      Tu vi  %.0f / %.0f" % [
 		GameState.get_max_hp(),GameState.get_atk(),GameState.player_stats.armor,

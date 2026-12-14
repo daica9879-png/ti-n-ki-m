@@ -9,8 +9,13 @@ static func style(dao: String, sect: String) -> String:
 		return "the_tu_co_than" if sect == "co_than_nhat_mach" else "the_tu_thien_loi"
 	return dao if dao in STYLES else ""
 
+static func appearance(builder: CultivationBuilder) -> String:
+	if builder.body_id != "":
+		return builder.body_id
+	return style(builder.dao_path_id, builder.sect_id)
+
 static func spawn(key: String) -> Node3D:
-	if key not in STYLES:
+	if (key not in STYLES and key not in CultivationBuilder.BODIES):
 		return null
 	var path := FOLDER + key + ".glb"
 	if not ResourceLoader.exists(path):
@@ -65,7 +70,7 @@ static func _matches(rig: Skeleton3D, base: Skeleton3D) -> bool:
 # Keep the active skeleton, head, animation state and attachments. Swap both
 # halves of a set together so the belt seam always matches.
 static func dress(model: Node3D, key: String) -> bool:
-	if not is_instance_valid(model) or key not in STYLES:
+	if not is_instance_valid(model) or (key not in STYLES and key not in CultivationBuilder.BODIES):
 		return false
 	if model.get_meta("outfit", "") == key:
 		return true

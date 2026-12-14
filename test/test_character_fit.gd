@@ -18,7 +18,7 @@ func _run() -> void:
 	var world := Node3D.new()
 	add_child(world)
 	var count := 0
-	for key in Fit.STYLES:
+	for key in Fit.STYLES + CultivationBuilder.BODIES.keys():
 		if ResourceLoader.exists(Fit.FOLDER + key + ".glb"):
 			var fitted := Fit.spawn(key)
 			check(fitted != null, key)
@@ -32,7 +32,7 @@ func _run() -> void:
 					check(mat != null and mat.normal_texture != null, key + " normals")
 					check(mat != null and mat.roughness_texture != null, key + " roughness")
 				_probe(world, fitted)
-	check(count == Fit.STYLES.size(), "all seven outfits shipped")
+	check(count == Fit.STYLES.size()+2, "seven outfits and two base bodies")
 	_check_wardrobe()
 	_check_switches(world)
 	for path in OS.get_cmdline_user_args():
@@ -115,13 +115,31 @@ func _check_switches(world: Node3D) -> void:
 	check(model.get_meta("outfit") == "dan_tran_tu", "choice survives class change")
 	GameState.change_outfit("")
 	check(model.get_meta("outfit") == "kiem_tu", "restore class default")
+	for key in CultivationBuilder.BODIES:
+		GameState.change_body(key)
+		model = player.get("_model_root") as Node3D
+		check(player.get("_fitted_style") == key, "base " + key)
+		var head := model.find_child("HeadMesh", true, false) as MeshInstance3D
+		var face := head.mesh
+		for outfit in Fit.STYLES:
+			GameState.change_outfit(outfit)
+			check(model.get_meta("outfit") == outfit and head.mesh == face, key + outfit)
+		GameState.switch_supreme_sect(1)
+		check(player.get("_model_root") == model, "base survives sect change")
+		GameState.change_outfit("")
+		check(model.get_meta("outfit") == key, "restore " + key)
+	GameState.change_body("missing")
+	check(GameState.builder.body_id == "base_nu", "reject unknown body")
+	GameState.change_body("")
+	check(player.get("_fitted_style") == "chuong_tu", "restore automatic body")
 	player.free()
 
 func _check_wardrobe() -> void:
 	var models := {}
-	# Hold source scenes during the 7 x 7 matrix to avoid re-reading textures.
+	# Keep all nine source scenes loaded for the full wardrobe matrix.
+	var keys := Fit.STYLES + CultivationBuilder.BODIES.keys()
 	var sources: Array[PackedScene] = []
-	for key in Fit.STYLES:
+	for key in keys:
 		sources.append(load(Fit.FOLDER + key + ".glb") as PackedScene)
 		var actor := Fit.spawn(key)
 		if actor == null:
@@ -140,7 +158,7 @@ func _check_wardrobe() -> void:
 			check(head.mesh == face and head.get_node(head.skeleton) == rig, "same head and rig")
 			for part in ["BodyMesh", "HemMesh"]:
 				var worn := actor.find_child(part, true, false) as MeshInstance3D
-				var original := sources[Fit.STYLES.find(outfit)].instantiate()
+				var original := sources[keys.find(outfit)].instantiate()
 				var source := original.find_child(part, true, false) as MeshInstance3D
 				check(worn.mesh == source.mesh and worn.get_node(worn.skeleton) == rig, part)
 				original.free()

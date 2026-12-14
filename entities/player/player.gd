@@ -85,6 +85,7 @@ func _ready() -> void:
 	add_to_group("player")
 	_setup_ground_ring()
 	Events.realm_breakthrough.connect(_on_realm_changed)
+	Events.body_changed.connect(rebuild_hero_visual)
 	Events.outfit_changed.connect(_dress)
 	Events.build_changed.connect(_on_build_changed)
 	GameState.rebuild_player_stats(true)
@@ -128,7 +129,7 @@ func rebuild_hero_visual() -> void:
 		used_aaa_or_24bone = (_model_root != null)
 		custom_hero = used_aaa_or_24bone
 	if not custom_hero and GameState.builder != null:
-		var key := FittedHero.style(GameState.builder.dao_path_id, GameState.builder.sect_id)
+		var key := FittedHero.appearance(GameState.builder)
 		_model_root = FittedHero.spawn(key)
 		if _model_root:
 			_fitted_style = key
@@ -251,7 +252,7 @@ func _dress(key: String) -> void:
 
 func _on_build_changed(sect_dict: Dictionary, _summary: String) -> void:
 	if GameState.builder:
-		var key := FittedHero.style(GameState.builder.dao_path_id, GameState.builder.sect_id)
+		var key := FittedHero.appearance(GameState.builder)
 		if key != _fitted_style and (_fitted_style != "" or (key != "" and ResourceLoader.exists(FittedHero.FOLDER + key + ".glb"))):
 			rebuild_hero_visual()
 			return

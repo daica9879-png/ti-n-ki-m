@@ -110,6 +110,14 @@ def split(path, target):
     weights /= weights.sum(1,keepdims=True)
     assert np.isfinite(weights).all()
 
+    skirt = (y[tri].mean(1)<.87) & (y[tri].mean(1)>bottom) & (legs[tri].mean(1)>.25)
+    write_parts(target, doc, binds, images, v, normals, uv, joints, weights, tri, head, skirt)
+    print(path.stem,head.sum(),skirt.sum(),len(border))
+
+
+def write_parts(target, doc, binds, images, v, normals, uv, joints, weights, tri, head, skirt):
+    nodes, skin = doc["nodes"], doc["skins"][0]
+    add_nodes = len(doc["meshes"]) == 1
     data = bytearray()
     doc["accessors"], doc["bufferViews"], doc["meshes"] = [], [], []
 
@@ -124,14 +132,13 @@ def split(path, target):
         return len(doc["accessors"])-1
 
     skin["inverseBindMatrices"] = acc(np.array(binds),"MAT4")
-    skirt = (y[tri].mean(1)<.87) & (y[tri].mean(1)>bottom) & (legs[tri].mean(1)>.25)
     for name, mask in [("BodyMesh",~(head|skirt)),("HeadMesh",head),("HemMesh",skirt)]:
         subset, faces = np.unique(tri[mask],return_inverse=True)
         p = v[subset]
         attrs = dict(POSITION=acc(p,"VEC3",min=p.min(0).tolist(),max=p.max(0).tolist()),
                      NORMAL=acc(normals[subset],"VEC3"), TEXCOORD_0=acc(uv[subset],"VEC2"),
                      JOINTS_0=acc(joints[subset],"VEC4",5121), WEIGHTS_0=acc(weights[subset],"VEC4"))
-        if name!="BodyMesh":
+        if name!="BodyMesh" and add_nodes:
             nodes[24]["children"].append(len(nodes))
             nodes.append(dict(name=name,mesh=len(doc["meshes"]),skin=0))
         doc["meshes"].append(dict(name=name,primitives=[dict(attributes=attrs,material=0,indices=acc(faces.ravel().astype("I"),"SCALAR",5125))]))
@@ -142,7 +149,6 @@ def split(path, target):
     js = json.dumps(doc,separators=(",",":")).encode()
     js += b" "*(-len(js)%4)
     target.write_bytes(struct.pack("<4sIII4s",b"glTF",2,len(js)+len(data)+28,len(js),b"JSON")+js+struct.pack("<I4s",len(data),b"BIN\0")+data)
-    print(path.stem,head.sum(),skirt.sum(),len(border))
 
 
 if __name__=="__main__":

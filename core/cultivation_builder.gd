@@ -20,6 +20,11 @@ const OUTFITS := {
 	"dan_tran_tu": "Thúy Ngọc Linh Y",
 	"khong_gian_tu": "Mặc Tử Tinh Y",
 }
+const BODIES := {"base_nam": "Nam", "base_nu": "Nữ"}
+var body_id := "":
+	set(value):
+		body_id = value if BODIES.has(value) else ""
+
 var outfit_id := "":
 	set(value):
 		outfit_id = value if OUTFITS.has(value) else ""
